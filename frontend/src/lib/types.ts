@@ -85,13 +85,27 @@ export type NewsInput = {
   status: PublishStatus;
 };
 
-/** GET /schedules */
+/** GET /schedules. Jam `HH:MM` dalam WIB; hari 1 = Senin sampai 7 = Minggu. */
 export type Schedule = {
-  id: string;
-  day: string;
-  time: string;
+  id: number;
+  day_of_week: number;
+  starts_at: string;
+  ends_at: string;
   location: string;
-  group: string;
+  /** Tampil sebagai label kelompok, misalnya "Tim inti". */
+  note: string | null;
+};
+
+/** GET /admin/schedules */
+export type AdminSchedule = Schedule & { is_active: boolean };
+
+export type ScheduleInput = {
+  day_of_week: number;
+  starts_at: string;
+  ends_at: string;
+  location: string;
+  note: string | null;
+  is_active: boolean;
 };
 
 export type BoardRank = "kepala" | "sekretaris" | "anggota";

@@ -13,6 +13,7 @@ export function AdminHome() {
     tiles.push(
       { href: "/admin/berita", title: "Berita", text: "Tulis, terbitkan, dan arsipkan berita beserta foto sampulnya.", dark: true },
       { href: "/admin/berita/baru", title: "Tulis berita", text: "Langsung buka formulir berita baru." },
+      { href: "/admin/jadwal", title: "Jadwal latihan", text: "Atur hari, jam, dan tempat latihan yang tampil di Beranda.", dark: true },
     );
   }
   if (canAccess(admin.role, REGISTRATION_ROLES)) {
@@ -46,7 +47,7 @@ export function AdminHome() {
       )}
 
       <p className="mt-10 max-w-[60ch] rounded-[14px] border-2 border-garis p-5 text-[15px] text-abu">
-        Menu lain menyusul satu per satu: jadwal latihan, atlet, lalu pengurus.
+        Menu lain menyusul satu per satu: anggota dan atlet, lalu unit dan pengurus.
       </p>
     </>
   );

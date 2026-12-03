@@ -5,4 +5,5 @@ pub mod news;
 pub mod password;
 pub mod rate_limiter;
 pub mod registration;
+pub mod schedule;
 pub mod session_token;

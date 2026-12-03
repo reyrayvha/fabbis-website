@@ -166,6 +166,18 @@ Waktu dikirim dan diterima dalam ISO 8601 dengan zona (contoh `2027-01-10T00:00:
 - `POST /admin/registrations/{id}/accept`: hanya dari `hadir_te` (`409 not_attended`). Mengembalikan pendaftaran yang sudah berstatus `anggota`.
 - `DELETE /admin/registrations/{id}`: hapus permanen, hanya yang `terdaftar` (`409 cannot_delete`). `204`.
 
+## Jadwal latihan (diimplementasikan 2026-12-03)
+
+Jam ditulis `HH:MM` dan berarti WIB. `day_of_week`: 1 = Senin sampai 7 = Minggu.
+
+- `GET /schedules`: jadwal yang aktif, urut hari lalu jam mulai. Tiap item: `id`, `day_of_week`, `starts_at`, `ends_at`, `location`, `note`. `note` tampil sebagai label kelompok, misalnya "Tim inti".
+- Admin (SA, KI; role lain `403 forbidden`):
+  - `GET /admin/schedules`: semua jadwal, termasuk yang nonaktif, ditambah `is_active`.
+  - `POST /admin/schedules`: `{ "day_of_week", "starts_at", "ends_at", "location", "note", "is_active" }`. `note` boleh kosong (disimpan `null`); `is_active` bawaan `true`. `201` → satu item.
+  - `PATCH /admin/schedules/{id}`: field mana saja dari `POST`; `note: null` mengosongkan catatan. `200` → satu item.
+  - `DELETE /admin/schedules/{id}`: hapus permanen, `204`. Untuk menyembunyikan sementara, pakai `is_active: false`.
+- Aturan isian (`422 invalid_input`): hari 1–7; jam `HH:MM` valid dan selesai sesudah mulai; lokasi 1–100 karakter; catatan paling banyak 60 karakter.
+
 ## Aturan perilaku
 
 - Slug berita dibuat server dari judul saat berita dibuat (huruf kecil, angka, tanda hubung, maksimal 80 karakter); bila bentrok diberi akhiran angka (`-2`, `-3`). Slug tidak berubah saat judul diubah.

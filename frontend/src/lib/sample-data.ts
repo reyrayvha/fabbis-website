@@ -1,6 +1,6 @@
 // DATA CONTOH. Semua isi berupa tempat kosong berlabel [ ... ], bukan data asli.
 // Diganti panggilan API (docs/API.md) setelah backend siap.
-import type { Athlete, BoardMember, GalleryPhoto, Position, Schedule, Unit } from "./types";
+import type { Athlete, BoardMember, GalleryPhoto, Position, Unit } from "./types";
 
 const positions: Position[] = ["PG", "SG", "SF", "PF", "C", "PG", "SF", "C", "SG", "PF"];
 
@@ -14,11 +14,7 @@ export const athletes: Athlete[] = positions.map((position, i) => ({
 
 // Berita sudah diambil dari backend (GET /news), tidak lagi dari data contoh.
 
-export const schedules: Schedule[] = [
-  { id: "j1", day: "[Hari]", time: "[Jam]", location: "[Tempat]", group: "Tim inti" },
-  { id: "j2", day: "[Hari]", time: "[Jam]", location: "[Tempat]", group: "Pembinaan" },
-  { id: "j3", day: "[Hari]", time: "[Jam]", location: "[Tempat]", group: "Semua anggota" },
-];
+// Jadwal latihan sudah diambil dari backend (GET /schedules).
 
 const albums = ["[Sparring]", "[Latihan rutin]", "[Kejuaraan]", "[Tour and Exhibition]", "[Fun game]"];
 

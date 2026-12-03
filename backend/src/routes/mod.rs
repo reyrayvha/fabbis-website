@@ -6,6 +6,7 @@ mod media;
 mod news;
 mod periods;
 mod registrations;
+mod schedules;
 
 use axum::{
     Router,
@@ -43,6 +44,14 @@ pub fn router(state: AppState) -> Router<AppState> {
             patch(registrations::update).delete(registrations::remove),
         )
         .route("/registrations/{id}/accept", post(registrations::accept))
+        .route(
+            "/schedules",
+            get(schedules::list_admin).post(schedules::create),
+        )
+        .route(
+            "/schedules/{id}",
+            patch(schedules::update).delete(schedules::remove),
+        )
         .layer(middleware::from_fn_with_state(state, check_origin));
 
     Router::new()
@@ -51,6 +60,7 @@ pub fn router(state: AppState) -> Router<AppState> {
         .route("/news/{slug}", get(news::get_public))
         .route("/media/{*path}", get(media::serve))
         .route("/registration-status", get(registrations::status))
+        .route("/schedules", get(schedules::list_public))
         // Batas isi 16 KB: formulir pendaftaran kecil.
         .route(
             "/registrations",

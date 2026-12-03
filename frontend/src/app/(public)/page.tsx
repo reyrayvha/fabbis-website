@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Suspense } from "react";
+import { Suspense, cache } from "react";
 import { AboutFabbis } from "@/components/about-fabbis";
 import { GalleryCoverflow } from "@/components/gallery-coverflow";
 import { Hero } from "@/components/hero";
@@ -9,9 +9,13 @@ import { HeroCard } from "@/components/hero-card";
 import { NewsFeature } from "@/components/news-card";
 import { ScrollFx } from "@/components/scroll-fx";
 import { describeRegistration, getRegistrationStatus } from "@/lib/registration-status";
-import { athletes, gallery, schedules, units } from "@/lib/sample-data";
+import { athletes, gallery, units } from "@/lib/sample-data";
+import { dayName, nextSession, timeRange } from "@/lib/schedule";
 import { serverGet } from "@/lib/server-api";
-import type { NewsItem, Paged, RegistrationStatus } from "@/lib/types";
+import type { NewsItem, Paged, RegistrationStatus, Schedule } from "@/lib/types";
+
+// Satu permintaan jadwal dipakai bersama oleh kotak "Latihan berikutnya" dan daftar jadwal.
+const getSchedules = cache(() => serverGet<Schedule[]>("/schedules"));
 
 const TILE_COLORS = [
   "bg-merah text-white",
@@ -47,6 +51,57 @@ async function LatestNews() {
   }
   if (!latest) return <p className="rounded-2xl border-2 border-dashed border-garis p-8 font-semibold">Belum ada berita. Nantikan kabar dari FABBIS.</p>;
   return <NewsFeature item={latest} />;
+}
+
+/** Jadwal aktif, atau null bila backend sedang tidak bisa dihubungi. */
+async function loadSchedules(): Promise<Schedule[] | null> {
+  try {
+    return (await getSchedules()) ?? [];
+  } catch {
+    return null;
+  }
+}
+
+function NextTrainingTiles({ schedules }: { schedules: Schedule[] | null | undefined }) {
+  // undefined = masih memuat, null = gagal dimuat.
+  const next = schedules ? nextSession(schedules) : null;
+  const when = next ? `${next.today ? "Hari ini" : dayName(next.schedule.day_of_week)}, ${next.schedule.starts_at.replace(":", ".")}` : schedules === undefined ? "Memuat…" : schedules === null ? "Cek lagi sebentar" : "Segera diumumkan";
+  return (
+    <>
+      <div className="bg-arang px-[clamp(20px,5vw,64px)] py-7 text-white">
+        <dt className="text-sm font-semibold text-emas">Latihan berikutnya</dt>
+        <dd className="display mt-1.5 text-[30px] leading-none">{when}</dd>
+      </div>
+      <div className="bg-emas px-[clamp(20px,5vw,64px)] py-7 text-arang">
+        <dt className="text-sm font-semibold">Tempat</dt>
+        <dd className="display mt-1.5 text-[30px] leading-none">{next ? next.schedule.location : "–"}</dd>
+      </div>
+    </>
+  );
+}
+
+async function NextTrainingLoaded() {
+  return <NextTrainingTiles schedules={await loadSchedules()} />;
+}
+
+async function ScheduleList() {
+  const list = await loadSchedules();
+  if (list === null) return <p className="rounded-2xl border border-arang-3 p-6 text-[#e9dcda]">Jadwal latihan sedang tidak bisa dimuat.</p>;
+  if (list.length === 0) return <p className="rounded-2xl border border-dashed border-arang-3 p-6 font-semibold">Jadwal latihan segera diumumkan.</p>;
+  return (
+    <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(280px,100%),1fr))] gap-4">
+      {list.map((s) => (
+        <li key={s.id} className="flex flex-col gap-4.5 rounded-2xl border border-arang-3 bg-arang-2 p-6.5 transition hover:-translate-y-1.5 hover:border-merah">
+          {s.note && <span className={`self-start rounded-md px-2.5 py-0.5 text-sm font-semibold ${GROUP_STYLE[s.note] ?? "bg-white text-arang"}`}>{s.note}</span>}
+          <span className="display text-[56px] leading-[0.9]">{dayName(s.day_of_week)}</span>
+          <span className="flex flex-col text-base text-[#e9dcda]">
+            <span>{timeRange(s)} WIB</span>
+            <span>{s.location}</span>
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 /** Status pendaftaran, atau null bila backend sedang tidak bisa dihubungi. */
@@ -137,14 +192,9 @@ export default function HomePage() {
             <RegistrationTile />
           </Suspense>
         </div>
-        <div className="bg-arang px-[clamp(20px,5vw,64px)] py-7 text-white">
-          <dt className="text-sm font-semibold text-emas">Latihan berikutnya</dt>
-          <dd className="display mt-1.5 text-[30px] leading-none">{schedules[0].day}, {schedules[0].time}</dd>
-        </div>
-        <div className="bg-emas px-[clamp(20px,5vw,64px)] py-7 text-arang">
-          <dt className="text-sm font-semibold">Tempat</dt>
-          <dd className="display mt-1.5 text-[30px] leading-none">{schedules[0].location}</dd>
-        </div>
+        <Suspense fallback={<NextTrainingTiles schedules={undefined} />}>
+          <NextTrainingLoaded />
+        </Suspense>
       </dl>
 
       <section aria-labelledby="judul-atlet" className="overflow-hidden pt-28 pb-10">
@@ -211,18 +261,9 @@ export default function HomePage() {
           <div className="mb-10">
             <SectionTitle id="judul-jadwal" light>Jadwal latihan</SectionTitle>
           </div>
-          <ul data-fx="stagger" className="grid grid-cols-[repeat(auto-fit,minmax(min(280px,100%),1fr))] gap-4">
-            {schedules.map((s) => (
-              <li key={s.id} className="flex flex-col gap-4.5 rounded-2xl border border-arang-3 bg-arang-2 p-6.5 transition hover:-translate-y-1.5 hover:border-merah">
-                <span className={`self-start rounded-md px-2.5 py-0.5 text-sm font-semibold ${GROUP_STYLE[s.group] ?? "bg-white text-arang"}`}>{s.group}</span>
-                <span className="display text-[56px] leading-[0.9]">{s.day}</span>
-                <span className="flex flex-col text-base text-[#e9dcda]">
-                  <span>{s.time}</span>
-                  <span>{s.location}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
+          <Suspense fallback={<p className="text-[#e9dcda]">Memuat jadwal…</p>}>
+            <ScheduleList />
+          </Suspense>
         </div>
       </section>
 
