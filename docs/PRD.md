@@ -87,7 +87,11 @@ KOMINFO memegang Instagram dan TikTok FABBIS; website menautkan keduanya.
 
 ### Galeri (Rilis 2)
 
-Album per kegiatan: judul, tanggal, foto; bisa ditautkan ke event atau berita; publik.
+Album per kegiatan: judul, tanggal, foto; bisa ditautkan ke event atau berita; publik. Beranda menampilkan galeri coverflow (foto tengah besar, samping miring). Tampilannya sudah dibuat dengan data contoh; datanya menyusul di Rilis 2.
+
+### Alumni (Rilis 2)
+
+Data publik hanya nama dan angkatan. Nomor WhatsApp dan NIM hanya terlihat admin.
 
 ### Event dan pendaftaran tim (Rilis 3)
 

@@ -16,5 +16,8 @@
       "PowerShell(docker volume rm:*)",
       "PowerShell(docker compose down:*)"
     ]
+  },
+  "enabledPlugins": {
+    "ui-ux-pro-max@ui-ux-pro-max-skill": true
   }
 }
