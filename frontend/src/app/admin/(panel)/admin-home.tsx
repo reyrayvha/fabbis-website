@@ -2,11 +2,25 @@
 
 import Link from "next/link";
 import { useAdmin } from "@/components/admin/admin-shell";
-import { ROLE_LABEL, canAccess } from "@/lib/api";
+import { REGISTRATION_ROLES, ROLE_LABEL, canAccess } from "@/lib/api";
+
+type Tile = { href: string; title: string; text: string; dark?: boolean };
 
 export function AdminHome() {
   const admin = useAdmin();
-  const canNews = canAccess(admin.role);
+  const tiles: Tile[] = [];
+  if (canAccess(admin.role)) {
+    tiles.push(
+      { href: "/admin/berita", title: "Berita", text: "Tulis, terbitkan, dan arsipkan berita beserta foto sampulnya.", dark: true },
+      { href: "/admin/berita/baru", title: "Tulis berita", text: "Langsung buka formulir berita baru." },
+    );
+  }
+  if (canAccess(admin.role, REGISTRATION_ROLES)) {
+    tiles.push(
+      { href: "/admin/pendaftaran", title: "Pendaftaran", text: "Lihat pendaftar, tandai hadir Tour and Exhibition, jadikan anggota.", dark: true },
+      { href: "/admin/periode", title: "Periode", text: "Buat periode, atur tanggal buka dan tutup pendaftaran." },
+    );
+  }
 
   return (
     <>
@@ -15,31 +29,24 @@ export function AdminHome() {
         Masuk sebagai <span className="font-semibold text-arang">{ROLE_LABEL[admin.role]}</span> ({admin.email}).
       </p>
 
-      {canNews && (
+      {tiles.length > 0 && (
         <ul className="mt-10 grid max-w-[880px] gap-4 sm:grid-cols-2">
-          <li>
-            <Link
-              href="/admin/berita"
-              className="flex min-h-[140px] flex-col justify-between rounded-[14px] bg-arang p-6 text-white transition-colors hover:bg-merah"
-            >
-              <span className="display text-[36px]">Berita</span>
-              <span className="text-[15px] text-[#e9dcda]">Tulis, terbitkan, dan arsipkan berita beserta foto sampulnya.</span>
-            </Link>
-          </li>
-          <li>
-            <Link
-              href="/admin/berita/baru"
-              className="flex min-h-[140px] flex-col justify-between rounded-[14px] border-2 border-arang p-6 transition-colors hover:bg-blush"
-            >
-              <span className="display text-[36px]">Tulis berita</span>
-              <span className="text-[15px] text-abu">Langsung buka formulir berita baru.</span>
-            </Link>
-          </li>
+          {tiles.map((t) => (
+            <li key={t.href}>
+              <Link
+                href={t.href}
+                className={`flex min-h-[140px] flex-col justify-between rounded-[14px] p-6 transition-colors ${t.dark ? "bg-arang text-white hover:bg-merah" : "border-2 border-arang hover:bg-blush"}`}
+              >
+                <span className="display text-[36px]">{t.title}</span>
+                <span className={`text-[15px] ${t.dark ? "text-[#e9dcda]" : "text-abu"}`}>{t.text}</span>
+              </Link>
+            </li>
+          ))}
         </ul>
       )}
 
       <p className="mt-10 max-w-[60ch] rounded-[14px] border-2 border-garis p-5 text-[15px] text-abu">
-        Menu lain menyusul satu per satu: periode dan pendaftaran, jadwal latihan, atlet, lalu pengurus.
+        Menu lain menyusul satu per satu: jadwal latihan, atlet, lalu pengurus.
       </p>
     </>
   );

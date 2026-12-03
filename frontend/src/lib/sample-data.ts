@@ -1,6 +1,6 @@
 // DATA CONTOH. Semua isi berupa tempat kosong berlabel [ ... ], bukan data asli.
 // Diganti panggilan API (docs/API.md) setelah backend siap.
-import type { Athlete, BoardMember, GalleryPhoto, Position, RegistrationStatus, Schedule, Unit } from "./types";
+import type { Athlete, BoardMember, GalleryPhoto, Position, Schedule, Unit } from "./types";
 
 const positions: Position[] = ["PG", "SG", "SF", "PF", "C", "PG", "SF", "C", "SG", "PF"];
 
@@ -29,12 +29,7 @@ export const gallery: GalleryPhoto[] = Array.from({ length: 9 }, (_, i) => ({
   photo_url: null,
 }));
 
-export const registration: RegistrationStatus = {
-  open: true,
-  period: "2027",
-  opens_at: "[Tanggal buka]",
-  closes_at: "[Tanggal tutup]",
-};
+// Status pendaftaran sudah diambil dari backend (GET /registration-status).
 
 function boardOf(code: string, head: string, secretary: string, memberCount: number): BoardMember[] {
   const list: BoardMember[] = [

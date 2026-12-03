@@ -31,6 +31,9 @@ Status: **Disetujui** (dinyatakan pemilik), **Usulan** (belum dikonfirmasi), **T
 - Foto unggahan: JPEG, PNG, atau WebP (dicek dari isi file), maksimal 5 MB, nama file diganti acak, disimpan apa adanya tanpa diubah ukurannya. Next.js mengecilkan saat ditampilkan (2026-12-03).
 - Satu berita punya satu foto sampul di Rilis 1. Foto di dalam isi berita tidak ada; galeri per kegiatan tetap Rilis 2 (2026-12-03).
 - Slug berita dibuat sekali saat berita dibuat dan tidak berubah walau judul diubah, supaya tautan yang sudah dibagikan tetap jalan (2026-12-03).
+- Isian formulir pendaftaran: nama, NIM, jurusan, angkatan, WhatsApp (wajib), posisi diminati dan pengalaman (boleh kosong) (2026-12-03).
+- "Jadikan anggota" dikerjakan bersama pendaftaran di Rilis 1, jadi alur daftar, hadir Tour and Exhibition, lalu anggota utuh. Penetapan peran atlet atau pengurus ada di tugas atlet dan pengurus (2026-12-03).
+- Formulir pendaftaran memuat pemberitahuan bahwa data hanya dipakai pengurus FABBIS untuk pendaftaran, dan wajib dicentang sebelum kirim. Centangnya diperiksa server tetapi tidak disimpan (2026-12-03).
 - Saat pengembangan, Docker Compose hanya menjalankan PostgreSQL; backend (`cargo run`) dan frontend (`npm run dev`) jalan langsung di komputer. Next.js meneruskan `/api` ke backend, supaya cookie sesi berada di domain yang sama seperti di produksi (2026-12-03).
 
 ## Usulan

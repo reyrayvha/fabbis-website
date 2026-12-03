@@ -8,9 +8,10 @@ import { AthleteCarousel } from "@/components/athlete-carousel";
 import { HeroCard } from "@/components/hero-card";
 import { NewsFeature } from "@/components/news-card";
 import { ScrollFx } from "@/components/scroll-fx";
-import { athletes, gallery, registration, schedules, units } from "@/lib/sample-data";
+import { describeRegistration, getRegistrationStatus } from "@/lib/registration-status";
+import { athletes, gallery, schedules, units } from "@/lib/sample-data";
 import { serverGet } from "@/lib/server-api";
-import type { NewsItem, Paged } from "@/lib/types";
+import type { NewsItem, Paged, RegistrationStatus } from "@/lib/types";
 
 const TILE_COLORS = [
   "bg-merah text-white",
@@ -48,6 +49,72 @@ async function LatestNews() {
   return <NewsFeature item={latest} />;
 }
 
+/** Status pendaftaran, atau null bila backend sedang tidak bisa dihubungi. */
+async function loadRegistration(): Promise<RegistrationStatus | null> {
+  try {
+    return await getRegistrationStatus();
+  } catch {
+    return null;
+  }
+}
+
+async function RegistrationTile() {
+  const status = await loadRegistration();
+  const period = status?.period;
+  return (
+    <>
+      <dt className="text-sm font-semibold text-[#ffe1dd]">Pendaftaran{period ? ` ${period}` : ""}</dt>
+      <dd className="display mt-1.5 text-[30px] leading-none">{status ? describeRegistration(status).text : "Cek lagi sebentar"}</dd>
+    </>
+  );
+}
+
+const JOIN_BADGE: Record<string, string> = {
+  buka: "Pendaftaran dibuka!",
+  segera: "Segera dibuka!",
+  selesai: "Pendaftaran ditutup",
+  "belum-ada": "Nantikan!",
+};
+
+/** Teks ajakan daftar. Tombol selalu ke /daftar; halaman itu yang menjelaskan bila sedang tutup. */
+function JoinCopy({ status }: { status: RegistrationStatus | null }) {
+  const info = status ? describeRegistration(status) : null;
+  return (
+    <div>
+      <p className="display mb-3 inline-block -rotate-2 border-[3px] border-arang bg-emas px-3 py-1 text-[20px] text-arang shadow-[5px_5px_0_var(--color-arang)]">
+        {info ? JOIN_BADGE[info.phase] : "Gabung, yuk!"}
+      </p>
+      <h2 id="judul-daftar" className="display -skew-x-6 text-[clamp(64px,10vw,150px)] leading-[0.82] [text-shadow:6px_6px_0_var(--color-arang)]">
+        Gabung
+        <br />
+        FABBIS{status?.period ? ` ${status.period}` : ""}
+      </h2>
+      <Link
+        href="/daftar"
+        className="mt-10 inline-flex min-h-[58px] items-center gap-3 rounded-xl border-4 border-arang bg-white px-8 text-[18px] font-bold text-arang shadow-[8px_8px_0_var(--color-arang)] transition hover:-translate-y-1 hover:bg-emas hover:shadow-[11px_11px_0_var(--color-arang)] active:translate-y-0.5 active:shadow-[4px_4px_0_var(--color-arang)]"
+      >
+        {info?.phase === "buka" ? "Isi formulir pendaftaran" : "Lihat info pendaftaran"}
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><path d="M4 10h12m-5-5 5 5-5 5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      </Link>
+      {info && <p className="mt-4 text-[15px] text-[#ffe1dd]">{info.text}</p>}
+    </div>
+  );
+}
+
+async function JoinCopyLoaded() {
+  return <JoinCopy status={await loadRegistration()} />;
+}
+
+async function JoinStamp() {
+  const period = (await loadRegistration())?.period;
+  if (!period) return null;
+  return (
+    <span aria-hidden="true" className="ledakan display absolute -top-6 -right-4 grid size-[112px] rotate-12 place-items-center bg-emas text-[30px] text-arang">
+      {period}
+    </span>
+  );
+}
+
 export default function HomePage() {
   const exOfficio = units.find((u) => u.code === "ex-officio");
   const bidang = units.filter((u) => u.code !== "ex-officio");
@@ -59,8 +126,16 @@ export default function HomePage() {
 
       <dl data-fx="stagger" className="grid grid-cols-[repeat(auto-fit,minmax(min(260px,100%),1fr))]">
         <div className="bg-merah px-[clamp(20px,5vw,64px)] py-7 text-white">
-          <dt className="text-sm font-semibold text-[#ffe1dd]">Pendaftaran {registration.period}</dt>
-          <dd className="display mt-1.5 text-[30px] leading-none">{registration.opens_at} sampai {registration.closes_at}</dd>
+          <Suspense
+            fallback={
+              <>
+                <dt className="text-sm font-semibold text-[#ffe1dd]">Pendaftaran</dt>
+                <dd className="display mt-1.5 text-[30px] leading-none">Memuat…</dd>
+              </>
+            }
+          >
+            <RegistrationTile />
+          </Suspense>
         </div>
         <div className="bg-arang px-[clamp(20px,5vw,64px)] py-7 text-white">
           <dt className="text-sm font-semibold text-emas">Latihan berikutnya</dt>
@@ -85,29 +160,9 @@ export default function HomePage() {
         <div aria-hidden="true" className="halftone absolute inset-0 [--ht:rgb(0_0_0/0.22)] [mask-image:linear-gradient(115deg,#000,transparent_65%)]" />
         <div className="wrap relative py-24">
           <div data-fx="reveal" className="grid items-center gap-x-12 gap-y-10 lg:grid-cols-[1.3fr_1fr]">
-            <div>
-              <p className="display mb-3 inline-block -rotate-2 border-[3px] border-arang bg-emas px-3 py-1 text-[20px] text-arang shadow-[5px_5px_0_var(--color-arang)]">
-                Pendaftaran dibuka!
-              </p>
-              <h2
-                id="judul-daftar"
-                className="display -skew-x-6 text-[clamp(64px,10vw,150px)] leading-[0.82] [text-shadow:6px_6px_0_var(--color-arang)]"
-              >
-                Gabung
-                <br />
-                FABBIS {registration.period}
-              </h2>
-              <Link
-                href="#"
-                className="mt-10 inline-flex min-h-[58px] items-center gap-3 rounded-xl border-4 border-arang bg-white px-8 text-[18px] font-bold text-arang shadow-[8px_8px_0_var(--color-arang)] transition hover:-translate-y-1 hover:bg-emas hover:shadow-[11px_11px_0_var(--color-arang)] active:translate-y-0.5 active:shadow-[4px_4px_0_var(--color-arang)]"
-              >
-                Isi formulir pendaftaran
-                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><path d="M4 10h12m-5-5 5 5-5 5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
-              </Link>
-              <p className="mt-4 text-[15px] text-[#ffe1dd]">
-                Dibuka {registration.opens_at} sampai {registration.closes_at}
-              </p>
-            </div>
+            <Suspense fallback={<JoinCopy status={null} />}>
+              <JoinCopyLoaded />
+            </Suspense>
 
             <div className="relative mx-auto w-full max-w-[420px] pt-6">
               {/* Balon kata komik */}
@@ -117,9 +172,9 @@ export default function HomePage() {
                 <span aria-hidden="true" className="absolute -bottom-[26px] left-12 h-0 w-0 border-x-[16px] border-t-[26px] border-x-transparent border-t-arang" />
                 <span aria-hidden="true" className="absolute -bottom-[18px] left-[52px] h-0 w-0 border-x-[12px] border-t-[19px] border-x-transparent border-t-white" />
               </div>
-              <span aria-hidden="true" className="ledakan display absolute -top-6 -right-4 grid size-[112px] rotate-12 place-items-center bg-emas text-[30px] text-arang">
-                {registration.period}
-              </span>
+              <Suspense fallback={null}>
+                <JoinStamp />
+              </Suspense>
             </div>
           </div>
           <div className="mt-12">

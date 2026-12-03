@@ -139,10 +139,37 @@ Aturan isian:
 - `cover_id` harus foto publik yang ada.
 - Pertama kali berstatus `terbit`, `published_at` diisi waktu sekarang. Terbit ulang dari arsip memakai tanggal lama.
 
+## Periode dan pendaftaran (diimplementasikan 2026-12-03)
+
+Waktu dikirim dan diterima dalam ISO 8601 dengan zona (contoh `2027-01-10T00:00:00+07:00`); balasan selalu UTC. Pendaftaran **buka** bila ada periode aktif, kedua tanggalnya terisi, dan `opens_at <= sekarang < closes_at`.
+
+**Publik**
+
+- `GET /registration-status` → `{ "open": true, "period": "2027", "opens_at": "...", "closes_at": "..." }`. Tanpa periode aktif: `{ "open": false, "period": null, "opens_at": null, "closes_at": null }`.
+- `POST /registrations`: isi seperti contoh di atas ditambah `"agree": true`. `201` → `{ "status": "terdaftar", "period": "2027" }`.
+  - `nim`: angka saja, 8–15 digit (spasi dibuang).
+  - `full_name`, `major`: 2–100 karakter.
+  - `cohort_year`: 2000 sampai tahun depan.
+  - `whatsapp`: 10–15 digit setelah dirapikan. Awalan `0` atau `+62` disimpan sebagai `62`, supaya bisa dibuka lewat `wa.me`.
+  - `experience`: paling banyak 1.000 karakter; kosong disimpan `null`.
+  - `agree` harus `true`, bila tidak `422 invalid_input`.
+  - `409 registration_closed`, `409 already_registered`.
+  - `429 too_many_requests`: lebih dari 20 kiriman dari satu alamat IP dalam 10 menit. Batasnya longgar karena banyak mahasiswa memakai Wi-Fi kampus yang sama.
+
+**Admin** (SA, KI, PAO; role lain `403 forbidden`)
+
+- `GET /admin/periods`: semua periode, terbaru dulu. Tiap item: `id`, `name`, `registration_opens_at`, `registration_closes_at`, `is_active`, `registration_count`, `created_at`.
+- `POST /admin/periods`: `{ "name", "registration_opens_at", "registration_closes_at" }`. Nama 1–20 karakter dan unik (`409 period_name_taken`). Tanggal boleh kosong, tetapi harus terisi berdua dan tutup sesudah buka. Periode baru tidak aktif. `201` → satu item.
+- `PATCH /admin/periods/{id}`: field mana saja dari `POST` ditambah `is_active`. Tanggal bisa dikosongkan dengan `null`. `is_active: true` menonaktifkan periode lain.
+- `GET /admin/registrations?period_id=&status=&q=&page=&per_page=`: pendaftar satu periode, terbaru dulu. Tanpa `period_id` dipakai periode aktif. `q` mencari nama atau NIM. Balasan berhalaman ditambah `counts: { "terdaftar", "hadir_te", "anggota" }` untuk periode itu (tanpa saringan status dan `q`). Tiap item: `id`, `nim`, `full_name`, `major`, `cohort_year`, `whatsapp`, `preferred_position`, `experience`, `status`, `member_id`, `created_at`.
+- `PATCH /admin/registrations/{id}`: `{ "status": "hadir_te" }` atau `{ "status": "terdaftar" }` (batal hadir). Yang sudah `anggota` tidak bisa diubah (`409 already_member`).
+- `POST /admin/registrations/{id}/accept`: hanya dari `hadir_te` (`409 not_attended`). Mengembalikan pendaftaran yang sudah berstatus `anggota`.
+- `DELETE /admin/registrations/{id}`: hapus permanen, hanya yang `terdaftar` (`409 cannot_delete`). `204`.
+
 ## Aturan perilaku
 
 - Slug berita dibuat server dari judul saat berita dibuat (huruf kecil, angka, tanda hubung, maksimal 80 karakter); bila bentrok diberi akhiran angka (`-2`, `-3`). Slug tidak berubah saat judul diubah.
-- Menerima anggota berjalan dalam satu transaksi: hanya dari `hadir_te`; bila NIM sudah ada di `members`, data itu dipakai; status pendaftaran menjadi `anggota`.
+- Menerima anggota berjalan dalam satu transaksi: hanya dari `hadir_te`; bila NIM sudah ada di `members`, data itu dipakai (dan dipulihkan bila pernah dihapus); status pendaftaran menjadi `anggota`.
 - Mengaktifkan satu periode menonaktifkan periode lain dalam transaksi yang sama.
 - Akun yang dinonaktifkan kehilangan semua sesinya. SA terakhir tidak bisa dinonaktifkan. `DELETE` akun berarti menonaktifkan.
 - Balasan publik tidak pernah memuat NIM, WhatsApp, atau angkatan.

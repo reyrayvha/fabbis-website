@@ -12,7 +12,7 @@ const NAVIGASI = [
 
 // Tautan Instagram dan TikTok nanti diambil dari GET /settings; sementara "#".
 const TAUTAN = [
-  { href: "/#daftar", label: "Daftar anggota 2027" },
+  { href: "/daftar", label: "Daftar anggota" },
   { href: "#", label: "Instagram FABBIS" },
   { href: "#", label: "TikTok FABBIS" },
   { href: "https://uinsgd.ac.id", label: "UIN Sunan Gunung Djati Bandung", external: true },
