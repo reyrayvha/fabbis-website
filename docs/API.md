@@ -23,6 +23,7 @@ Status: disetujui pemilik (2026-12-03). Belum diimplementasikan.
 
 | Method | Path | Fungsi |
 |---|---|---|
+| GET | `/health` | Cek backend dan database: `200 { "status": "ok", "database": "ok" }`, atau `503` bila database tidak tersambung |
 | GET | `/pages/{slug}` | Isi halaman, misalnya `tentang` |
 | GET | `/settings` | Pengaturan publik saja: tautan Instagram dan TikTok |
 | GET | `/news?type=&activity_status=` | Berita terbit |

@@ -30,12 +30,12 @@ Folder ini adalah sumber kebenaran. Dokumen online di claude.ai hanya untuk diba
 ## Selesai berarti
 
 - Sesuai aturan bisnis di PRD.
-- Backend: `cargo fmt --check`, `cargo clippy -- -D warnings`, dan `cargo test` lolos.
+- Backend (di folder `backend/`): `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, dan `cargo test` lolos.
 - Frontend: lint, cek tipe, dan build lolos; tampilan dicek di lebar ponsel dan desktop.
 - Input divalidasi di server; endpoint admin menolak yang belum login.
 - `docs/PROGRESS.md` diperbarui.
 
-Perintah di atas berlaku setelah proyek di-setup. Perbarui bagian ini bila perintahnya berbeda.
+Cara menjalankan saat pengembangan ada di `docs/ARCHITECTURE.md`. Perbarui bagian ini bila perintahnya berubah.
 
 ## Cara berkomunikasi
 
