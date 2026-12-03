@@ -10,7 +10,7 @@ Browser -> Caddy (HTTPS) -> Next.js (halaman) dan Axum (`/api`) -> PostgreSQL. F
 |---|---|
 | Backend | Rust, Axum, Tokio, SQLx, serde, validator, argon2, tracing, thiserror, tower-http |
 | Database | PostgreSQL 16 |
-| Frontend | Next.js, React, TypeScript strict, Tailwind CSS, TanStack Query, React Hook Form, Zod |
+| Frontend | Next.js, React, TypeScript strict, Tailwind CSS, TanStack Query, React Hook Form, Zod, GSAP (ScrollTrigger) untuk animasi |
 | Auth | Sesi di database, cookie `HttpOnly`, `Secure`, `SameSite=Lax` |
 | Deploy | Docker Compose, Caddy, VPS dan domain milik sendiri |
 

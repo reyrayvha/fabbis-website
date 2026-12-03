@@ -16,9 +16,16 @@ Status: **Disetujui** (dinyatakan pemilik), **Usulan** (belum dikonfirmasi), **T
 - Pembagian Rilis 1 sampai 4 (2026-12-03).
 - Next.js, demi SEO (2026-12-03).
 - Anggota tidak punya akun login (2026-12-03).
-- Desain Beranda Opsi B, foto penuh (2026-12-03).
 - Profil atlet per orang tidak masuk Rilis 1; Rilis 1 hanya daftar atlet (2026-12-03).
+- Desain arah Lapangan menggantikan Opsi B: latar lapangan basket digambar, Barlow Condensed + Barlow, merah, arang, emas (2026-12-03).
+- Animasi scroll memakai GSAP + ScrollTrigger (2026-12-03).
+- Foto yang tampil publik hanya atlet dan pengurus, bukan semua anggota (2026-12-03).
+- Frontend dibangun lebih dulu dengan data contoh; diganti panggilan API setelah backend siap (2026-12-03).
 - Halaman tiap bidang masuk Rilis 1: tentang bidang, kepala, sekretaris, dan anggota bidang berfoto. Tanpa tabel baru; tambah `GET /organization/{code}` (2026-12-03).
+- Referensi gaya scroll: ikapmibandung.site (banyak foto, tiap bagian punya interaksi sendiri). Diambil idenya, tidak ditiru tampilannya (2026-12-03).
+- Galeri coverflow di Beranda dibuat sekarang di frontend dengan data contoh. Tabel dan API galeri tetap Rilis 2 (2026-12-03).
+- Foto orang bergaya komik pahlawan dengan warna FABBIS, tanpa aset atau nama Marvel. Kartu bertali di Beranda diganti deret kartu komik yang bisa digeser (GSAP Draggable + Inertia, sudah termasuk paket gsap) (2026-12-03).
+- Alumni tetap Rilis 2. Data alumni yang tampil publik hanya nama dan angkatan; WhatsApp dan NIM hanya untuk admin (2026-12-03).
 
 ## Usulan
 

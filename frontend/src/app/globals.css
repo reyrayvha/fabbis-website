@@ -1,0 +1,128 @@
+@import "tailwindcss";
+
+/* Token desain arah "Lapangan" (docs/DESIGN.md). */
+@theme {
+  --color-merah: #d10700;
+  --color-merah-tua: #a30500;
+  --color-arang: #151112;
+  --color-arang-2: #231c1d;
+  --color-arang-3: #3a3133;
+  --color-emas: #f2b705;
+  --color-blush: #fff1ef;
+  --color-kayu: #e9c48f;
+  --color-kayu-tua: #d9a866;
+  --color-abu: #5b5052;
+  --color-garis: #e2d3d0;
+  --color-foto: #2b2224;
+  --color-foto-muda: #f3e1de;
+}
+
+@theme inline {
+  --font-sans: var(--font-barlow), system-ui, sans-serif;
+  --font-display: var(--font-barlow-condensed), "Arial Narrow", sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: #ffffff;
+  color: var(--color-arang);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.55;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-emas);
+  outline-offset: 3px;
+}
+
+@utility display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-transform: uppercase;
+  line-height: 0.86;
+  letter-spacing: -0.005em;
+}
+
+@utility wrap {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: clamp(20px, 5vw, 64px);
+  box-sizing: border-box;
+}
+
+/* Lantai kayu: garis papan tipis, bukan hiasan gradasi. */
+@utility kayu {
+  background-color: var(--color-kayu);
+  background-image:
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 0.045) 0 1px, transparent 1px 72px),
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.06) 0 2px, transparent 2px 9px);
+}
+
+/* ---------- Kartu atlet bertali ---------- */
+.lan-stage { position: relative; height: 520px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; scroll-snap-type: x mandatory; }
+.lan-row { position: relative; display: flex; height: 100%; min-width: 100%; width: max-content; }
+.lan-rail { position: absolute; left: 0; right: 0; top: 14px; height: 6px; border-radius: 99px; background: var(--color-arang); }
+.lan-col { position: relative; flex: 1 0 190px; height: 100%; scroll-snap-align: center; }
+.lan-hook { position: absolute; left: 50%; top: 11px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; border: 2px solid var(--color-arang); background: var(--color-emas); box-sizing: border-box; }
+.lan-g { position: absolute; left: 50%; top: 18px; width: 0; transform-origin: 0 0; will-change: transform; }
+.lan-strap { position: absolute; top: 0; left: -6px; width: 12px; overflow: hidden; border-radius: 0 0 3px 3px; transform-origin: 50% 0; }
+.lan-strap span { position: absolute; left: 50%; top: 4px; transform: translateX(-50%); writing-mode: vertical-rl; white-space: nowrap; font-size: 8px; font-weight: 700; letter-spacing: 0.2em; color: rgb(255 255 255 / 0.85); }
+.lan-card { position: absolute; left: 0; width: 184px; height: 272px; transform: translate3d(-50%, 0, 0); transform-origin: 50% 0; cursor: grab; touch-action: pan-y; user-select: none; }
+.lan-card:active { cursor: grabbing; }
+.lan-in { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; }
+.lan-face { position: absolute; inset: 0; border-radius: 14px; overflow: hidden; backface-visibility: hidden; box-shadow: 0 22px 40px -20px rgb(40 8 8 / 0.6), 0 0 0 1px rgb(21 17 18 / 0.08); }
+.lan-back { transform: rotateY(180deg); }
+.lan-flip { position: absolute; right: 10px; bottom: 10px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.lan-flip:hover { transform: rotate(180deg); }
+.lan-shadow { position: absolute; left: 10%; right: 10%; bottom: -12px; height: 22px; border-radius: 50%; background: rgb(40 8 8 / 0.28); filter: blur(10px); }
+@media (max-width: 900px) {
+  .lan-col { flex-basis: 172px; }
+  .lan-card { width: 164px; height: 244px; }
+  .lan-card .lan-foto { height: 142px !important; }
+}
+
+/* Kartu atlet di halaman Atlet: panel info naik saat disorot. */
+.kartu-info { transform: translateY(calc(100% - 64px)); transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.kartu:hover .kartu-info, .kartu:focus-within .kartu-info { transform: none; }
+@media (hover: none) { .kartu-info { transform: none; } }
+
+/* Gaya komik pahlawan: titik halftone, ledakan bintang, bayangan blok. */
+@utility halftone {
+  background-image: radial-gradient(circle at center, var(--ht, rgb(209 7 0 / 0.55)) 1.6px, transparent 2.2px);
+  background-size: 9px 9px;
+}
+@utility ledakan {
+  clip-path: polygon(50% 0%, 61% 18%, 82% 8%, 78% 30%, 100% 34%, 84% 50%, 100% 66%, 78% 70%, 82% 92%, 61% 82%, 50% 100%, 39% 82%, 18% 92%, 22% 70%, 0% 66%, 16% 50%, 0% 34%, 22% 30%, 18% 8%, 39% 18%);
+}
+@utility blok {
+  box-shadow: 8px 8px 0 var(--color-arang);
+}
+.komik { border: 4px solid var(--color-arang); border-radius: 14px; background: #fff; }
+.komik-foto { position: relative; overflow: hidden; border-bottom: 4px solid var(--color-arang); }
+.komik-foto::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; opacity: 0.35;
+  background-image: radial-gradient(circle, rgb(209 7 0 / 0.9) 1.3px, transparent 1.9px); background-size: 7px 7px;
+  -webkit-mask-image: linear-gradient(160deg, transparent 40%, #000 100%); mask-image: linear-gradient(160deg, transparent 40%, #000 100%);
+}
+
+/* Galeri coverflow. Bawaan: deretan foto yang bisa digeser. data-mode="cover" dipasang JS saat gerak aktif. */
+.cf-stage { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 4px 12px; scrollbar-color: #3a3133 transparent; }
+.cf-card { flex: 0 0 var(--cf-w); scroll-snap-align: center; border-radius: 18px; }
+.cf-stage[data-mode="cover"] {
+  display: block; position: relative; overflow: visible; padding: 0;
+  height: calc(var(--cf-w) * 0.75 + 10px); perspective: 1400px; transform-style: preserve-3d;
+}
+.cf-stage[data-mode="cover"] .cf-card {
+  position: absolute; top: 0; left: 50%; width: var(--cf-w); margin-left: calc(var(--cf-w) / -2);
+  cursor: pointer; will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

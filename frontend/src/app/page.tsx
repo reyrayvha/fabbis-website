@@ -1,0 +1,199 @@
+import Link from "next/link";
+import { AboutFabbis } from "@/components/about-fabbis";
+import { GalleryCoverflow } from "@/components/gallery-coverflow";
+import { Hero } from "@/components/hero";
+import { JoinMap } from "@/components/join-map";
+import { AthleteCarousel } from "@/components/athlete-carousel";
+import { HeroCard } from "@/components/hero-card";
+import { NewsFeature } from "@/components/news-card";
+import { ScrollFx } from "@/components/scroll-fx";
+import { athletes, gallery, news, registration, schedules, units } from "@/lib/sample-data";
+
+const TILE_COLORS = [
+  "bg-merah text-white",
+  "bg-arang text-white",
+  "bg-emas text-arang",
+  "bg-blush text-arang",
+  "bg-arang text-white",
+  "bg-white text-arang",
+  "bg-merah text-white",
+  "bg-blush text-arang",
+];
+
+const GROUP_STYLE: Record<string, string> = {
+  "Tim inti": "bg-merah text-white",
+  Pembinaan: "bg-emas text-arang",
+};
+
+function SectionTitle({ id, children, light = false, dir = 1 }: { id: string; children: React.ReactNode; light?: boolean; dir?: number }) {
+  return (
+    <h2 id={id} data-fx="slide" data-dir={dir} className={`display text-[clamp(52px,8vw,120px)] whitespace-nowrap ${light ? "text-white" : ""}`}>
+      {children}
+    </h2>
+  );
+}
+
+export default function HomePage() {
+  const featured = news[0];
+  const exOfficio = units.find((u) => u.code === "ex-officio");
+  const bidang = units.filter((u) => u.code !== "ex-officio");
+
+  return (
+    <>
+      <Hero />
+      <AboutFabbis />
+
+      <dl data-fx="stagger" className="grid grid-cols-[repeat(auto-fit,minmax(min(260px,100%),1fr))]">
+        <div className="bg-merah px-[clamp(20px,5vw,64px)] py-7 text-white">
+          <dt className="text-sm font-semibold text-[#ffe1dd]">Pendaftaran {registration.period}</dt>
+          <dd className="display mt-1.5 text-[30px] leading-none">{registration.opens_at} sampai {registration.closes_at}</dd>
+        </div>
+        <div className="bg-arang px-[clamp(20px,5vw,64px)] py-7 text-white">
+          <dt className="text-sm font-semibold text-emas">Latihan berikutnya</dt>
+          <dd className="display mt-1.5 text-[30px] leading-none">{schedules[0].day}, {schedules[0].time}</dd>
+        </div>
+        <div className="bg-emas px-[clamp(20px,5vw,64px)] py-7 text-arang">
+          <dt className="text-sm font-semibold">Tempat</dt>
+          <dd className="display mt-1.5 text-[30px] leading-none">{schedules[0].location}</dd>
+        </div>
+      </dl>
+
+      <section aria-labelledby="judul-atlet" className="overflow-hidden pt-28 pb-10">
+        <div className="wrap">
+          <SectionTitle id="judul-atlet">Atlet [periode]</SectionTitle>
+          <div className="mt-6">
+            <AthleteCarousel athletes={athletes} period="[periode]" />
+          </div>
+        </div>
+      </section>
+
+      <section id="daftar" aria-labelledby="judul-daftar" className="relative scroll-mt-20 overflow-hidden border-y-[6px] border-arang bg-merah text-white">
+        <div aria-hidden="true" className="halftone absolute inset-0 [--ht:rgb(0_0_0/0.22)] [mask-image:linear-gradient(115deg,#000,transparent_65%)]" />
+        <div className="wrap relative py-24">
+          <div data-fx="reveal" className="grid items-center gap-x-12 gap-y-10 lg:grid-cols-[1.3fr_1fr]">
+            <div>
+              <p className="display mb-3 inline-block -rotate-2 border-[3px] border-arang bg-emas px-3 py-1 text-[20px] text-arang shadow-[5px_5px_0_var(--color-arang)]">
+                Pendaftaran dibuka!
+              </p>
+              <h2
+                id="judul-daftar"
+                className="display -skew-x-6 text-[clamp(64px,10vw,150px)] leading-[0.82] [text-shadow:6px_6px_0_var(--color-arang)]"
+              >
+                Gabung
+                <br />
+                FABBIS {registration.period}
+              </h2>
+              <Link
+                href="#"
+                className="mt-10 inline-flex min-h-[58px] items-center gap-3 rounded-xl border-4 border-arang bg-white px-8 text-[18px] font-bold text-arang shadow-[8px_8px_0_var(--color-arang)] transition hover:-translate-y-1 hover:bg-emas hover:shadow-[11px_11px_0_var(--color-arang)] active:translate-y-0.5 active:shadow-[4px_4px_0_var(--color-arang)]"
+              >
+                Isi formulir pendaftaran
+                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><path d="M4 10h12m-5-5 5 5-5 5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              </Link>
+              <p className="mt-4 text-[15px] text-[#ffe1dd]">
+                Dibuka {registration.opens_at} sampai {registration.closes_at}
+              </p>
+            </div>
+
+            <div className="relative mx-auto w-full max-w-[420px] pt-6">
+              {/* Balon kata komik */}
+              <div className="relative rounded-[28px] border-4 border-arang bg-white px-7 py-6 text-arang shadow-[8px_8px_0_var(--color-arang)]">
+                <p className="display text-[clamp(28px,3vw,38px)] leading-[0.95]">Pemula boleh!</p>
+                <p className="mt-2 text-[17px] font-medium">Semua jurusan dan angkatan. Belum jago? Justru di sini tempat belajarnya.</p>
+                <span aria-hidden="true" className="absolute -bottom-[26px] left-12 h-0 w-0 border-x-[16px] border-t-[26px] border-x-transparent border-t-arang" />
+                <span aria-hidden="true" className="absolute -bottom-[18px] left-[52px] h-0 w-0 border-x-[12px] border-t-[19px] border-x-transparent border-t-white" />
+              </div>
+              <span aria-hidden="true" className="ledakan display absolute -top-6 -right-4 grid size-[112px] rotate-12 place-items-center bg-emas text-[30px] text-arang">
+                {registration.period}
+              </span>
+            </div>
+          </div>
+          <div className="mt-12">
+            <JoinMap steps={["Isi formulir online", "Hadir di Tour and Exhibition", "Resmi jadi anggota FABBIS"]} />
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="judul-berita" className="overflow-hidden bg-white py-28">
+        <div className="wrap">
+          <div className="mb-10 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+            <SectionTitle id="judul-berita" dir={-1}>News</SectionTitle>
+            <Link href="/berita" className="py-2 font-semibold underline decoration-merah decoration-2 underline-offset-[6px] transition-[text-underline-offset] hover:underline-offset-[10px]">
+              Semua berita
+            </Link>
+          </div>
+          <NewsFeature item={featured} />
+        </div>
+      </section>
+
+      <section aria-labelledby="judul-galeri" className="flex min-h-svh flex-col justify-center overflow-hidden bg-arang-2 py-16 text-white">
+        <div className="wrap">
+          <div className="mb-10">
+            <SectionTitle id="judul-galeri" light dir={-1}>Galeri</SectionTitle>
+          </div>
+          <GalleryCoverflow items={gallery} />
+        </div>
+      </section>
+
+      <section id="jadwal" aria-labelledby="judul-jadwal" className="scroll-mt-20 overflow-hidden bg-arang text-white">
+        <div className="wrap py-28">
+          <div className="mb-10">
+            <SectionTitle id="judul-jadwal" light>Jadwal latihan</SectionTitle>
+          </div>
+          <ul data-fx="stagger" className="grid grid-cols-[repeat(auto-fit,minmax(min(280px,100%),1fr))] gap-4">
+            {schedules.map((s) => (
+              <li key={s.id} className="flex flex-col gap-4.5 rounded-2xl border border-arang-3 bg-arang-2 p-6.5 transition hover:-translate-y-1.5 hover:border-merah">
+                <span className={`self-start rounded-md px-2.5 py-0.5 text-sm font-semibold ${GROUP_STYLE[s.group] ?? "bg-white text-arang"}`}>{s.group}</span>
+                <span className="display text-[56px] leading-[0.9]">{s.day}</span>
+                <span className="flex flex-col text-base text-[#e9dcda]">
+                  <span>{s.time}</span>
+                  <span>{s.location}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section id="pengurus" aria-labelledby="judul-pengurus" className="scroll-mt-20 overflow-hidden py-28">
+        <div className="wrap">
+          <div className="mb-10 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+            <SectionTitle id="judul-pengurus">Pengurus [periode]</SectionTitle>
+            <Link href="/pengurus/ex-officio" className="rounded-md bg-white/80 px-3 py-2 font-semibold underline decoration-merah decoration-2 underline-offset-[6px]">
+              Lihat Ex-officio
+            </Link>
+          </div>
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(260px,100%),1fr))] gap-6">
+            {exOfficio?.members.map((m, i) => (
+              <div key={m.id} data-fx="parallax" data-speed={0.05 * (i + 1)} className={`transition duration-300 hover:-translate-y-1.5 ${i % 2 ? "rotate-[1.5deg]" : "-rotate-[1.5deg]"}`}>
+                <HeroCard name={m.name} role={m.position_title} badge={m.position_title.split(" ")[0]} photo={m.photo_url} index={i} size="besar" sizes="(max-width: 768px) 100vw, 33vw" />
+              </div>
+            ))}
+          </div>
+
+          <h3 className="display mt-24 mb-6 inline-block rounded-lg bg-white px-3 py-1 text-[clamp(40px,5vw,64px)] leading-[0.9]">Tujuh bidang</h3>
+          <ul data-fx="stagger" className="grid grid-cols-[repeat(auto-fit,minmax(min(240px,100%),1fr))] gap-3">
+            {bidang.map((u, i) => (
+              <li key={u.code}>
+                <Link
+                  href={`/pengurus/${u.code}`}
+                  className={`flex min-h-[180px] flex-col justify-between gap-6 rounded-2xl p-5.5 shadow-[0_18px_40px_-24px_rgb(40_8_8/0.5)] transition duration-300 hover:-translate-y-1.5 hover:rotate-[-1deg] ${TILE_COLORS[i % TILE_COLORS.length]}`}
+                >
+                  <span className="display text-[clamp(36px,3.6vw,52px)] leading-[0.9]">{u.name}</span>
+                  <span className="text-sm font-medium">{u.full_name}</span>
+                </Link>
+              </li>
+            ))}
+            <li>
+              <Link href="/pengurus/ex-officio" className="flex min-h-[180px] flex-col justify-between gap-6 rounded-2xl border-2 border-dashed border-arang/40 bg-white/70 p-5.5 transition duration-300 hover:-translate-y-1.5">
+                <span className="display text-[clamp(36px,3.6vw,52px)] leading-[0.9]">Ex-officio</span>
+                <span className="text-sm font-medium">Ketua, sekretaris, bendahara umum</span>
+              </Link>
+            </li>
+          </ul>
+        </div>
+      </section>
+      <ScrollFx />
+    </>
+  );
+}
