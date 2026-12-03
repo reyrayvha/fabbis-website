@@ -35,7 +35,18 @@ export const ACTIVITY_STATUS_LABEL: Record<ActivityStatus, string> = {
   selesai: "Selesai",
 };
 
-/** GET /news */
+export type PublishStatus = "draf" | "terbit" | "arsip";
+
+export const PUBLISH_STATUS_LABEL: Record<PublishStatus, string> = {
+  draf: "Draf",
+  terbit: "Terbit",
+  arsip: "Arsip",
+};
+
+/** Balasan daftar berhalaman (docs/API.md). */
+export type Paged<T> = { data: T[]; page: number; per_page: number; total: number };
+
+/** GET /news. Tanggal dalam ISO 8601 (UTC). */
 export type NewsItem = {
   slug: string;
   title: string;
@@ -43,6 +54,35 @@ export type NewsItem = {
   activity_status: ActivityStatus | null;
   published_at: string;
   cover_url: string | null;
+};
+
+/** GET /news/{slug} */
+export type NewsDetail = NewsItem & { body: string; updated_at: string };
+
+/** GET /admin/news */
+export type AdminNewsItem = {
+  id: number;
+  slug: string;
+  title: string;
+  type: NewsType;
+  activity_status: ActivityStatus | null;
+  status: PublishStatus;
+  published_at: string | null;
+  updated_at: string;
+  cover_url: string | null;
+};
+
+/** GET /admin/news/{id} */
+export type AdminNews = AdminNewsItem & { body: string; cover_id: number | null; created_at: string };
+
+/** POST dan PATCH /admin/news */
+export type NewsInput = {
+  title: string;
+  body: string;
+  type: NewsType;
+  activity_status: ActivityStatus | null;
+  cover_id: number | null;
+  status: PublishStatus;
 };
 
 /** GET /schedules */
