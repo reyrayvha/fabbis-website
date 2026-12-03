@@ -30,6 +30,7 @@ Status: disetujui pemilik (2026-12-03). Belum diimplementasikan.
 | GET | `/schedules` | Jadwal latihan aktif |
 | GET | `/athletes` | Atlet periode aktif: nama, foto, posisi, jurusan |
 | GET | `/organization` | Unit, jabatan, dan pengurus periode aktif |
+| GET | `/organization/{code}` | Satu unit: nama, deskripsi, jabatan, dan pengurusnya (nama, foto, jabatan) periode aktif. 404 bila kode tidak ada |
 | GET | `/registration-status` | Apakah pendaftaran buka, periode, dan batas waktunya |
 | POST | `/registrations` | Daftar anggota (dibatasi lajunya) |
 | GET | `/media/{path}` | File publik. File privat tidak dilayani |

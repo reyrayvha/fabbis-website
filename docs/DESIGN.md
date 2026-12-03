@@ -2,6 +2,17 @@
 
 Karakter: elegan, fungsional, terasa sebagai UKM basket sungguhan.
 
+## Arah terpilih: Opsi B, foto penuh (2026-12-03)
+
+Acuan visual: kanvas https://claude.ai/artifact/Ph8EPjZGAMiicHccfJBi7c, artboard "Opsi B". Opsi A disimpan sebagai pembanding saja.
+
+- Pembuka: foto pertandingan selebar layar, gelap di bawah; judul "Family of Basketball" raksasa putih; tombol Daftar anggota 2027.
+- Pita merah info cepat: pendaftaran, latihan berikutnya, lokasi.
+- Urutan Beranda: pembuka, pita info, berita, jadwal (gelap), cara gabung (foto + 4 langkah), tim (Ex-officio berfoto + 7 bidang), footer gelap bergaris merah.
+- Huruf: Archivo (Google Fonts). Judul `font-stretch` 62–72%, berat 800–900; isi lebar normal, 17 px.
+- Tombol berbentuk pil. Sudut foto 14–20 px.
+- Butuh foto berkualitas: pertandingan (lanskap), Tour and Exhibition (potret), pengurus Ex-officio.
+
 ## Warna
 
 | Nama | Kode | Pakai |

@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contoh Beranda | UKM Bola Basket FABBIS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700;800&display=swap">
+<style>
+  :root{
+    --merah:#FF0800; --merah-tua:#D10700; --tinta:#161616;
+    --abu:#5C5C5C; --garis:#E2E2E2; --lantai:#F4F4F4; --putih:#fff;
+    --judul:"Barlow Condensed","Arial Narrow",sans-serif;
+    --isi:"Barlow",system-ui,sans-serif;
+    --tepi:clamp(20px,5vw,64px);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:var(--isi);font-size:17px;line-height:1.55;color:var(--tinta);background:var(--putih)}
+  img{max-width:100%;display:block}
+  a{color:inherit}
+  :focus-visible{outline:3px solid var(--tinta);outline-offset:3px}
+  .bungkus{max-width:1200px;margin:0 auto;padding-inline:var(--tepi)}
+  h1,h2,h3{font-family:var(--judul);line-height:1;text-wrap:balance}
+  h2{font-size:clamp(34px,5vw,52px);font-weight:700}
+
+  .catatan{background:var(--tinta);color:var(--putih);font-size:14px;padding:8px var(--tepi);text-align:center}
+
+  header{border-bottom:1px solid var(--garis)}
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:76px}
+  .merek{display:flex;align-items:center;gap:10px;text-decoration:none;font:800 28px/1 var(--judul)}
+  .merek img{width:52px;height:52px}
+  nav ul{display:flex;gap:28px;list-style:none;font-weight:500}
+  nav a{text-decoration:none;padding:8px 0;border-bottom:3px solid transparent}
+  nav a:hover{border-color:var(--merah)}
+  .tombol{display:inline-block;background:var(--merah-tua);color:var(--putih);text-decoration:none;font-weight:600;padding:13px 24px;border-radius:4px}
+  .tombol:hover{background:var(--tinta)}
+  .menu{display:none}
+
+  /* Pembuka: judul besar di atas lapangan merah, foto menimpa garis batas */
+  .pembuka{position:relative;overflow:hidden;background:var(--merah-tua);color:var(--putih)}
+  .pembuka svg{position:absolute;right:-12%;top:-18%;width:min(760px,95%);height:auto;opacity:.28;pointer-events:none}
+  .pembuka .bungkus{position:relative;display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:end;padding-top:clamp(48px,8vw,104px)}
+  .pembuka h1{font-size:clamp(52px,7.4vw,98px);font-weight:800;line-height:.92}
+  .pembuka p{max-width:44ch;margin-top:20px;font-size:19px}
+  .aksi{display:flex;flex-wrap:wrap;gap:12px;margin:28px 0 clamp(48px,6vw,72px)}
+  .pembuka .tombol{background:var(--putih);color:var(--merah-tua)}
+  .pembuka .tombol.sekunder{background:transparent;color:var(--putih);box-shadow:inset 0 0 0 2px var(--putih)}
+  .pembuka .tombol:hover{background:var(--tinta);color:var(--putih)}
+  .foto{display:grid;place-items:center;text-align:center;padding:24px;background:repeating-linear-gradient(135deg,#ececec 0 14px,#e4e4e4 14px 28px);color:#3d3d3d;font-size:15px;font-weight:500}
+  .pembuka .foto{aspect-ratio:4/5;align-self:end}
+
+  section{padding-block:clamp(56px,8vw,104px)}
+  .kepala{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;margin-bottom:32px}
+  .kepala p{max-width:48ch;color:var(--abu)}
+
+  /* Jadwal: seperti papan skor, satu baris per hari */
+  .jadwal{background:var(--tinta);color:var(--putih)}
+  .jadwal .kepala p{color:#c4c4c4}
+  table{width:100%;border-collapse:collapse}
+  th,td{text-align:left;padding:18px 12px 18px 0;border-bottom:1px solid #3a3a3a}
+  th{font-weight:500;color:#c4c4c4;font-size:15px}
+  td{font:600 clamp(20px,3vw,30px)/1.1 var(--judul);font-variant-numeric:tabular-nums}
+  td.kosong{color:#9a9a9a}
+
+  .berita{display:grid;grid-template-columns:1.4fr 1fr;gap:48px}
+  .utama .foto{aspect-ratio:16/9;margin-bottom:18px}
+  .utama h3{font-size:34px}
+  .utama p,.daftar-berita p{color:var(--abu);margin-top:8px}
+  .daftar-berita{list-style:none}
+  .daftar-berita li{padding:22px 0;border-top:1px solid var(--garis)}
+  .daftar-berita li:first-child{border-top:0;padding-top:0}
+  .daftar-berita h3{font-size:25px}
+  .status{display:inline-block;font-size:14px;font-weight:600;color:var(--merah-tua);margin-top:10px}
+
+  .gabung{background:var(--lantai)}
+  .langkah{list-style:none;counter-reset:l;display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin-bottom:36px}
+  .langkah li{counter-increment:l;border-top:4px solid var(--merah);padding-top:16px}
+  .langkah li::before{content:counter(l);display:block;font:800 56px/1 var(--judul);color:var(--merah-tua)}
+  .langkah h3{font-size:25px;margin:8px 0 6px}
+  .langkah p{color:var(--abu)}
+
+  .susunan{display:grid;grid-template-columns:1fr 2fr;gap:48px}
+  .susunan dl div{display:grid;grid-template-columns:190px 1fr;gap:20px;padding:18px 0;border-top:1px solid var(--garis)}
+  .susunan dt{font:700 28px/1.1 var(--judul)}
+  .susunan dd{color:var(--abu)}
+
+  footer{border-top:6px solid var(--merah);padding-block:48px}
+  footer .bungkus{display:flex;flex-wrap:wrap;align-items:center;gap:32px;justify-content:space-between}
+  footer img{width:180px}
+  footer p{max-width:36ch;color:var(--abu)}
+
+  @media (max-width:860px){
+    nav,.bar>.tombol{display:none}
+    .menu{display:block;position:relative}
+    .menu summary{cursor:pointer;list-style:none;font-weight:600;padding:10px 16px;border:2px solid var(--tinta);border-radius:4px}
+    .menu ul{position:absolute;right:0;top:calc(100% + 8px);z-index:5;list-style:none;background:var(--putih);border:1px solid var(--garis);min-width:200px}
+    .menu a{display:block;padding:13px 18px;text-decoration:none}
+    .pembuka .bungkus,.berita,.susunan{grid-template-columns:1fr}
+    .pembuka .aksi{margin-bottom:0}
+    .pembuka .foto{aspect-ratio:4/3;margin-inline:calc(var(--tepi) * -1)}
+    .langkah{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:520px){
+    .langkah{grid-template-columns:1fr}
+    .susunan dl div{grid-template-columns:1fr;gap:6px}
+  }
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="catatan">Contoh desain. Foto, jadwal, dan berita masih tempat kosong.</div>
+
+<header>
+  <div class="bungkus bar">
+    <a class="merek" href="#"><img src="logo-fabbis.png" alt="">FABBIS</a>
+    <nav aria-label="Utama">
+      <ul>
+        <li><a href="#jadwal">Jadwal</a></li>
+        <li><a href="#berita">Berita</a></li>
+        <li><a href="#gabung">Cara gabung</a></li>
+        <li><a href="#struktur">Struktur</a></li>
+      </ul>
+    </nav>
+    <a class="tombol" href="#gabung">Daftar anggota</a>
+    <details class="menu">
+      <summary>Menu</summary>
+      <ul>
+        <li><a href="#jadwal">Jadwal</a></li>
+        <li><a href="#berita">Berita</a></li>
+        <li><a href="#gabung">Daftar anggota</a></li>
+        <li><a href="#struktur">Struktur</a></li>
+      </ul>
+    </details>
+  </div>
+</header>
+
+<main>
+  <div class="pembuka">
+    <!-- Garis jahitan bola, diambil dari bentuk logo -->
+    <svg viewBox="0 0 500 500" aria-hidden="true" fill="none" stroke="#fff" stroke-width="7">
+      <circle cx="250" cy="250" r="246"/>
+      <path d="M92 62C190 52 270 130 340 155s100 5 118-22"/>
+      <path d="M6 272c160-52 330-22 484 34"/>
+      <path d="M72 427c45 40 130-5 230-14s110 8 130 28"/>
+      <path d="M315 14c75 75 117 160 110 255s-55 160-135 222"/>
+    </svg>
+    <div class="bungkus">
+      <div>
+        <h1>Keluarga basket UIN Bandung</h1>
+        <p>FABBIS, Family of Basketball, adalah UKM Bola Basket UIN Sunan Gunung Djati Bandung.</p>
+        <div class="aksi">
+          <a class="tombol" href="#gabung">Daftar anggota</a>
+          <a class="tombol sekunder" href="#jadwal">Lihat jadwal latihan</a>
+        </div>
+      </div>
+      <div class="foto">Foto tim atau pemain FABBIS<br>(potret, minimal 1200 px)</div>
+    </div>
+  </div>
+
+  <section class="jadwal" id="jadwal">
+    <div class="bungkus">
+      <div class="kepala">
+        <h2>Jadwal latihan</h2>
+        <p>Hari, jam, dan tempat akan diisi KOMINFO lewat panel admin.</p>
+      </div>
+      <table>
+        <thead><tr><th scope="col">Hari</th><th scope="col">Jam</th><th scope="col">Lokasi</th></tr></thead>
+        <tbody>
+          <tr><td class="kosong">Hari</td><td class="kosong">00.00–00.00</td><td class="kosong">Nama lapangan</td></tr>
+          <tr><td class="kosong">Hari</td><td class="kosong">00.00–00.00</td><td class="kosong">Nama lapangan</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="berita">
+    <div class="bungkus">
+      <div class="kepala">
+        <h2>Dari lapangan</h2>
+        <p>Kabar lomba, sparring, dan kegiatan FABBIS.</p>
+      </div>
+      <div class="berita">
+        <article class="utama">
+          <div class="foto">Foto berita utama (16:9)</div>
+          <h3>Judul berita utama tampil di sini</h3>
+          <p>Dua kalimat pembuka berita.</p>
+          <span class="status">Lomba, sedang berlangsung</span>
+        </article>
+        <ul class="daftar-berita">
+          <li><h3>Judul berita sparring</h3><p>Ringkasan singkat.</p><span class="status">Sparring, direncanakan</span></li>
+          <li><h3>Judul berita lomba</h3><p>Ringkasan singkat.</p><span class="status">Lomba, selesai</span></li>
+          <li><h3>Judul berita umum</h3><p>Ringkasan singkat.</p></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="gabung" id="gabung">
+    <div class="bungkus">
+      <div class="kepala">
+        <h2>Cara jadi anggota</h2>
+        <p>Pendaftaran dibuka per periode. Jadwal periode 2027 akan diumumkan.</p>
+      </div>
+      <ol class="langkah">
+        <li><h3>Isi formulir</h3><p>Daftar secara online saat pendaftaran dibuka.</p></li>
+        <li><h3>Ikuti Tour and Exhibition</h3><p>Kegiatan kaderisasi untuk calon anggota.</p></li>
+        <li><h3>Resmi jadi anggota</h3><p>Setelah mengikutinya, kamu bagian dari FABBIS.</p></li>
+        <li><h3>Ambil peranmu</h3><p>Sebagai atlet, pengurus, atau keduanya.</p></li>
+      </ol>
+      <a class="tombol" href="#gabung">Daftar anggota</a>
+    </div>
+  </section>
+
+  <section id="struktur">
+    <div class="bungkus susunan">
+      <div class="kepala" style="display:block">
+        <h2>Siapa mengurus apa</h2>
+        <p style="margin-top:16px">Ex-officio dan tujuh bidang menjalankan FABBIS.</p>
+      </div>
+      <dl>
+        <div><dt>Ex-officio</dt><dd>Ketua Umum, Sekretaris Umum, dan Bendahara Umum.</dd></div>
+        <div><dt>PAO</dt><dd>Kaderisasi, rapat kerja, pleno tengah, dan musyawarah anggota.</dd></div>
+        <div><dt>KOMPER</dt><dd>Event basket 5on5 antar fakultas dan antar SMA.</dd></div>
+        <div><dt>KOMINFO</dt><dd>Konten dan publikasi.</dd></div>
+        <div><dt>Manajerial</dt><dd>Manajer atlet FABBIS.</dd></div>
+        <div><dt>STIKMAS</dt><dd>Aset dan logistik, termasuk bola.</dd></div>
+        <div><dt>MIKATIF</dt><dd>Ekonomi kreatif, sponsor, dan penjualan.</dd></div>
+        <div><dt>Pembinaan</dt><dd>Latihan atlet non-inti, pembinaan wasit, dan fun game.</dd></div>
+      </dl>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="bungkus">
+    <img src="logo-fabbis.png" alt="Logo UKM Bola Basket FABBIS UIN Sunan Gunung Djati Bandung">
+    <p>Ikuti FABBIS di Instagram dan TikTok. Tautan akun diisi lewat panel admin.</p>
+  </div>
+</footer>
+</body>
+</html>
