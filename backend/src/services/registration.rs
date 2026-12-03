@@ -44,7 +44,13 @@ pub fn clean_whatsapp(raw: &str) -> Result<String, AppError> {
     Ok(format!("62{national}"))
 }
 
-fn clean_text(raw: &str, min: usize, max: usize, error: &'static str) -> Result<String, AppError> {
+/// Spasi berlebih dirapikan, lalu panjang (dalam karakter) dicek.
+pub fn clean_text(
+    raw: &str,
+    min: usize,
+    max: usize,
+    error: &'static str,
+) -> Result<String, AppError> {
     let text = raw.split_whitespace().collect::<Vec<_>>().join(" ");
     let len = text.chars().count();
     if (min..=max).contains(&len) {

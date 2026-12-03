@@ -34,13 +34,16 @@ Status: **Disetujui** (dinyatakan pemilik), **Usulan** (belum dikonfirmasi), **T
 - Isian formulir pendaftaran: nama, NIM, jurusan, angkatan, WhatsApp (wajib), posisi diminati dan pengalaman (boleh kosong) (2026-12-03).
 - "Jadikan anggota" dikerjakan bersama pendaftaran di Rilis 1, jadi alur daftar, hadir Tour and Exhibition, lalu anggota utuh. Penetapan peran atlet atau pengurus ada di tugas atlet dan pengurus (2026-12-03).
 - Formulir pendaftaran memuat pemberitahuan bahwa data hanya dipakai pengurus FABBIS untuk pendaftaran, dan wajib dicentang sebelum kirim. Centangnya diperiksa server tetapi tidak disimpan (2026-12-03).
+- Migrasi baru `0002` untuk Rilis 1 (dikerjakan bersama unit dan pengurus): kolom `units.short_name` dan `units.main_duty`, kode unit huruf kecil sesuai alamat (`ex-officio`, `pao`, ...), dan jabatan awal tiap bidang (Kepala bidang, Sekretaris bidang, Anggota). Rancangan Rilis 2–4 di `docs/rencana-skema/` digeser menjadi `0003`–`0005` (2026-12-03).
+- Kelompok atlet `inti` dan `pembinaan` dipakai, hanya terlihat admin. Publik tetap hanya nama, foto, posisi, jurusan (2026-12-03).
+- Label kelompok di kartu jadwal latihan diambil dari kolom `note` jadwal, tanpa kolom baru (2026-12-03).
+- Tugas "Jadwal, atlet, pengurus, struktur" dipecah tiga bagian berurutan: jadwal; anggota dan atlet; unit, jabatan, dan susunan pengurus (2026-12-03).
 - Saat pengembangan, Docker Compose hanya menjalankan PostgreSQL; backend (`cargo run`) dan frontend (`npm run dev`) jalan langsung di komputer. Next.js meneruskan `/api` ke backend, supaya cookie sesi berada di domain yang sama seperti di produksi (2026-12-03).
 
 ## Usulan
 
 - Super admin dipegang ketua KOMINFO.
 - Satu akun satu role.
-- Kelompok atlet: `inti` dan `pembinaan`.
 - Satu tautan grup untuk semua fun game.
 - Merah tua `#D10700` untuk tombol dan teks.
 - Profil atlet masuk Rilis 2 bersama prestasi. Draf desainnya sudah dihapus dari kanvas; dirancang ulang saat Rilis 2. Perlu diputuskan saat itu: nomor punggung dan kelompok boleh publik, serta endpoint `GET /athletes/{id}`.

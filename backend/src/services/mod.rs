@@ -1,8 +1,10 @@
 //! Aturan bisnis dan logika yang tidak bergantung pada HTTP.
 
 pub mod media;
+pub mod member;
 pub mod news;
 pub mod password;
 pub mod rate_limiter;
 pub mod registration;
+pub mod schedule;
 pub mod session_token;

@@ -1,8 +1,11 @@
 //! Query SQL. Selalu berparameter (`$1`, `$2`), tidak pernah menyambung teks dari pengguna.
 
 pub mod admin_users;
+pub mod athletes;
 pub mod media;
+pub mod members;
 pub mod news;
 pub mod periods;
 pub mod registrations;
+pub mod schedules;
 pub mod sessions;

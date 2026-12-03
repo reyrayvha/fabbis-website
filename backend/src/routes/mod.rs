@@ -1,11 +1,14 @@
 //! Satu file per fitur. Setiap fitur baru didaftarkan di sini.
 
+mod athletes;
 mod auth;
 mod health;
 mod media;
+mod members;
 mod news;
 mod periods;
 mod registrations;
+mod schedules;
 
 use axum::{
     Router,
@@ -13,7 +16,7 @@ use axum::{
     http::Method,
     middleware::{self, Next},
     response::Response,
-    routing::{get, patch, post},
+    routing::{get, patch, post, put},
 };
 
 use crate::{AppState, error::AppError, services::media::MAX_BYTES};
@@ -43,6 +46,24 @@ pub fn router(state: AppState) -> Router<AppState> {
             patch(registrations::update).delete(registrations::remove),
         )
         .route("/registrations/{id}/accept", post(registrations::accept))
+        .route(
+            "/schedules",
+            get(schedules::list_admin).post(schedules::create),
+        )
+        .route(
+            "/schedules/{id}",
+            patch(schedules::update).delete(schedules::remove),
+        )
+        .route("/members", get(members::list).post(members::create))
+        .route(
+            "/members/{id}",
+            patch(members::update).delete(members::remove),
+        )
+        .route("/athletes", get(athletes::list_admin))
+        .route(
+            "/athletes/{period_id}/{member_id}",
+            put(athletes::assign).delete(athletes::remove),
+        )
         .layer(middleware::from_fn_with_state(state, check_origin));
 
     Router::new()
@@ -51,6 +72,8 @@ pub fn router(state: AppState) -> Router<AppState> {
         .route("/news/{slug}", get(news::get_public))
         .route("/media/{*path}", get(media::serve))
         .route("/registration-status", get(registrations::status))
+        .route("/schedules", get(schedules::list_public))
+        .route("/athletes", get(athletes::list_public))
         // Batas isi 16 KB: formulir pendaftaran kecil.
         .route(
             "/registrations",

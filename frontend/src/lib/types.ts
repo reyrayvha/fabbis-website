@@ -11,14 +11,77 @@ export const POSITION_LABEL: Record<Position, string> = {
   C: "Center",
 };
 
-/** GET /athletes: hanya nama, foto, posisi, jurusan yang publik. */
+/** GET /athletes: hanya nama, foto, posisi, jurusan yang publik. `id` adalah id anggota. */
 export type Athlete = {
-  id: string;
+  id: number;
   full_name: string;
   photo_url: string | null;
   position: Position;
   major: string;
 };
+
+/** GET /athletes. Tanpa periode aktif: `period` null dan `data` kosong. */
+export type AthleteList = { period: string | null; data: Athlete[] };
+
+export type MemberStatus = "aktif" | "alumni";
+
+export const MEMBER_STATUS_LABEL: Record<MemberStatus, string> = {
+  aktif: "Aktif",
+  alumni: "Alumni",
+};
+
+/** GET /admin/members (data pribadi: hanya untuk admin). */
+export type Member = {
+  id: number;
+  nim: string | null;
+  full_name: string;
+  major: string;
+  cohort_year: number | null;
+  whatsapp: string | null;
+  photo_id: number | null;
+  photo_url: string | null;
+  status: MemberStatus;
+  graduation_year: number | null;
+  created_at: string;
+  updated_at: string;
+};
+
+/** POST dan PATCH /admin/members */
+export type MemberInput = {
+  nim: string | null;
+  full_name: string;
+  major: string;
+  cohort_year: number | null;
+  whatsapp: string | null;
+  photo_id: number | null;
+  status: MemberStatus;
+  graduation_year: number | null;
+};
+
+/** Kelompok atlet, hanya untuk admin. */
+export type Squad = "inti" | "pembinaan";
+
+export const SQUAD_LABEL: Record<Squad, string> = {
+  inti: "Tim inti",
+  pembinaan: "Pembinaan",
+};
+
+/** GET /admin/athletes */
+export type AdminAthlete = {
+  member_id: number;
+  nim: string | null;
+  full_name: string;
+  major: string;
+  photo_url: string | null;
+  position: Position;
+  squad: Squad;
+  jersey_number: number | null;
+};
+
+export type AdminAthleteList = { period: { id: number; name: string } | null; data: AdminAthlete[] };
+
+/** PUT /admin/athletes/{period_id}/{member_id} */
+export type AthleteInput = { position: Position; squad: Squad; jersey_number: number | null };
 
 export type NewsType = "umum" | "lomba" | "sparring";
 export type ActivityStatus = "direncanakan" | "berlangsung" | "selesai";
@@ -85,13 +148,27 @@ export type NewsInput = {
   status: PublishStatus;
 };
 
-/** GET /schedules */
+/** GET /schedules. Jam `HH:MM` dalam WIB; hari 1 = Senin sampai 7 = Minggu. */
 export type Schedule = {
-  id: string;
-  day: string;
-  time: string;
+  id: number;
+  day_of_week: number;
+  starts_at: string;
+  ends_at: string;
   location: string;
-  group: string;
+  /** Tampil sebagai label kelompok, misalnya "Tim inti". */
+  note: string | null;
+};
+
+/** GET /admin/schedules */
+export type AdminSchedule = Schedule & { is_active: boolean };
+
+export type ScheduleInput = {
+  day_of_week: number;
+  starts_at: string;
+  ends_at: string;
+  location: string;
+  note: string | null;
+  is_active: boolean;
 };
 
 export type BoardRank = "kepala" | "sekretaris" | "anggota";

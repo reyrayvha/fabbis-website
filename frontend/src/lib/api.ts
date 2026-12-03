@@ -2,10 +2,18 @@
 // saat pengembangan Next.js meneruskannya ke backend (next.config.ts).
 
 import type {
+  AdminAthlete,
+  AdminAthleteList,
+  AthleteInput,
+  Member,
+  MemberInput,
+  MemberStatus,
   AdminNews,
   AdminNewsItem,
   AdminRegistration,
   AdminRegistrationList,
+  AdminSchedule,
+  ScheduleInput,
   NewsInput,
   Paged,
   Period,
@@ -67,6 +75,8 @@ export function canAccess(role: AdminRole, extra: AdminRole[] = []): boolean {
 
 export const UPLOAD_ROLES: AdminRole[] = ["pao", "manajerial"];
 export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
+/** Jenis foto yang diterima `POST /admin/media`. */
+export const IMAGE_TYPES = "image/jpeg,image/png,image/webp";
 
 export const auth = {
   me: () => api<Admin>("/admin/auth/me"),
@@ -113,6 +123,40 @@ export const adminRegistrations = {
     api<AdminRegistration>(`/admin/registrations/${id}`, { method: "PATCH", body: JSON.stringify({ status }) }),
   accept: (id: number) => api<AdminRegistration>(`/admin/registrations/${id}/accept`, { method: "POST" }),
   remove: (id: number) => api<void>(`/admin/registrations/${id}`, { method: "DELETE" }),
+};
+
+export const adminSchedules = {
+  list: () => api<AdminSchedule[]>("/admin/schedules"),
+  create: (input: ScheduleInput) => api<AdminSchedule>("/admin/schedules", { method: "POST", body: JSON.stringify(input) }),
+  update: (id: number, input: Partial<ScheduleInput>) =>
+    api<AdminSchedule>(`/admin/schedules/${id}`, { method: "PATCH", body: JSON.stringify(input) }),
+  remove: (id: number) => api<void>(`/admin/schedules/${id}`, { method: "DELETE" }),
+};
+
+/** Role tambahan yang boleh membaca anggota; yang boleh mengubah hanya PAO. */
+export const MEMBER_READ_ROLES: AdminRole[] = ["pao", "manajerial"];
+export const MEMBER_WRITE_ROLES: AdminRole[] = ["pao"];
+/** Role tambahan yang boleh menetapkan atlet. */
+export const ATHLETE_ROLES: AdminRole[] = ["manajerial"];
+
+export const adminMembers = {
+  list: (q: string, status: MemberStatus | null, page: number, perPage = 25) => {
+    const p = new URLSearchParams({ page: String(page), per_page: String(perPage) });
+    if (status) p.set("status", status);
+    if (q.trim()) p.set("q", q.trim());
+    return api<Paged<Member>>(`/admin/members?${p}`);
+  },
+  create: (input: MemberInput) => api<Member>("/admin/members", { method: "POST", body: JSON.stringify(input) }),
+  update: (id: number, input: Partial<MemberInput>) =>
+    api<Member>(`/admin/members/${id}`, { method: "PATCH", body: JSON.stringify(input) }),
+  remove: (id: number) => api<void>(`/admin/members/${id}`, { method: "DELETE" }),
+};
+
+export const adminAthletes = {
+  list: (periodId: number | null) => api<AdminAthleteList>(periodId ? `/admin/athletes?period_id=${periodId}` : "/admin/athletes"),
+  assign: (periodId: number, memberId: number, input: AthleteInput) =>
+    api<AdminAthlete>(`/admin/athletes/${periodId}/${memberId}`, { method: "PUT", body: JSON.stringify(input) }),
+  remove: (periodId: number, memberId: number) => api<void>(`/admin/athletes/${periodId}/${memberId}`, { method: "DELETE" }),
 };
 
 export type UploadedMedia = { id: number; url: string; mime_type: string; size_bytes: number };
