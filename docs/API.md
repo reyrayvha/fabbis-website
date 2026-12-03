@@ -69,6 +69,19 @@ Status: disetujui pemilik (2026-12-03). Belum diimplementasikan.
 
 Gagal login selalu memberi pesan yang sama, tanpa membocorkan apakah email terdaftar.
 
+Rincian (diimplementasikan 2026-12-03):
+
+- `POST /admin/auth/login` isi `{ "email": "...", "password": "..." }`.
+  - `200` → `{ "full_name": "...", "email": "...", "role": "kominfo" }`, dan cookie `fabbis_sesi` dipasang.
+  - `401 invalid_credentials`: email atau password salah, atau akun nonaktif.
+  - `422 invalid_input`: email atau password kosong.
+  - `429 too_many_attempts`: 5 kali gagal untuk email yang sama dalam 15 menit.
+- `POST /admin/auth/logout`: `204`. Sesi dihapus dan cookie dikosongkan. Tetap `204` walau belum login.
+- `GET /admin/auth/me`: `200` dengan isi yang sama seperti login, atau `401 unauthorized`.
+- Cookie `fabbis_sesi`: `HttpOnly`, `SameSite=Lax`, `Path=/`, berlaku 7 hari. `Secure` dipasang bila `COOKIE_SECURE=true` (wajib di server HTTPS). Database hanya menyimpan hash SHA-256 token, bukan tokennya.
+- Permintaan `POST`, `PUT`, `PATCH`, dan `DELETE` ke `/api/admin` ditolak `403 bad_origin` bila header `Origin` tidak sama dengan `APP_ORIGIN`.
+- Format salah (bukan JSON) memberi `400 bad_request`.
+
 ## Admin
 
 SA = super admin, KI = KOMINFO. Keduanya boleh semua baris kecuali yang disebut khusus SA.
@@ -100,9 +113,35 @@ SA = super admin, KI = KOMINFO. Keduanya boleh semua baris kecuali yang disebut 
 | GET, POST | `/admin/schedules` | Jadwal latihan | |
 | PATCH, DELETE | `/admin/schedules/{id}` | Ubah jadwal | |
 
+## Berita dan media (diimplementasikan 2026-12-03)
+
+Tanggal dikirim dalam format ISO 8601 (UTC), ditampilkan frontend sebagai WIB. `cover_url` berupa `/api/media/{path}` atau `null`.
+
+**Publik**
+
+- `GET /news?type=&activity_status=&page=&per_page=`: berita berstatus `terbit` dan belum dihapus, terbaru dulu. Tiap item: `slug`, `title`, `type`, `activity_status`, `published_at`, `cover_url`. Nilai `type` atau `activity_status` yang tidak dikenal memberi `400 bad_request`.
+- `GET /news/{slug}`: tambah `body` dan `updated_at`. `404 not_found` bila tidak ada, masih draf, diarsipkan, atau dihapus.
+- `GET /media/{path}`: isi file dengan `Content-Type` sesuai jenisnya dan cache satu tahun (nama file acak tidak pernah dipakai ulang). `404` bila file privat atau tidak ada.
+
+**Admin** (berita: SA dan KI; unggah: SA, KI, PAO, Manajerial; role lain `403 forbidden`)
+
+- `POST /admin/media`: `multipart/form-data`, field `file`. `201` → `{ "id": 1, "url": "/api/media/2026/12/....jpg", "mime_type": "image/jpeg", "size_bytes": 123 }`. Ditolak `422 invalid_input` bila bukan JPEG, PNG, atau WebP. Ditolak `413 file_too_large` bila lebih dari 5 MB.
+- `GET /admin/news?status=&page=&per_page=`: semua berita yang belum dihapus, termasuk draf dan arsip, yang terakhir diubah dulu. Tiap item: `id`, `slug`, `title`, `type`, `activity_status`, `status`, `published_at`, `updated_at`, `cover_url`.
+- `POST /admin/news`: `{ "title", "body", "type", "activity_status", "cover_id", "status" }`. `status` boleh kosong (bawaan `draf`). `201` → isi lengkap seperti `GET /admin/news/{id}`.
+- `GET /admin/news/{id}`: field daftar admin ditambah `body`, `cover_id`, `created_at`.
+- `PATCH /admin/news/{id}`: field mana saja dari `POST`; `cover_id: null` melepas sampul. `200` → isi lengkap.
+- `DELETE /admin/news/{id}`: hapus lunak (`deleted_at`), `204`. Berita hilang dari publik dan dari daftar admin.
+
+Aturan isian:
+- `title`: 1–200 karakter.
+- `body`: 1–50.000 karakter. Paragraf dipisah baris kosong.
+- `type` `umum` wajib tanpa `activity_status`; `lomba` dan `sparring` wajib dengan `activity_status`.
+- `cover_id` harus foto publik yang ada.
+- Pertama kali berstatus `terbit`, `published_at` diisi waktu sekarang. Terbit ulang dari arsip memakai tanggal lama.
+
 ## Aturan perilaku
 
-- Slug berita dibuat server dari judul; bila bentrok diberi akhiran angka.
+- Slug berita dibuat server dari judul saat berita dibuat (huruf kecil, angka, tanda hubung, maksimal 80 karakter); bila bentrok diberi akhiran angka (`-2`, `-3`). Slug tidak berubah saat judul diubah.
 - Menerima anggota berjalan dalam satu transaksi: hanya dari `hadir_te`; bila NIM sudah ada di `members`, data itu dipakai; status pendaftaran menjadi `anggota`.
 - Mengaktifkan satu periode menonaktifkan periode lain dalam transaksi yang sama.
 - Akun yang dinonaktifkan kehilangan semua sesinya. SA terakhir tidak bisa dinonaktifkan. `DELETE` akun berarti menonaktifkan.

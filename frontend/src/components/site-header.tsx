@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useRef } from "react";
+import { Suspense, useRef } from "react";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 
 const NAV = [
@@ -14,8 +14,25 @@ const NAV = [
   { href: "/#pengurus", label: "Pengurus" },
 ];
 
+const linkClass =
+  "bg-[linear-gradient(var(--color-merah),var(--color-merah))] bg-[length:0_3px] bg-left-bottom bg-no-repeat py-2.5 text-[15px] font-semibold whitespace-nowrap transition-[background-size] duration-300 hover:bg-[length:100%_3px] aria-[current=page]:bg-[length:100%_3px]";
+
+function NavLinks({ pathname }: { pathname: string | null }) {
+  const active = (href: string) =>
+    pathname !== null && (href === "/" ? pathname === "/" : href.startsWith("/#") ? false : pathname.startsWith(href));
+  return NAV.map((item) => (
+    <Link key={item.href} href={item.href} aria-current={active(item.href) ? "page" : undefined} className={linkClass}>
+      {item.label}
+    </Link>
+  ));
+}
+
+/** Alamat halaman baru diketahui saat diminta (rute dinamis), jadi dipisah dan dibungkus Suspense. */
+function ActiveNavLinks() {
+  return <NavLinks pathname={usePathname()} />;
+}
+
 export function SiteHeader() {
-  const pathname = usePathname();
   const root = useRef<HTMLElement>(null);
   const bar = useRef<HTMLDivElement>(null);
 
@@ -38,8 +55,6 @@ export function SiteHeader() {
     { scope: root },
   );
 
-  const active = (href: string) => (href === "/" ? pathname === "/" : href.startsWith("/#") ? false : pathname.startsWith(href));
-
   return (
     <header ref={root} className="sticky top-0 z-40 border-b border-[#efe4e2] bg-white/95 backdrop-blur">
       <div className="wrap flex flex-wrap items-center justify-between gap-x-8 gap-y-2 py-3">
@@ -48,16 +63,9 @@ export function SiteHeader() {
           <span className="display text-[26px] leading-none">FABBIS</span>
         </Link>
         <nav aria-label="Navigasi utama" className="order-3 flex max-w-full basis-full gap-7 overflow-x-auto lg:order-none lg:basis-auto">
-          {NAV.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={active(item.href) ? "page" : undefined}
-              className="bg-[linear-gradient(var(--color-merah),var(--color-merah))] bg-[length:0_3px] bg-left-bottom bg-no-repeat py-2.5 text-[15px] font-semibold whitespace-nowrap transition-[background-size] duration-300 hover:bg-[length:100%_3px] aria-[current=page]:bg-[length:100%_3px]"
-            >
-              {item.label}
-            </Link>
-          ))}
+          <Suspense fallback={<NavLinks pathname={null} />}>
+            <ActiveNavLinks />
+          </Suspense>
         </nav>
       </div>
       <div ref={bar} aria-hidden="true" className="h-[3px] origin-left scale-x-0 bg-merah" />
