@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.local)",
+      "Read(./.env.production)",
+      "Read(./**/.env)",
+      "Read(./**/.env.local)",
+      "Read(./**/.env.production)"
+    ],
+    "ask": [
+      "Bash(git push:*)",
+      "Bash(docker volume rm:*)",
+      "Bash(docker compose down:*)",
+      "PowerShell(git push:*)",
+      "PowerShell(docker volume rm:*)",
+      "PowerShell(docker compose down:*)"
+    ]
+  }
+}

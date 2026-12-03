@@ -1,0 +1,17 @@
+# Rahasia
+.env
+.env.*
+!.env.example
+
+# Hasil build dan dependensi
+target/
+node_modules/
+.next/
+dist/
+
+# Unggahan pengguna dan data lokal
+uploads/
+pgdata/
+
+# Pengaturan pribadi Claude Code
+.claude/settings.local.json
