@@ -13,13 +13,13 @@ Status: **Disetujui** (dinyatakan pemilik), **Usulan** (belum dikonfirmasi), **T
 - Tambahan fitur: absensi latihan, galeri per kegiatan, statistik pemain.
 - Tarif wasit Rp35.000 per match.
 - Fun game: daftar dulu, lalu masuk grup.
+- Pembagian Rilis 1 sampai 4 (2026-12-03).
+- Next.js, demi SEO (2026-12-03).
+- Anggota tidak punya akun login (2026-12-03).
 
 ## Usulan
 
-- Pembagian Rilis 1 sampai 4.
-- Next.js (demi SEO).
 - Axum, SQLx, PostgreSQL, sesi cookie.
-- Anggota tidak punya akun login.
 - Super admin dipegang ketua KOMINFO.
 - Satu akun satu role.
 - Kelompok atlet: `inti` dan `pembinaan`.
