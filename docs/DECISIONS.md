@@ -26,10 +26,11 @@ Status: **Disetujui** (dinyatakan pemilik), **Usulan** (belum dikonfirmasi), **T
 - Galeri coverflow di Beranda dibuat sekarang di frontend dengan data contoh. Tabel dan API galeri tetap Rilis 2 (2026-12-03).
 - Foto orang bergaya komik pahlawan dengan warna FABBIS, tanpa aset atau nama Marvel. Kartu bertali di Beranda diganti deret kartu komik yang bisa digeser (GSAP Draggable + Inertia, sudah termasuk paket gsap) (2026-12-03).
 - Alumni tetap Rilis 2. Data alumni yang tampil publik hanya nama dan angkatan; WhatsApp dan NIM hanya untuk admin (2026-12-03).
+- Axum, SQLx, PostgreSQL 16, sesi cookie (2026-12-03).
+- Saat pengembangan, Docker Compose hanya menjalankan PostgreSQL; backend (`cargo run`) dan frontend (`npm run dev`) jalan langsung di komputer. Next.js meneruskan `/api` ke backend, supaya cookie sesi berada di domain yang sama seperti di produksi (2026-12-03).
 
 ## Usulan
 
-- Axum, SQLx, PostgreSQL, sesi cookie.
 - Super admin dipegang ketua KOMINFO.
 - Satu akun satu role.
 - Kelompok atlet: `inti` dan `pembinaan`.
