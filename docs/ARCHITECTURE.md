@@ -10,7 +10,7 @@ Browser -> Caddy (HTTPS) -> Next.js (halaman) dan Axum (`/api`) -> PostgreSQL. F
 |---|---|
 | Backend | Rust, Axum, Tokio, SQLx, serde, validator, argon2, tracing, thiserror, tower-http |
 | Database | PostgreSQL 16 |
-| Frontend (usulan) | Next.js, React, TypeScript strict, Tailwind CSS, TanStack Query, React Hook Form, Zod |
+| Frontend | Next.js, React, TypeScript strict, Tailwind CSS, TanStack Query, React Hook Form, Zod |
 | Auth | Sesi di database, cookie `HttpOnly`, `Secure`, `SameSite=Lax` |
 | Deploy | Docker Compose, Caddy, VPS dan domain milik sendiri |
 
@@ -35,7 +35,7 @@ docs/
 ## Konvensi
 
 - Nama di kode dan tabel berbahasa Inggris; nilai enum dan teks antarmuka berbahasa Indonesia.
-- API di bawah `/api`, admin di `/api/admin`. Daftar endpoint ditulis di `docs/API.md` (belum dibuat) sebelum diimplementasikan.
+- API di bawah `/api`, admin di `/api/admin`. Daftar endpoint ditulis di `docs/API.md` sebelum diimplementasikan.
 - Format error seragam: `{ "error": { "code": "...", "message": "..." } }`.
 - Daftar panjang memakai pagination.
 - Waktu disimpan `timestamptz`, ditampilkan sebagai WIB.
@@ -45,7 +45,7 @@ docs/
 - Perubahan skema hanya lewat file migrasi baru. File yang sudah pernah dijalankan tidak diedit.
 - `0001` untuk Rilis 1. `0002` sampai `0004` adalah rancangan rilis berikutnya.
 - Perhatian: `sqlx migrate run` menjalankan semua file di `migrations/`. Rancangan rilis berikutnya perlu dipindahkan ke `docs/rencana-skema/` saat setup.
-- Skema belum diuji di database.
+- `0001`–`0004` lolos dijalankan berurutan di PostgreSQL 16 (2026-12-03): 32 tabel. Diuji dengan data palsu: NIM ganda per periode, dua periode aktif, anggota tanpa `member_id`, berita lomba tanpa status kegiatan, berita terbit tanpa tanggal, email admin ganda beda huruf besar (semua ditolak), dan total tarif wasit. Aturan lain belum diuji.
 
 ## Keamanan
 

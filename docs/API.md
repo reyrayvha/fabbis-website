@@ -1,0 +1,107 @@
+# API Rilis 1
+
+Status: disetujui pemilik (2026-12-03). Belum diimplementasikan.
+
+## Aturan umum
+
+- Awalan `/api`. Isi permintaan dan balasan berupa JSON, kecuali unggah file.
+- Endpoint admin ada di `/api/admin` dan butuh cookie sesi. Role diperiksa di server.
+- Permintaan yang mengubah data diperiksa header `Origin`-nya (perlindungan CSRF).
+- Daftar: `?page=1&per_page=12` (maksimal 50). Balasan `{ "data": [], "page": 1, "per_page": 12, "total": 0 }`.
+- Error: `{ "error": { "code": "...", "message": "..." } }`.
+
+| Status | Arti |
+|---|---|
+| 200, 201, 204 | Berhasil, dibuat, berhasil tanpa isi |
+| 400 / 422 | Format salah / isian tidak valid |
+| 401 / 403 | Belum login / role tidak boleh |
+| 404 | Tidak ditemukan |
+| 409 | Bentrok (data ganda, atau pendaftaran sedang tutup) |
+| 429 | Terlalu sering |
+
+## Publik
+
+| Method | Path | Fungsi |
+|---|---|---|
+| GET | `/pages/{slug}` | Isi halaman, misalnya `tentang` |
+| GET | `/settings` | Pengaturan publik saja: tautan Instagram dan TikTok |
+| GET | `/news?type=&activity_status=` | Berita terbit |
+| GET | `/news/{slug}` | Satu berita |
+| GET | `/schedules` | Jadwal latihan aktif |
+| GET | `/athletes` | Atlet periode aktif: nama, foto, posisi, jurusan |
+| GET | `/organization` | Unit, jabatan, dan pengurus periode aktif |
+| GET | `/registration-status` | Apakah pendaftaran buka, periode, dan batas waktunya |
+| POST | `/registrations` | Daftar anggota (dibatasi lajunya) |
+| GET | `/media/{path}` | File publik. File privat tidak dilayani |
+
+### Contoh: daftar anggota
+
+`POST /api/registrations` (data contoh)
+
+```json
+{
+  "nim": "0000000001",
+  "full_name": "Peserta Contoh",
+  "major": "Jurusan Contoh",
+  "cohort_year": 2027,
+  "whatsapp": "080000000000",
+  "preferred_position": "PG",
+  "experience": "Tim SMA"
+}
+```
+
+`201` → `{ "status": "terdaftar", "period": "2027" }`
+
+- `preferred_position` (`PG`, `SG`, `SF`, `PF`, `C`) dan `experience` boleh kosong.
+- Periode ditentukan server, bukan dikirim pengunjung.
+- `409 registration_closed` di luar masa pendaftaran.
+- `409 already_registered` bila NIM sudah ada di periode itu.
+
+## Login
+
+| Method | Path | Fungsi |
+|---|---|---|
+| POST | `/admin/auth/login` | Email dan password; memasang cookie sesi (dibatasi lajunya) |
+| POST | `/admin/auth/logout` | Menghapus sesi |
+| GET | `/admin/auth/me` | Nama dan role yang sedang login |
+
+Gagal login selalu memberi pesan yang sama, tanpa membocorkan apakah email terdaftar.
+
+## Admin
+
+SA = super admin, KI = KOMINFO. Keduanya boleh semua baris kecuali yang disebut khusus SA.
+
+| Method | Path | Fungsi | Role tambahan |
+|---|---|---|---|
+| GET, POST | `/admin/users` | Daftar dan tambah akun | Hanya SA |
+| PATCH, DELETE | `/admin/users/{id}` | Ubah atau nonaktifkan akun | Hanya SA |
+| PATCH | `/admin/auth/password` | Ganti password sendiri | Semua |
+| POST | `/admin/media` | Unggah gambar (multipart) | PAO, Manajerial |
+| GET, POST | `/admin/news` | Semua berita termasuk draf; tulis berita | |
+| GET, PATCH, DELETE | `/admin/news/{id}` | Ubah, terbitkan, arsipkan, hapus | |
+| GET, PUT | `/admin/pages/{slug}` | Isi halaman | |
+| GET, PUT | `/admin/settings` | Pengaturan situs | |
+| GET, POST | `/admin/periods` | Periode | PAO |
+| PATCH | `/admin/periods/{id}` | Jadwal pendaftaran, aktifkan periode | PAO |
+| GET | `/admin/registrations?period_id=&status=` | Daftar pendaftar | PAO |
+| PATCH | `/admin/registrations/{id}` | Tandai hadir Tour and Exhibition | PAO |
+| POST | `/admin/registrations/{id}/accept` | Jadikan anggota | PAO |
+| DELETE | `/admin/registrations/{id}` | Hapus spam; hanya yang masih `terdaftar` | PAO |
+| GET, POST | `/admin/members` | Anggota | PAO, Manajerial (baca) |
+| PATCH, DELETE | `/admin/members/{id}` | Ubah atau hapus (soft delete) | |
+| GET | `/admin/athletes?period_id=` | Atlet per periode | Manajerial |
+| PUT, DELETE | `/admin/athletes/{period_id}/{member_id}` | Tetapkan atau cabut atlet | Manajerial |
+| GET, POST | `/admin/positions` | Jabatan per unit | |
+| PATCH, DELETE | `/admin/positions/{id}` | Ubah jabatan | |
+| PATCH | `/admin/units/{id}` | Nama dan deskripsi unit | |
+| GET, PUT | `/admin/board/{period_id}` | Susunan pengurus satu periode | |
+| GET, POST | `/admin/schedules` | Jadwal latihan | |
+| PATCH, DELETE | `/admin/schedules/{id}` | Ubah jadwal | |
+
+## Aturan perilaku
+
+- Slug berita dibuat server dari judul; bila bentrok diberi akhiran angka.
+- Menerima anggota berjalan dalam satu transaksi: hanya dari `hadir_te`; bila NIM sudah ada di `members`, data itu dipakai; status pendaftaran menjadi `anggota`.
+- Mengaktifkan satu periode menonaktifkan periode lain dalam transaksi yang sama.
+- Akun yang dinonaktifkan kehilangan semua sesinya. SA terakhir tidak bisa dinonaktifkan. `DELETE` akun berarti menonaktifkan.
+- Balasan publik tidak pernah memuat NIM, WhatsApp, atau angkatan.
