@@ -52,7 +52,7 @@ pub async fn login(
     let account = match account {
         Some(a) if matches && a.is_active => a,
         _ => {
-            state.login_limiter.record_failure(&email);
+            state.login_limiter.record(&email);
             return Err(AppError::InvalidCredentials);
         }
     };

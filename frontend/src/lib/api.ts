@@ -1,7 +1,19 @@
 // Klien API untuk browser. Semua permintaan ke "/api/..." di domain yang sama;
 // saat pengembangan Next.js meneruskannya ke backend (next.config.ts).
 
-import type { AdminNews, AdminNewsItem, NewsInput, Paged, PublishStatus } from "./types";
+import type {
+  AdminNews,
+  AdminNewsItem,
+  AdminRegistration,
+  AdminRegistrationList,
+  NewsInput,
+  Paged,
+  Period,
+  PeriodInput,
+  PublishStatus,
+  RegistrationInput,
+  RegistrationState,
+} from "./types";
 
 export class ApiError extends Error {
   constructor(
@@ -74,6 +86,33 @@ export const adminNews = {
   update: (id: number, input: Partial<NewsInput>) =>
     api<AdminNews>(`/admin/news/${id}`, { method: "PATCH", body: JSON.stringify(input) }),
   remove: (id: number) => api<void>(`/admin/news/${id}`, { method: "DELETE" }),
+};
+
+/** Role tambahan yang boleh mengelola periode dan pendaftaran. */
+export const REGISTRATION_ROLES: AdminRole[] = ["pao"];
+
+export function register(input: RegistrationInput) {
+  return api<{ status: RegistrationState; period: string }>("/registrations", { method: "POST", body: JSON.stringify(input) });
+}
+
+export const adminPeriods = {
+  list: () => api<Period[]>("/admin/periods"),
+  create: (input: PeriodInput) => api<Period>("/admin/periods", { method: "POST", body: JSON.stringify(input) }),
+  update: (id: number, input: Partial<PeriodInput> & { is_active?: boolean }) =>
+    api<Period>(`/admin/periods/${id}`, { method: "PATCH", body: JSON.stringify(input) }),
+};
+
+export const adminRegistrations = {
+  list: (periodId: number, status: RegistrationState | null, q: string, page: number) => {
+    const p = new URLSearchParams({ period_id: String(periodId), page: String(page), per_page: "25" });
+    if (status) p.set("status", status);
+    if (q.trim()) p.set("q", q.trim());
+    return api<AdminRegistrationList>(`/admin/registrations?${p}`);
+  },
+  setAttendance: (id: number, status: "terdaftar" | "hadir_te") =>
+    api<AdminRegistration>(`/admin/registrations/${id}`, { method: "PATCH", body: JSON.stringify({ status }) }),
+  accept: (id: number) => api<AdminRegistration>(`/admin/registrations/${id}/accept`, { method: "POST" }),
+  remove: (id: number) => api<void>(`/admin/registrations/${id}`, { method: "DELETE" }),
 };
 
 export type UploadedMedia = { id: number; url: string; mime_type: string; size_bytes: number };

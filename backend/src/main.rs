@@ -1,6 +1,6 @@
 mod cli;
 
-use std::time::Duration;
+use std::{net::SocketAddr, time::Duration};
 
 use fabbis_backend::{AppState, app, config::Config};
 use sqlx::{PgPool, postgres::PgPoolOptions};
@@ -53,7 +53,10 @@ async fn serve(config: Config) -> Result<(), Box<dyn std::error::Error>> {
     let listener = TcpListener::bind(config.bind_addr).await?;
     tracing::info!("backend jalan di http://{}", config.bind_addr);
 
-    axum::serve(listener, app(AppState::new(db, config)))
+    // `ConnectInfo` membawa alamat IP pengunjung, dipakai pembatas laju formulir publik.
+    let service =
+        app(AppState::new(db, config)).into_make_service_with_connect_info::<SocketAddr>();
+    axum::serve(listener, service)
         .with_graceful_shutdown(shutdown_signal())
         .await?;
     Ok(())

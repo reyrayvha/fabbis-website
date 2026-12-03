@@ -28,6 +28,14 @@ pub enum AppError {
     NotFound,
     #[error("terlalu banyak percobaan login")]
     TooManyAttempts,
+    #[error("terlalu sering")]
+    TooManyRequests,
+    /// Bentrok dengan keadaan data (409): kode untuk program dan pesan untuk orang.
+    #[error("bentrok: {code}")]
+    Conflict {
+        code: &'static str,
+        message: &'static str,
+    },
     #[error("database tidak tersambung")]
     DatabaseUnavailable,
     #[error("kesalahan internal: {0}")]
@@ -79,6 +87,12 @@ impl AppError {
                 "too_many_attempts",
                 "Terlalu banyak percobaan login. Coba lagi 15 menit lagi.",
             ),
+            Self::TooManyRequests => (
+                StatusCode::TOO_MANY_REQUESTS,
+                "too_many_requests",
+                "Terlalu banyak kiriman. Coba lagi beberapa menit lagi.",
+            ),
+            Self::Conflict { code, message } => (StatusCode::CONFLICT, code, message),
             Self::DatabaseUnavailable => (
                 StatusCode::SERVICE_UNAVAILABLE,
                 "database_unavailable",

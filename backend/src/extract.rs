@@ -1,9 +1,11 @@
 //! Extractor: cara handler mengambil data dari permintaan (isi JSON, query, path, admin yang login).
 
+use std::net::SocketAddr;
+
 use axum::{
     Json,
     extract::{
-        FromRequest, FromRequestParts, Path, Query, Request,
+        ConnectInfo, FromRequest, FromRequestParts, Path, Query, Request,
         rejection::{JsonRejection, PathRejection, QueryRejection},
     },
     http::{HeaderMap, header::COOKIE, request::Parts},
@@ -105,6 +107,22 @@ pub fn session_token_from(headers: &HeaderMap) -> Option<String> {
         .filter_map(|pair| pair.trim().split_once('='))
         .find(|(name, value)| *name == session_token::COOKIE_NAME && !value.is_empty())
         .map(|(_, value)| value.to_owned())
+}
+
+/// Alamat IP pengunjung dari koneksi langsung, untuk pembatas laju.
+/// Bila tidak diketahui (misalnya di tes), semua dianggap satu pengunjung `"tidak-diketahui"`.
+pub struct ClientIp(pub String);
+
+impl<S: Send + Sync> FromRequestParts<S> for ClientIp {
+    type Rejection = std::convert::Infallible;
+
+    async fn from_request_parts(parts: &mut Parts, _state: &S) -> Result<Self, Self::Rejection> {
+        let ip = parts
+            .extensions
+            .get::<ConnectInfo<SocketAddr>>()
+            .map_or_else(|| "tidak-diketahui".to_owned(), |c| c.0.ip().to_string());
+        Ok(Self(ip))
+    }
 }
 
 /// Pakai `CurrentAdmin` sebagai parameter handler untuk mewajibkan login.

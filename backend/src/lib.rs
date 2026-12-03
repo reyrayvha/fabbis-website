@@ -13,14 +13,15 @@ use axum::Router;
 use sqlx::PgPool;
 use tower_http::trace::TraceLayer;
 
-use crate::{config::Config, error::AppError, services::login_limiter::LoginLimiter};
+use crate::{config::Config, error::AppError, services::rate_limiter::RateLimiter};
 
 /// Data bersama yang bisa dipakai setiap handler. `Arc` = berbagi satu salinan antar-thread.
 #[derive(Clone)]
 pub struct AppState {
     pub db: PgPool,
     pub config: Arc<Config>,
-    pub login_limiter: Arc<LoginLimiter>,
+    pub login_limiter: Arc<RateLimiter>,
+    pub registration_limiter: Arc<RateLimiter>,
 }
 
 impl AppState {
@@ -29,7 +30,9 @@ impl AppState {
             db,
             config: Arc::new(config),
             // 5 kali gagal per email dalam 15 menit (docs/ARCHITECTURE.md).
-            login_limiter: Arc::new(LoginLimiter::new(5, Duration::from_secs(15 * 60))),
+            login_limiter: Arc::new(RateLimiter::new(5, Duration::from_secs(15 * 60))),
+            // 20 kiriman per alamat IP dalam 10 menit (docs/API.md).
+            registration_limiter: Arc::new(RateLimiter::new(20, Duration::from_secs(10 * 60))),
         }
     }
 }

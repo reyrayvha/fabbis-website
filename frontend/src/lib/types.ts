@@ -114,7 +114,6 @@ export type Unit = {
   members: BoardMember[];
 };
 
-/** GET /registration-status */
 /** Satu foto galeri (Rilis 2: tabel galeri). Sementara dari data contoh. */
 export type GalleryPhoto = {
   id: number;
@@ -123,9 +122,66 @@ export type GalleryPhoto = {
   photo_url: string | null;
 };
 
+/** GET /registration-status. Tanpa periode aktif semua field selain `open` bernilai null. */
 export type RegistrationStatus = {
   open: boolean;
-  period: string;
-  opens_at: string;
-  closes_at: string;
+  period: string | null;
+  opens_at: string | null;
+  closes_at: string | null;
 };
+
+/** POST /registrations */
+export type RegistrationInput = {
+  nim: string;
+  full_name: string;
+  major: string;
+  cohort_year: number;
+  whatsapp: string;
+  preferred_position: Position | null;
+  experience: string;
+  agree: boolean;
+};
+
+export type RegistrationState = "terdaftar" | "hadir_te" | "anggota";
+
+export const REGISTRATION_STATE_LABEL: Record<RegistrationState, string> = {
+  terdaftar: "Terdaftar",
+  hadir_te: "Hadir TE",
+  anggota: "Anggota",
+};
+
+/** GET /admin/periods */
+export type Period = {
+  id: number;
+  name: string;
+  registration_opens_at: string | null;
+  registration_closes_at: string | null;
+  is_active: boolean;
+  registration_count: number;
+  created_at: string;
+};
+
+export type PeriodInput = {
+  name: string;
+  registration_opens_at: string | null;
+  registration_closes_at: string | null;
+};
+
+/** GET /admin/registrations (data pribadi: hanya untuk admin). */
+export type AdminRegistration = {
+  id: number;
+  nim: string;
+  full_name: string;
+  major: string;
+  cohort_year: number;
+  whatsapp: string;
+  preferred_position: Position | null;
+  experience: string | null;
+  status: RegistrationState;
+  member_id: number | null;
+  created_at: string;
+};
+
+export type RegistrationCounts = Record<RegistrationState, number>;
+
+export type AdminRegistrationList = Paged<AdminRegistration> & { counts: RegistrationCounts };
