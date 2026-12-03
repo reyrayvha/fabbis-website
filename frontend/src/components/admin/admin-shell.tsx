@@ -20,6 +20,7 @@ type NavItem = { href: string; label: string; roles?: AdminRole[] };
 const NAV: NavItem[] = [
   { href: "/admin", label: "Beranda" },
   { href: "/admin/berita", label: "Berita", roles: [] },
+  { href: "/admin/jadwal", label: "Jadwal", roles: [] },
   { href: "/admin/pendaftaran", label: "Pendaftaran", roles: REGISTRATION_ROLES },
   { href: "/admin/periode", label: "Periode", roles: REGISTRATION_ROLES },
 ];

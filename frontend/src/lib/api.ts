@@ -6,6 +6,8 @@ import type {
   AdminNewsItem,
   AdminRegistration,
   AdminRegistrationList,
+  AdminSchedule,
+  ScheduleInput,
   NewsInput,
   Paged,
   Period,
@@ -113,6 +115,14 @@ export const adminRegistrations = {
     api<AdminRegistration>(`/admin/registrations/${id}`, { method: "PATCH", body: JSON.stringify({ status }) }),
   accept: (id: number) => api<AdminRegistration>(`/admin/registrations/${id}/accept`, { method: "POST" }),
   remove: (id: number) => api<void>(`/admin/registrations/${id}`, { method: "DELETE" }),
+};
+
+export const adminSchedules = {
+  list: () => api<AdminSchedule[]>("/admin/schedules"),
+  create: (input: ScheduleInput) => api<AdminSchedule>("/admin/schedules", { method: "POST", body: JSON.stringify(input) }),
+  update: (id: number, input: Partial<ScheduleInput>) =>
+    api<AdminSchedule>(`/admin/schedules/${id}`, { method: "PATCH", body: JSON.stringify(input) }),
+  remove: (id: number) => api<void>(`/admin/schedules/${id}`, { method: "DELETE" }),
 };
 
 export type UploadedMedia = { id: number; url: string; mime_type: string; size_bytes: number };
