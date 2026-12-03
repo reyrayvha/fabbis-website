@@ -20,6 +20,10 @@ pub enum AppError {
     InvalidCredentials,
     #[error("origin tidak cocok")]
     BadOrigin,
+    #[error("role tidak boleh")]
+    Forbidden,
+    #[error("file terlalu besar")]
+    FileTooLarge,
     #[error("tidak ditemukan")]
     NotFound,
     #[error("terlalu banyak percobaan login")]
@@ -58,6 +62,16 @@ impl AppError {
                 StatusCode::FORBIDDEN,
                 "bad_origin",
                 "Permintaan ditolak karena tidak berasal dari situs FABBIS.",
+            ),
+            Self::Forbidden => (
+                StatusCode::FORBIDDEN,
+                "forbidden",
+                "Akun kamu tidak punya akses ke bagian ini.",
+            ),
+            Self::FileTooLarge => (
+                StatusCode::PAYLOAD_TOO_LARGE,
+                "file_too_large",
+                "Foto maksimal 5 MB.",
             ),
             Self::NotFound => (StatusCode::NOT_FOUND, "not_found", "Data tidak ditemukan."),
             Self::TooManyAttempts => (

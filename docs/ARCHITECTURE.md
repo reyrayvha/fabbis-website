@@ -80,6 +80,7 @@ cargo run --manifest-path backend/Cargo.toml -- buat-super-admin --email kominfo
 - Role diperiksa di server, bukan hanya disembunyikan di UI.
 - API publik tidak pernah mengirim NIM, WhatsApp, atau berkas privat.
 - Form publik dibatasi lajunya.
-- Upload: hanya gambar (berkas tim ditentukan di Rilis 3), cek isi file, batasi ukuran, ganti nama file.
-- Isi berita disanitasi sebelum ditampilkan.
+- Upload: hanya gambar (berkas tim ditentukan di Rilis 3), cek isi file, batasi ukuran, ganti nama file. Rilis 1: JPEG, PNG, WebP, maksimal 5 MB, disimpan di `UPLOAD_DIR` (bawaan `uploads/`, tidak di-commit) dengan nama `tahun/bulan/acak.ext`. File hanya dilayani bila tercatat di tabel `media` dan tidak privat.
+- Isi berita berupa teks biasa dan ditampilkan sebagai teks oleh React (otomatis di-escape), jadi tidak perlu pembersih HTML. Jangan pernah memakai `dangerouslySetInnerHTML` untuk isi berita.
+- Halaman publik di Next.js mengambil data dari backend di sisi server (`API_URL`), saat diminta, tidak saat build. Jadi build tidak butuh backend menyala, dan berita baru langsung tampil.
 - Rahasia hanya di `.env`, tidak di-commit.

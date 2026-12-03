@@ -19,13 +19,13 @@ export function Photo({ src, alt, label, tone = "gelap", className = "", sizes =
       </div>
     );
   }
+  // Tanpa teks alternatif berarti hiasan: disembunyikan dari pembaca layar.
   return (
     <div
-      role="img"
-      aria-label={alt}
+      {...(alt ? { role: "img", "aria-label": alt } : { "aria-hidden": true })}
       className={`relative overflow-hidden ${tone === "gelap" ? "bg-foto text-[#e9dcda]" : "bg-foto-muda text-[#5c1410]"} ${className}`}
     >
-      <span className="absolute right-3 top-3 text-xs opacity-90">{label}</span>
+      {label && <span className="absolute right-3 top-3 text-xs opacity-90">{label}</span>}
     </div>
   );
 }

@@ -1,6 +1,6 @@
 // DATA CONTOH. Semua isi berupa tempat kosong berlabel [ ... ], bukan data asli.
 // Diganti panggilan API (docs/API.md) setelah backend siap.
-import type { Athlete, BoardMember, GalleryPhoto, NewsItem, Position, RegistrationStatus, Schedule, Unit } from "./types";
+import type { Athlete, BoardMember, GalleryPhoto, Position, RegistrationStatus, Schedule, Unit } from "./types";
 
 const positions: Position[] = ["PG", "SG", "SF", "PF", "C", "PG", "SF", "C", "SG", "PF"];
 
@@ -12,13 +12,7 @@ export const athletes: Athlete[] = positions.map((position, i) => ({
   major: "[Jurusan]",
 }));
 
-export const news: NewsItem[] = [
-  { slug: "berita-1", title: "[Judul berita terbaru, satu sampai dua baris]", type: "sparring", activity_status: "selesai", published_at: "[Tanggal terbit]", cover_url: null },
-  { slug: "berita-2", title: "[Judul berita lomba]", type: "lomba", activity_status: "berlangsung", published_at: "[Tanggal terbit]", cover_url: null },
-  { slug: "berita-3", title: "[Judul berita sparring]", type: "sparring", activity_status: "direncanakan", published_at: "[Tanggal terbit]", cover_url: null },
-  { slug: "berita-4", title: "[Judul berita umum]", type: "umum", activity_status: null, published_at: "[Tanggal terbit]", cover_url: null },
-  { slug: "berita-5", title: "[Judul berita lomba]", type: "lomba", activity_status: "selesai", published_at: "[Tanggal terbit]", cover_url: null },
-];
+// Berita sudah diambil dari backend (GET /news), tidak lagi dari data contoh.
 
 export const schedules: Schedule[] = [
   { id: "j1", day: "[Hari]", time: "[Jam]", location: "[Tempat]", group: "Tim inti" },

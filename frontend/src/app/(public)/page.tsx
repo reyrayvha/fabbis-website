@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { AboutFabbis } from "@/components/about-fabbis";
 import { GalleryCoverflow } from "@/components/gallery-coverflow";
 import { Hero } from "@/components/hero";
@@ -7,7 +8,9 @@ import { AthleteCarousel } from "@/components/athlete-carousel";
 import { HeroCard } from "@/components/hero-card";
 import { NewsFeature } from "@/components/news-card";
 import { ScrollFx } from "@/components/scroll-fx";
-import { athletes, gallery, news, registration, schedules, units } from "@/lib/sample-data";
+import { athletes, gallery, registration, schedules, units } from "@/lib/sample-data";
+import { serverGet } from "@/lib/server-api";
+import type { NewsItem, Paged } from "@/lib/types";
 
 const TILE_COLORS = [
   "bg-merah text-white",
@@ -33,8 +36,19 @@ function SectionTitle({ id, children, light = false, dir = 1 }: { id: string; ch
   );
 }
 
+/** Berita terbaru dari backend; diambil saat halaman diminta, jadi berita baru langsung tampil. */
+async function LatestNews() {
+  let latest: NewsItem | undefined;
+  try {
+    latest = (await serverGet<Paged<NewsItem>>("/news?per_page=1"))?.data[0];
+  } catch {
+    return <p className="rounded-2xl border-2 border-dashed border-garis p-8 text-abu">Berita sedang tidak bisa dimuat.</p>;
+  }
+  if (!latest) return <p className="rounded-2xl border-2 border-dashed border-garis p-8 font-semibold">Belum ada berita. Nantikan kabar dari FABBIS.</p>;
+  return <NewsFeature item={latest} />;
+}
+
 export default function HomePage() {
-  const featured = news[0];
   const exOfficio = units.find((u) => u.code === "ex-officio");
   const bidang = units.filter((u) => u.code !== "ex-officio");
 
@@ -122,7 +136,9 @@ export default function HomePage() {
               Semua berita
             </Link>
           </div>
-          <NewsFeature item={featured} />
+          <Suspense fallback={<div aria-busy="true" aria-label="Memuat berita" className="aspect-[16/8] min-h-[420px] animate-pulse rounded-[20px] bg-foto-muda motion-reduce:animate-none" />}>
+            <LatestNews />
+          </Suspense>
         </div>
       </section>
 

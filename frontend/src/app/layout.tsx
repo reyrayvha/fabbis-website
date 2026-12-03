@@ -15,6 +15,8 @@ const barlowCondensed = Barlow_Condensed({
 });
 
 export const metadata: Metadata = {
+  // Alamat situs untuk tautan lengkap di pratinjau berbagi (WhatsApp, dsb.). Isi SITE_URL di server.
+  metadataBase: new URL(process.env.SITE_URL ?? "http://localhost:3000"),
   title: { default: "FABBIS, UKM Bola Basket UIN Sunan Gunung Djati Bandung", template: "%s | FABBIS" },
   description: "Family of Basketball: jadwal latihan, atlet, pengurus, berita, dan pendaftaran anggota FABBIS UIN Sunan Gunung Djati Bandung.",
 };

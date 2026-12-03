@@ -1,6 +1,6 @@
 //! Konfigurasi dari variabel lingkungan (saat pengembangan diisi lewat `.env`).
 
-use std::net::SocketAddr;
+use std::{net::SocketAddr, path::PathBuf};
 
 #[derive(Clone, Debug)]
 pub struct Config {
@@ -11,6 +11,8 @@ pub struct Config {
     pub app_origin: String,
     /// `true` di server HTTPS: cookie sesi hanya dikirim lewat HTTPS.
     pub cookie_secure: bool,
+    /// Folder foto unggahan.
+    pub upload_dir: PathBuf,
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -49,11 +51,15 @@ impl Config {
             }
         };
 
+        let upload_dir =
+            PathBuf::from(std::env::var("UPLOAD_DIR").unwrap_or_else(|_| "uploads".to_owned()));
+
         Ok(Self {
             database_url,
             bind_addr,
             app_origin,
             cookie_secure,
+            upload_dir,
         })
     }
 }
