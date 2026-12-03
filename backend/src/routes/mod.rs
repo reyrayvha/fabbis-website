@@ -6,6 +6,7 @@ mod health;
 mod media;
 mod members;
 mod news;
+mod organization;
 mod periods;
 mod registrations;
 mod schedules;
@@ -16,7 +17,7 @@ use axum::{
     http::Method,
     middleware::{self, Next},
     response::Response,
-    routing::{get, patch, post, put},
+    routing::{delete, get, patch, post, put},
 };
 
 use crate::{AppState, error::AppError, services::media::MAX_BYTES};
@@ -59,6 +60,19 @@ pub fn router(state: AppState) -> Router<AppState> {
             "/members/{id}",
             patch(members::update).delete(members::remove),
         )
+        .route("/units", get(organization::list_units))
+        .route("/units/{id}", patch(organization::update_unit))
+        .route("/positions", post(organization::create_position))
+        .route(
+            "/positions/{id}",
+            patch(organization::update_position).delete(organization::remove_position),
+        )
+        .route("/board", get(organization::board))
+        .route("/board/{period_id}", post(organization::assign))
+        .route(
+            "/board/{period_id}/{position_id}/{member_id}",
+            delete(organization::unassign),
+        )
         .route("/athletes", get(athletes::list_admin))
         .route(
             "/athletes/{period_id}/{member_id}",
@@ -74,6 +88,8 @@ pub fn router(state: AppState) -> Router<AppState> {
         .route("/registration-status", get(registrations::status))
         .route("/schedules", get(schedules::list_public))
         .route("/athletes", get(athletes::list_public))
+        .route("/organization", get(organization::organization))
+        .route("/organization/{code}", get(organization::unit))
         // Batas isi 16 KB: formulir pendaftaran kecil.
         .route(
             "/registrations",

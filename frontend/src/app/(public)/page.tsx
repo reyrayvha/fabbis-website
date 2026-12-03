@@ -10,7 +10,8 @@ import { NewsFeature } from "@/components/news-card";
 import { ScrollFx } from "@/components/scroll-fx";
 import { describeRegistration, getRegistrationStatus } from "@/lib/registration-status";
 import { loadAthletes } from "@/lib/athletes";
-import { gallery, units } from "@/lib/sample-data";
+import { EX_OFFICIO, badgeOf, loadOrganization } from "@/lib/organization";
+import { gallery } from "@/lib/sample-data";
 import { dayName, nextSession, timeRange } from "@/lib/schedule";
 import { serverGet } from "@/lib/server-api";
 import type { NewsItem, Paged, RegistrationStatus, Schedule } from "@/lib/types";
@@ -117,6 +118,61 @@ async function HomeAthletes() {
   return <AthleteCarousel athletes={list.data} period={list.period ?? ""} />;
 }
 
+async function BoardPeriod() {
+  const period = (await loadOrganization())?.period;
+  return period ? ` ${period}` : null;
+}
+
+/** Ex-officio sebagai kartu besar, lalu ubin tiap bidang. */
+async function HomeBoard() {
+  const org = await loadOrganization();
+  if (!org) return <p className="rounded-2xl border-2 border-dashed border-garis bg-white/80 p-8 text-abu">Daftar pengurus sedang tidak bisa dimuat.</p>;
+  const exOfficio = org.units.find((u) => u.code === EX_OFFICIO);
+  const bidang = org.units.filter((u) => u.code !== EX_OFFICIO);
+  return (
+    <>
+      {exOfficio && exOfficio.board.length > 0 ? (
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(260px,100%),1fr))] gap-6">
+          {exOfficio.board.map((m, i) => (
+            <div key={`${m.position}-${m.full_name}-${i}`} className={`transition duration-300 hover:-translate-y-1.5 ${i % 2 ? "rotate-[1.5deg]" : "-rotate-[1.5deg]"}`}>
+              <HeroCard name={m.full_name} role={m.position} badge={badgeOf(m.position)} photo={m.photo_url} index={i} period={org.period ?? ""} size="besar" sizes="(max-width: 768px) 100vw, 33vw" />
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p className="max-w-[560px] rounded-2xl border-2 border-dashed border-garis bg-white/80 p-8 font-semibold">Susunan pengurus periode ini segera diumumkan.</p>
+      )}
+
+      {bidang.length > 0 && (
+        <>
+          <h3 className="display mt-24 mb-6 inline-block rounded-lg bg-white px-3 py-1 text-[clamp(40px,5vw,64px)] leading-[0.9]">Bidang</h3>
+          <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(240px,100%),1fr))] gap-3">
+            {bidang.map((u, i) => (
+              <li key={u.code}>
+                <Link
+                  href={`/pengurus/${u.code}`}
+                  className={`flex min-h-[180px] flex-col justify-between gap-6 rounded-2xl p-5.5 shadow-[0_18px_40px_-24px_rgb(40_8_8/0.5)] transition duration-300 hover:-translate-y-1.5 hover:rotate-[-1deg] ${TILE_COLORS[i % TILE_COLORS.length]}`}
+                >
+                  <span className="display text-[clamp(36px,3.6vw,52px)] leading-[0.9]">{u.short_name}</span>
+                  <span className="text-sm font-medium">{u.name !== u.short_name ? u.name : u.main_duty}</span>
+                </Link>
+              </li>
+            ))}
+            {exOfficio && (
+              <li>
+                <Link href={`/pengurus/${EX_OFFICIO}`} className="flex min-h-[180px] flex-col justify-between gap-6 rounded-2xl border-2 border-dashed border-arang/40 bg-white/70 p-5.5 transition duration-300 hover:-translate-y-1.5">
+                  <span className="display text-[clamp(36px,3.6vw,52px)] leading-[0.9]">{exOfficio.short_name}</span>
+                  <span className="text-sm font-medium">{exOfficio.name}</span>
+                </Link>
+              </li>
+            )}
+          </ul>
+        </>
+      )}
+    </>
+  );
+}
+
 /** Status pendaftaran, atau null bila backend sedang tidak bisa dihubungi. */
 async function loadRegistration(): Promise<RegistrationStatus | null> {
   try {
@@ -184,9 +240,6 @@ async function JoinStamp() {
 }
 
 export default function HomePage() {
-  const exOfficio = units.find((u) => u.code === "ex-officio");
-  const bidang = units.filter((u) => u.code !== "ex-officio");
-
   return (
     <>
       <Hero />
@@ -290,39 +343,19 @@ export default function HomePage() {
       <section id="pengurus" aria-labelledby="judul-pengurus" className="scroll-mt-20 overflow-hidden py-28">
         <div className="wrap">
           <div className="mb-10 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
-            <SectionTitle id="judul-pengurus">Pengurus [periode]</SectionTitle>
-            <Link href="/pengurus/ex-officio" className="rounded-md bg-white/80 px-3 py-2 font-semibold underline decoration-merah decoration-2 underline-offset-[6px]">
+            <SectionTitle id="judul-pengurus">
+              Pengurus
+              <Suspense fallback={null}>
+                <BoardPeriod />
+              </Suspense>
+            </SectionTitle>
+            <Link href={`/pengurus/${EX_OFFICIO}`} className="rounded-md bg-white/80 px-3 py-2 font-semibold underline decoration-merah decoration-2 underline-offset-[6px]">
               Lihat Ex-officio
             </Link>
           </div>
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(260px,100%),1fr))] gap-6">
-            {exOfficio?.members.map((m, i) => (
-              <div key={m.id} data-fx="parallax" data-speed={0.05 * (i + 1)} className={`transition duration-300 hover:-translate-y-1.5 ${i % 2 ? "rotate-[1.5deg]" : "-rotate-[1.5deg]"}`}>
-                <HeroCard name={m.name} role={m.position_title} badge={m.position_title.split(" ")[0]} photo={m.photo_url} index={i} size="besar" sizes="(max-width: 768px) 100vw, 33vw" />
-              </div>
-            ))}
-          </div>
-
-          <h3 className="display mt-24 mb-6 inline-block rounded-lg bg-white px-3 py-1 text-[clamp(40px,5vw,64px)] leading-[0.9]">Tujuh bidang</h3>
-          <ul data-fx="stagger" className="grid grid-cols-[repeat(auto-fit,minmax(min(240px,100%),1fr))] gap-3">
-            {bidang.map((u, i) => (
-              <li key={u.code}>
-                <Link
-                  href={`/pengurus/${u.code}`}
-                  className={`flex min-h-[180px] flex-col justify-between gap-6 rounded-2xl p-5.5 shadow-[0_18px_40px_-24px_rgb(40_8_8/0.5)] transition duration-300 hover:-translate-y-1.5 hover:rotate-[-1deg] ${TILE_COLORS[i % TILE_COLORS.length]}`}
-                >
-                  <span className="display text-[clamp(36px,3.6vw,52px)] leading-[0.9]">{u.name}</span>
-                  <span className="text-sm font-medium">{u.full_name}</span>
-                </Link>
-              </li>
-            ))}
-            <li>
-              <Link href="/pengurus/ex-officio" className="flex min-h-[180px] flex-col justify-between gap-6 rounded-2xl border-2 border-dashed border-arang/40 bg-white/70 p-5.5 transition duration-300 hover:-translate-y-1.5">
-                <span className="display text-[clamp(36px,3.6vw,52px)] leading-[0.9]">Ex-officio</span>
-                <span className="text-sm font-medium">Ketua, sekretaris, bendahara umum</span>
-              </Link>
-            </li>
-          </ul>
+          <Suspense fallback={<div aria-busy="true" aria-label="Memuat pengurus" className="h-[420px] animate-pulse rounded-[20px] bg-foto-muda motion-reduce:animate-none" />}>
+            <HomeBoard />
+          </Suspense>
         </div>
       </section>
       <ScrollFx />

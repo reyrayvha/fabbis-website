@@ -38,6 +38,7 @@ Status: **Disetujui** (dinyatakan pemilik), **Usulan** (belum dikonfirmasi), **T
 - Kelompok atlet `inti` dan `pembinaan` dipakai, hanya terlihat admin. Publik tetap hanya nama, foto, posisi, jurusan (2026-12-03).
 - Label kelompok di kartu jadwal latihan diambil dari kolom `note` jadwal, tanpa kolom baru (2026-12-03).
 - Tugas "Jadwal, atlet, pengurus, struktur" dipecah tiga bagian berurutan: jadwal; anggota dan atlet; unit, jabatan, dan susunan pengurus (2026-12-03).
+- Di halaman bidang, pengurus berjabatan "Anggota" tampil sebagai anggota bidang, jabatan lain sebagai pimpinan, tanpa kolom baru. Susunan pengurus diubah per orang (`POST`/`DELETE /admin/board/...`), bukan diganti sekaligus lewat `PUT` (2026-12-03).
 - Saat pengembangan, Docker Compose hanya menjalankan PostgreSQL; backend (`cargo run`) dan frontend (`npm run dev`) jalan langsung di komputer. Next.js meneruskan `/api` ke backend, supaya cookie sesi berada di domain yang sama seperti di produksi (2026-12-03).
 
 ## Usulan

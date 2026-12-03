@@ -106,10 +106,13 @@ SA = super admin, KI = KOMINFO. Keduanya boleh semua baris kecuali yang disebut 
 | PATCH, DELETE | `/admin/members/{id}` | Ubah atau hapus (soft delete) | PAO |
 | GET | `/admin/athletes?period_id=` | Atlet per periode | Manajerial |
 | PUT, DELETE | `/admin/athletes/{period_id}/{member_id}` | Tetapkan atau cabut atlet | Manajerial |
-| GET, POST | `/admin/positions` | Jabatan per unit | |
-| PATCH, DELETE | `/admin/positions/{id}` | Ubah jabatan | |
-| PATCH | `/admin/units/{id}` | Nama dan deskripsi unit | |
-| GET, PUT | `/admin/board/{period_id}` | Susunan pengurus satu periode | |
+| GET | `/admin/units` | Unit beserta jabatannya | |
+| PATCH | `/admin/units/{id}` | Nama, deskripsi, tugas utama unit | |
+| POST | `/admin/positions` | Tambah jabatan di satu unit | |
+| PATCH, DELETE | `/admin/positions/{id}` | Ubah atau hapus jabatan | |
+| GET | `/admin/board?period_id=` | Susunan pengurus satu periode | |
+| POST | `/admin/board/{period_id}` | Tempatkan anggota di satu jabatan | |
+| DELETE | `/admin/board/{period_id}/{position_id}/{member_id}` | Lepas dari jabatan | |
 | GET, POST | `/admin/schedules` | Jadwal latihan | |
 | PATCH, DELETE | `/admin/schedules/{id}` | Ubah jadwal | |
 
@@ -204,6 +207,27 @@ Jam ditulis `HH:MM` dan berarti WIB. `day_of_week`: 1 = Senin sampai 7 = Minggu.
 - `GET /admin/athletes?period_id=`: tanpa `period_id` dipakai periode aktif. → `{ "period": { "id", "name" } atau null, "data": [...] }`. Tiap item: `member_id`, `nim`, `full_name`, `major`, `photo_url`, `position`, `squad`, `jersey_number`. Urut kelompok (inti dulu), posisi, lalu nama.
 - `PUT /admin/athletes/{period_id}/{member_id}`: `{ "position", "squad", "jersey_number" }`. Menetapkan atau mengubah atlet. `squad` bawaan `pembinaan`; `jersey_number` 0–99 atau `null`. `404` bila periode atau anggota tidak ada (atau anggota sudah dihapus). `200` → satu item.
 - `DELETE /admin/athletes/{period_id}/{member_id}`: mencabut status atlet di periode itu, `204`. Data anggota tidak berubah.
+
+## Unit, jabatan, dan pengurus (diimplementasikan 2026-12-03)
+
+Unit punya `code` (huruf kecil, dipakai di alamat `/pengurus/{code}`, tidak bisa diubah), `short_name` (misalnya "PAO"), `name` (kepanjangan), `description`, dan `main_duty`. Urutan unit tetap (`sort_order` dari migrasi). Jabatan diurutkan `sort_order` lalu nama. Di halaman publik, pengurus berjabatan "Anggota" tampil di bagian anggota bidang; jabatan lain di bagian pimpinan.
+
+**Publik** (hanya nama, foto, dan jabatan; anggota yang dihapus tidak tampil)
+
+- `GET /organization` → `{ "period": "2027", "units": [{ "code", "short_name", "name", "description", "main_duty", "board": [{ "full_name", "photo_url", "position" }] }] }`. `board` berisi pengurus periode aktif, urut jabatan lalu nama. Tanpa periode aktif: `period` null dan semua `board` kosong.
+- `GET /organization/{code}` → `{ "period", "unit": { ...satu unit seperti di atas } }`. `404` bila kode tidak ada.
+
+**Admin** (SA dan KI; role lain `403 forbidden`)
+
+- `GET /admin/units` → daftar unit, tiap unit ditambah `id` dan `positions: [{ "id", "name", "sort_order" }]`.
+- `PATCH /admin/units/{id}`: `{ "short_name", "name", "description", "main_duty" }`, field mana saja. `200` → satu unit.
+- `POST /admin/positions`: `{ "unit_id", "name", "sort_order" }`; `sort_order` bawaan 0. `201` → `{ "id", "unit_id", "name", "sort_order" }`. `409 position_name_taken` bila nama sudah ada di unit itu.
+- `PATCH /admin/positions/{id}`: `{ "name", "sort_order" }`, field mana saja.
+- `DELETE /admin/positions/{id}`: `204`. `409 position_in_use` bila jabatan pernah dipakai di periode mana pun; lepas dulu pengurusnya.
+- `GET /admin/board?period_id=`: tanpa `period_id` dipakai periode aktif. → `{ "period": { "id", "name" } atau null, "data": [{ "position_id", "member_id", "full_name", "major", "photo_url" }] }`.
+- `POST /admin/board/{period_id}`: `{ "position_id", "member_id" }`. `201` → satu item. `404` bila periode, jabatan, atau anggota tidak ada. `409 already_assigned` bila anggota itu sudah di jabatan itu. Satu jabatan boleh diisi beberapa orang (misalnya Anggota), dan satu orang boleh memegang beberapa jabatan.
+- `DELETE /admin/board/{period_id}/{position_id}/{member_id}`: `204`.
+- Aturan isian (`422 invalid_input`): `short_name` 1–20 karakter; `name` 1–100; `description` paling banyak 1.000; `main_duty` paling banyak 200; nama jabatan 1–60; `sort_order` 0–99.
 
 ## Aturan perilaku
 

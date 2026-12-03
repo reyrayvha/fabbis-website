@@ -67,8 +67,8 @@ cargo run --manifest-path backend/Cargo.toml -- buat-super-admin --email kominfo
 ## Database
 
 - Perubahan skema hanya lewat file migrasi baru. File yang sudah pernah dijalankan tidak diedit.
-- `0001` untuk Rilis 1. `0002` sampai `0004` adalah rancangan rilis berikutnya.
-- Backend menjalankan semua file di `migrations/` saat menyala. Karena itu rancangan `0002`–`0004` dipindahkan ke `docs/rencana-skema/` (2026-12-03) dan dikembalikan ke `migrations/` saat rilisnya dikerjakan.
+- `0001` dan `0002` untuk Rilis 1 (`0002`: ringkasan dan tugas utama unit, kode unit huruf kecil, jabatan awal tiap bidang). `0003` sampai `0005` adalah rancangan rilis berikutnya.
+- Backend menjalankan semua file di `migrations/` saat menyala. Karena itu rancangan rilis berikutnya disimpan di `docs/rencana-skema/` (dipindah 2026-12-03, lalu digeser dari `0002`–`0004` menjadi `0003`–`0005`) dan dikembalikan ke `migrations/` saat rilisnya dikerjakan.
 - `0001`–`0004` lolos dijalankan berurutan di PostgreSQL 16 (2026-12-03): 32 tabel. Diuji dengan data palsu: NIM ganda per periode, dua periode aktif, anggota tanpa `member_id`, berita lomba tanpa status kegiatan, berita terbit tanpa tanggal, email admin ganda beda huruf besar (semua ditolak), dan total tarif wasit. Aturan lain belum diuji.
 
 ## Keamanan

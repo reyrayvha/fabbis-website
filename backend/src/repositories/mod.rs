@@ -5,6 +5,7 @@ pub mod athletes;
 pub mod media;
 pub mod members;
 pub mod news;
+pub mod organization;
 pub mod periods;
 pub mod registrations;
 pub mod schedules;

@@ -2,6 +2,11 @@
 // saat pengembangan Next.js meneruskannya ke backend (next.config.ts).
 
 import type {
+  AdminBoard,
+  AdminBoardItem,
+  AdminPosition,
+  AdminUnit,
+  UnitInput,
   AdminAthlete,
   AdminAthleteList,
   AthleteInput,
@@ -157,6 +162,22 @@ export const adminAthletes = {
   assign: (periodId: number, memberId: number, input: AthleteInput) =>
     api<AdminAthlete>(`/admin/athletes/${periodId}/${memberId}`, { method: "PUT", body: JSON.stringify(input) }),
   remove: (periodId: number, memberId: number) => api<void>(`/admin/athletes/${periodId}/${memberId}`, { method: "DELETE" }),
+};
+
+export const adminOrganization = {
+  units: () => api<AdminUnit[]>("/admin/units"),
+  updateUnit: (id: number, input: Partial<UnitInput>) =>
+    api<Omit<AdminUnit, "positions">>(`/admin/units/${id}`, { method: "PATCH", body: JSON.stringify(input) }),
+  createPosition: (unitId: number, name: string, sortOrder: number) =>
+    api<AdminPosition>("/admin/positions", { method: "POST", body: JSON.stringify({ unit_id: unitId, name, sort_order: sortOrder }) }),
+  updatePosition: (id: number, input: { name?: string; sort_order?: number }) =>
+    api<AdminPosition>(`/admin/positions/${id}`, { method: "PATCH", body: JSON.stringify(input) }),
+  removePosition: (id: number) => api<void>(`/admin/positions/${id}`, { method: "DELETE" }),
+  board: () => api<AdminBoard>("/admin/board"),
+  assign: (periodId: number, positionId: number, memberId: number) =>
+    api<AdminBoardItem>(`/admin/board/${periodId}`, { method: "POST", body: JSON.stringify({ position_id: positionId, member_id: memberId }) }),
+  unassign: (periodId: number, positionId: number, memberId: number) =>
+    api<void>(`/admin/board/${periodId}/${positionId}/${memberId}`, { method: "DELETE" }),
 };
 
 export type UploadedMedia = { id: number; url: string; mime_type: string; size_bytes: number };

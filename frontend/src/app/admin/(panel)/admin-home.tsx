@@ -14,6 +14,7 @@ export function AdminHome() {
       { href: "/admin/berita", title: "Berita", text: "Tulis, terbitkan, dan arsipkan berita beserta foto sampulnya.", dark: true },
       { href: "/admin/berita/baru", title: "Tulis berita", text: "Langsung buka formulir berita baru." },
       { href: "/admin/jadwal", title: "Jadwal latihan", text: "Atur hari, jam, dan tempat latihan yang tampil di Beranda.", dark: true },
+      { href: "/admin/pengurus", title: "Pengurus", text: "Tentang tiap bidang, jabatan, dan siapa pengurusnya periode ini." },
     );
   }
   if (canAccess(admin.role, REGISTRATION_ROLES)) {
@@ -51,10 +52,6 @@ export function AdminHome() {
           ))}
         </ul>
       )}
-
-      <p className="mt-10 max-w-[60ch] rounded-[14px] border-2 border-garis p-5 text-[15px] text-abu">
-        Menu berikutnya: unit dan susunan pengurus.
-      </p>
     </>
   );
 }
