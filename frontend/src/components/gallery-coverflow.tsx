@@ -1,0 +1,158 @@
+"use client";
+
+import { useRef, useState } from "react";
+import { gsap, MOTION_OK, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import type { GalleryPhoto } from "@/lib/types";
+import { Photo } from "./photo";
+
+/** Jarak scroll (px) untuk menggeser satu foto ke tengah. */
+const STEP = 300;
+
+/**
+ * Galeri coverflow: foto tengah besar, foto samping mengecil dan miring 3D.
+ * Bagiannya dipaku (pin) selama scroll memutar foto satu per satu.
+ * Tanpa JS atau bila gerak dikurangi: deretan foto biasa yang bisa digeser (scroll-snap).
+ */
+export function GalleryCoverflow({ items }: { items: GalleryPhoto[] }) {
+  const root = useRef<HTMLDivElement>(null);
+  const goToRef = useRef<((i: number) => void) | null>(null);
+  const [active, setActive] = useState(0);
+  const [cover, setCover] = useState(false);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add(MOTION_OK, () => {
+        const stage = root.current?.querySelector<HTMLElement>(".cf-stage");
+        const section = root.current?.closest("section");
+        if (!stage || !section) return;
+        const cards = gsap.utils.toArray<HTMLElement>(".cf-card", stage);
+        const last = cards.length - 1;
+
+        stage.dataset.mode = "cover";
+        setCover(true);
+
+        const layout = (pos: number) => {
+          const w = cards[0].offsetWidth;
+          cards.forEach((card, i) => {
+            const d = i - pos;
+            const a = Math.abs(d);
+            const s = Math.sign(d);
+            gsap.set(card, {
+              x: s * (Math.min(a, 1) * w * 0.62 + Math.max(a - 1, 0) * w * 0.3),
+              z: -Math.min(a, 4) * 120,
+              rotationY: -s * Math.min(a, 1) * 42,
+              scale: 1 - Math.min(a, 3) * 0.05,
+              autoAlpha: a > 3.5 ? 0 : 1 - Math.max(a - 2.5, 0), // 0 juga menyembunyikan dari fokus keyboard
+              zIndex: 50 - Math.round(a * 10),
+            });
+            const shade = card.querySelector<HTMLElement>(".cf-shade");
+            if (shade) shade.style.opacity = String(Math.min(a, 1) * 0.55);
+          });
+        };
+
+        const state = { pos: 0 };
+        layout(0);
+        const tween = gsap.to(state, {
+          pos: last,
+          ease: "none",
+          onUpdate: () => {
+            layout(state.pos);
+            setActive(Math.round(state.pos));
+          },
+          scrollTrigger: { trigger: section, start: "top top", end: `+=${last * STEP}`, pin: true, scrub: 0.6 },
+        });
+        const st = tween.scrollTrigger as ScrollTrigger;
+
+        // Klik/tombol: gulir halaman ke titik foto itu, jadi scroll dan galeri selalu sejalan.
+        goToRef.current = (i: number) => {
+          const target = Math.max(0, Math.min(last, i));
+          window.scrollTo({ top: st.start + (target / last) * (st.end - st.start), behavior: "smooth" });
+        };
+        const onResize = () => layout(state.pos);
+        window.addEventListener("resize", onResize);
+
+        return () => {
+          window.removeEventListener("resize", onResize);
+          delete stage.dataset.mode;
+          goToRef.current = null;
+          setCover(false);
+        };
+      });
+    },
+    { scope: root },
+  );
+
+  const goTo = (i: number) => goToRef.current?.(i);
+  const current = items[active];
+
+  return (
+    <div ref={root} className="[--cf-w:clamp(230px,42vw,560px)]">
+      <div
+        className="cf-stage"
+        role="group"
+        aria-roledescription="galeri"
+        aria-label="Foto kegiatan FABBIS"
+        onKeyDown={(e) => {
+          if (!cover) return;
+          if (e.key === "ArrowRight") goTo(active + 1);
+          if (e.key === "ArrowLeft") goTo(active - 1);
+        }}
+      >
+        {items.map((p, i) => (
+          <button
+            key={p.id}
+            type="button"
+            className="cf-card group text-left"
+            aria-label={`Foto ${i + 1} dari ${items.length}: ${p.album_title}`}
+            aria-current={cover && i === active ? "true" : undefined}
+            onClick={() => goTo(i)}
+          >
+            <span className="relative block overflow-hidden rounded-[18px] border-[5px] border-white shadow-[0_40px_70px_-30px_rgb(0_0_0/0.8)]">
+              <Photo
+                src={p.photo_url}
+                alt={`${p.album_title}, ${p.taken_at}`}
+                label="[Foto kegiatan, 4:3]"
+                tone={i % 2 ? "terang" : "gelap"}
+                className="aspect-[4/3]"
+                sizes="(max-width: 768px) 60vw, 560px"
+              />
+              <span className="cf-shade pointer-events-none absolute inset-0 bg-arang opacity-0" />
+              <span className="absolute bottom-3 left-3 rounded-md bg-merah px-2.5 py-0.5 text-sm font-semibold text-white">{p.album_title}</span>
+            </span>
+          </button>
+        ))}
+      </div>
+
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
+        <p aria-live="polite" className="text-[#e9dcda]">
+          <span className="display mr-3 text-[34px] leading-none text-white">
+            {String(active + 1).padStart(2, "0")}
+            <span className="text-arang-3"> / {String(items.length).padStart(2, "0")}</span>
+          </span>
+          {cover && current ? `${current.album_title}, ${current.taken_at}` : "Geser untuk melihat foto lainnya"}
+        </p>
+        {cover && (
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => goTo(active - 1)}
+              disabled={active === 0}
+              className="inline-flex min-h-12 items-center rounded-lg border-2 border-arang-3 px-5 font-semibold text-white transition hover:border-white disabled:opacity-40"
+            >
+              Sebelumnya
+            </button>
+            <button
+              type="button"
+              onClick={() => goTo(active + 1)}
+              disabled={active === items.length - 1}
+              className="inline-flex min-h-12 items-center rounded-lg bg-merah px-5 font-semibold text-white transition hover:bg-merah-tua disabled:opacity-40"
+            >
+              Berikutnya
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

@@ -67,6 +67,7 @@ KOMINFO memegang Instagram dan TikTok FABBIS; website menautkan keduanya.
 - Atlet, pengurus, dan struktur disimpan per periode.
 - Jadwal latihan: hari, jam, lokasi, catatan.
 - Nama orang di tiap unit diisi pemilik lewat admin.
+- Tiap unit punya halaman sendiri: tentang bidang (deskripsi unit), tugas utama, lalu foto, nama, dan jabatan pengurusnya (kepala bidang, sekretaris bidang, anggota) untuk periode aktif. Hanya nama, foto, dan jabatan yang tampil.
 
 | Unit | Kepanjangan | Peran |
 |---|---|---|
@@ -86,7 +87,11 @@ KOMINFO memegang Instagram dan TikTok FABBIS; website menautkan keduanya.
 
 ### Galeri (Rilis 2)
 
-Album per kegiatan: judul, tanggal, foto; bisa ditautkan ke event atau berita; publik.
+Album per kegiatan: judul, tanggal, foto; bisa ditautkan ke event atau berita; publik. Beranda menampilkan galeri coverflow (foto tengah besar, samping miring). Tampilannya sudah dibuat dengan data contoh; datanya menyusul di Rilis 2.
+
+### Alumni (Rilis 2)
+
+Data publik hanya nama dan angkatan. Nomor WhatsApp dan NIM hanya terlihat admin.
 
 ### Event dan pendaftaran tim (Rilis 3)
 
@@ -105,7 +110,7 @@ Usulan: tertutup di luar jadwal atau saat kuota penuh; nama tim unik per kategor
 
 ## Halaman
 
-Beranda, Tentang, Berita, Jadwal, Tim (atlet, pengurus, struktur), Daftar, lalu menyusul Event, Prestasi, Galeri, Fun Game, Minta Wasit, Alumni. Panel admin di `/admin`.
+Beranda, Tentang, Berita, Jadwal, Tim (atlet, pengurus, struktur, halaman tiap bidang), Daftar, lalu menyusul Event, Prestasi, Galeri, Fun Game, Minta Wasit, Alumni. Panel admin di `/admin`.
 
 ## Jadwal Rilis 1 (perkiraan, pengerjaan penuh tiap hari)
 

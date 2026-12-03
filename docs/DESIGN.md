@@ -2,13 +2,40 @@
 
 Karakter: elegan, fungsional, terasa sebagai UKM basket sungguhan.
 
+## Arah terpilih: Lapangan (2026-12-03)
+
+Menggantikan Opsi B. Acuan visual: kanvas https://claude.ai/artifact/WsRNsd1VYp7h4tzGK3RryQ (Beranda, Atlet, Berita, Bidang). Gaya "Vibrant & Block-based" dari skill UI UX Pro Max, disesuaikan ke warna logo.
+
+- Latar: lapangan basket digambar di atas kayu terang. Tenang: tidak berputar atau membesar, hanya bergeser pelan (parallax). Cat area kunci merah samar (2026-12-03, atas masukan pemilik: lapangan lama "gaenak dilihat").
+- Bola basket di latar: memantul, menggelinding, dan berpindah sisi mengikuti scroll, dengan bayangan di lantai. Digerakkan satu timeline yang mengikuti scroll dengan pelunakan seragam, supaya halus. Selalu di belakang isi, tidak bisa diklik. Bila gerak dikurangi, bola diam di pojok kanan bawah.
+- Interaktif: tiap bagian punya gerak saat scroll (GSAP ScrollTrigger). Kartu atlet bertali bisa diayun, ditarik, dan dibalik.
+- Sedikit teks, banyak foto. Nama dan jabatan ditulis di atas foto.
+- Gaya komik pahlawan untuk foto orang (atlet, pengurus): panel bergaris arang tebal, titik halftone merah, label nama miring, "ledakan" komik untuk posisi/jabatan. Terinspirasi film superhero, tapi tanpa nama, logo, atau tokoh Marvel (merek pihak lain). Warna tetap merah, arang, emas.
+- Logo FABBIS besar di pembuka, miring 3D mengikuti arah mouse dengan kilau yang ikut bergerak. Di layar sentuh, logo bergoyang pelan.
+- Atlet di Beranda: deret kartu komik yang bisa digeser (seret atau swipe, dengan inersia dan berhenti tepat di kartu), plus tombol panah. Menggantikan kartu bertali.
+- Pendaftaran: panel komik merah bertitik halftone, balon kata, dan stempel "2027", disusul peta perjalanan.
+- Navbar: Beranda, Berita, Jadwal, Atlet, Pengurus. Tanpa tombol daftar; ajakan daftar hanya di bagian pendaftaran (dan tombol "Gabung 2027" di pembuka yang mengarah ke sana).
+- Footer: gelap (arang) dan ringkas, berkolom. Kiri: logo, nama, satu paragraf tentang FABBIS, alamat sekretariat, ikon Instagram dan TikTok. Kolom "Navigasi": halaman utama. Kolom "Tautan": daftar anggota, Instagram, TikTok, situs UIN. Baris bawah: hak cipta dan "Dikembangkan oleh". Referensi susunan: footer ikapmibandung.site.
+- Pembuka Beranda = pengenalan FABBIS: logo besar, nama FABBIS, "Family of Basketball", kenalan 2 kalimat, kegiatan (chip), fakta singkat (berdiri, anggota, 7 bidang), foto tim, tombol ke Pengurus dan Daftar.
+- Urutan Beranda: pengenalan FABBIS, Kenalan sama FABBIS (strip komik 3 panel), blok info (merah, arang, emas), atlet (deret geser), Gabung 2027 (peta level), satu berita, galeri coverflow (gelap), jadwal (gelap), pengurus Ex-officio dan ubin 7 bidang, footer.
+- Kenalan sama FABBIS: tepat di bawah layar pertama. Judul miring, arti nama (Family of Basketball), lalu strip komik 3 panel: Siapa kami, Apa yang kami lakukan, Visi kami. Teks sejarah dan visi berupa placeholder sampai teks Tentang dari pengurus ada.
+- Bagian Daftar berupa peta level ala papan permainan di atas lapangan: jalur putus-putus dari "Kamu di sini" melewati Level 1 dan Level 2 (lencana ledakan dengan ikon) ke ring basket. Papannya lapangan basket kartun yang jelas: garis batas, garis tengah, lingkaran tengah, area kunci merah, lingkaran lemparan bebas, dan garis tiga angka di kedua sisi; ring final berdiri di posisi ring lapangan. Hiasan: cone dan tanda X dan O seperti papan taktik. Saat scroll, jalur tergambar, bola memantul (dribel) di sepanjang jalur, dan level muncul saat dilewati. Garis tiga angka selalu lebih jauh dari lingkaran lemparan bebas. Jalur berakhir di luar garis tiga angka; begitu sampai ujung, tembakan tiga angka berjalan sendiri sampai selesai (tidak ikut scroll): bola melambung tinggi, masuk ring lewat jaring, jatuh ke lantai, lalu muncul "SWISH!" dan konfeti. Scroll kembali ke atas memutar balik tembakan. Di ponsel jalurnya vertikal. Bila gerak dikurangi, peta tampil utuh tanpa animasi.
+- Galeri coverflow: foto tengah besar, foto samping mengecil dan miring 3D. Scroll memutar galeri; bisa juga digeser, diklik, atau memakai panah keyboard. Bila gerak dikurangi, galeri menjadi deretan foto yang digeser biasa.
+- Huruf: Barlow Condensed 600–700 kapital untuk judul, Barlow 400–600 untuk isi (17 px).
+- Tombol sudut 8 px, kartu 14–20 px.
+- Semua gerak mati bila pengguna memilih kurangi gerakan.
+
 ## Warna
 
 | Nama | Kode | Pakai |
 |---|---|---|
 | Merah FABBIS | `#FF0800` | Warna logo: garis, aksen, elemen besar |
 | Merah tua (usulan) | `#D10700` | Tombol dan teks merah (kontras cukup di putih) |
-| Teks | `#161616` | Judul dan isi |
+| Arang | `#151112` | Teks, blok gelap, footer |
+| Emas | `#F2B705` | Aksen kecil: label, angka langkah, fokus keyboard. Teks di atasnya selalu arang |
+| Merah muda | `#FFF1EF` | Blok lembut |
+| Kayu lapangan | `#E9C48F` / `#D9A866` | Latar lapangan, garis putih di atasnya |
+| Bola | `#E2671F` | Hanya untuk bola basket di latar, dengan garis arang |
 | Latar | `#FFFFFF` | Latar utama |
 
 ## Logo

@@ -1,0 +1,711 @@
+﻿<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beranda FABBIS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,300..600,0..100&amp;family=Manrope:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:inherit}a:hover{color:inherit}
+a:focus-visible,button:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+.wrap{padding-left:clamp(20px,5vw,72px);padding-right:clamp(20px,5vw,72px);box-sizing:border-box;max-width:1440px;margin-left:auto;margin-right:auto}
+.serif{font-family:'Fraunces',Georgia,serif;font-variation-settings:'SOFT' 100,'opsz' 144}
+.lnk{text-decoration:none;background-image:linear-gradient(currentColor,currentColor);background-size:100% 1px;background-position:0 100%;background-repeat:no-repeat;transition:background-size .5s cubic-bezier(.2,.8,.2,1)}
+.lnk:hover{background-size:0% 1px;background-position:100% 100%}
+.pill{transition:transform .5s cubic-bezier(.2,.8,.2,1),background-color .3s,color .3s}
+.pill:hover{transform:translateY(-3px)}
+.foto{overflow:hidden}
+.foto>div{transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
+.foto:hover>div{transform:scale(1.04)}
+.bidang{transition:background-color .45s cubic-bezier(.2,.8,.2,1),color .45s}
+.bidang .sub{transition:color .45s}
+.bidang:hover{background:#D10700!important;color:#FFFFFF!important}
+.bidang:hover .sub{color:#FFE8E4!important}
+.garis{display:block;overflow:hidden}
+.garis>span{display:block;animation:naik 1.2s cubic-bezier(.2,.8,.2,1) both}
+.garis:nth-child(2)>span{animation-delay:.12s}
+.muncul{animation:pudar 1s cubic-bezier(.2,.8,.2,1) both}
+.d1{animation-delay:.45s}.d2{animation-delay:.6s}.d3{animation-delay:.75s}
+.buka{animation:buka 1.6s cubic-bezier(.65,0,.2,1) .15s both}
+.buka>div{animation:zoom 2.2s cubic-bezier(.2,.8,.2,1) .15s both}
+.busur{stroke-dasharray:1400;animation:gambar 2.4s cubic-bezier(.65,0,.2,1) .5s both}
+.pita{display:flex;width:max-content;animation:geser 48s linear infinite}
+.pita:hover{animation-play-state:paused}
+@keyframes naik{from{transform:translateY(110%)}to{transform:none}}
+@keyframes pudar{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes buka{from{clip-path:inset(100% 0 0 0 round 32px)}to{clip-path:inset(0 0 0 0 round 32px)}}
+@keyframes zoom{from{transform:scale(1.18)}to{transform:none}}
+@keyframes gambar{from{stroke-dashoffset:1400}to{stroke-dashoffset:0}}
+@keyframes geser{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@supports (animation-timeline: view()){
+.tampil{animation:pudar linear both;animation-timeline:view();animation-range:entry 0% entry 90%}
+}
+.lan-stage{position:relative;height:520px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;scroll-snap-type:x mandatory}
+.lan-row{position:relative;display:flex;height:100%;min-width:100%;width:max-content}
+.lan-rail{position:absolute;left:0;right:0;top:14px;height:5px;border-radius:99px;background:#1F1616;opacity:.18}
+.lan-col{position:relative;flex:1 0 190px;height:100%;scroll-snap-align:center}
+.lan-hook{position:absolute;left:50%;top:11px;width:11px;height:11px;margin-left:-6px;border-radius:50%;border:2px solid rgba(31,22,22,.35);background:#FFFFFF;box-sizing:border-box}
+.lan-g{position:absolute;left:50%;top:18px;width:0;transform-origin:0 0;will-change:transform}
+.lan-strap{position:absolute;top:0;left:-6px;width:12px;overflow:hidden;border-radius:0 0 3px 3px;transform-origin:50% 0}
+.lan-strap span{position:absolute;left:50%;top:4px;transform:translateX(-50%);writing-mode:vertical-rl;white-space:nowrap;font-size:7.5px;font-weight:700;letter-spacing:.2em;color:rgba(255,255,255,.8)}
+.lan-card{position:absolute;left:0;width:184px;height:272px;transform:translate3d(-50%,0,0);transform-origin:50% 0;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.lan-card:active{cursor:grabbing}
+.lan-in{position:relative;width:100%;height:100%;transform-style:preserve-3d}
+.lan-face{position:absolute;inset:0;border-radius:18px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 22px 40px -20px rgba(60,10,10,.55),0 0 0 1px rgba(31,22,22,.06)}
+.lan-back{transform:rotateY(180deg)}
+.lan-flip{position:absolute;right:10px;bottom:10px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;cursor:pointer;padding:0;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.lan-flip:hover{transform:rotate(180deg)}
+.lan-shadow{position:absolute;left:10%;right:10%;bottom:-12px;height:22px;border-radius:50%;background:rgba(60,10,10,.25);filter:blur(10px)}
+@media (max-width:900px){.lan-col{flex-basis:172px}.lan-card{width:164px;height:244px}.lan-card .lan-foto{height:142px!important}.lan-card p.serif{font-size:16px!important}}
+@media (prefers-reduced-motion: reduce){
+*,*::before,*::after{animation:none!important;transition:none!important}
+}
+@media (max-width:760px){.hero-text{padding-top:24px!important}}
+</style>
+</head>
+<body>
+
+<div style="font-family: 'Manrope', system-ui, sans-serif; color: #1F1616; background: #FFFFFF; font-size: 17px; line-height: 1.6">
+
+<div style="background: #D10700; color: #FFFFFF; position: relative; overflow: hidden">
+<svg aria-hidden="true" viewBox="0 0 1000 1000" style="position: absolute; right: -18%; top: -10%; width: 92%; max-width: 1200px; pointer-events: none" fill="none"><circle class="busur" cx="500" cy="500" r="440" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.5"></circle><circle class="busur" cx="500" cy="500" r="220" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="1.5" style="animation-delay: .8s"></circle></svg>
+
+<header class="wrap" style="position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 40px; padding-top: 24px; padding-bottom: 24px">
+<a href="#" style="display: flex; align-items: center; gap: 14px; text-decoration: none; min-height: 44px">
+<span style="width: 52px; height: 52px; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><img src="logo-fabbis.png" alt="Logo FABBIS" style="width: 40px; height: 40px; object-fit: contain"></span>
+<span style="font-weight: 700; font-size: 15px; letter-spacing: 0.16em">FABBIS</span>
+</a>
+<nav aria-label="Navigasi utama" style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 32px; font-size: 15px; font-weight: 500">
+<a href="#" style="text-decoration: none; padding: 10px 0">Tentang</a>
+<a href="#" style="text-decoration: none; padding: 10px 0">Berita</a>
+<a href="#" style="text-decoration: none; padding: 10px 0">Jadwal</a>
+<a href="#" style="text-decoration: none; padding: 10px 0">Atlet</a>
+<a href="#" style="text-decoration: none; padding: 10px 0">Pengurus</a>
+<a href="#" class="pill" style="text-decoration: none; display: inline-flex; align-items: center; height: 46px; padding: 0 24px; background: #FFFFFF; color: #D10700; border-radius: 999px; font-weight: 600">Daftar 2027</a>
+</nav>
+</header>
+
+<section aria-labelledby="judul-hero" style="position: relative; display: flex; flex-wrap: wrap; align-items: stretch; gap: 40px 0; padding-bottom: clamp(24px, 5vw, 72px)">
+<div class="hero-text wrap" style="flex: 1 1 460px; display: flex; flex-direction: column; justify-content: space-between; gap: 56px; padding-top: 72px; padding-bottom: 16px; max-width: none; margin: 0">
+<div>
+<p class="muncul" style="margin: 0 0 32px; font-size: 15px; color: #FFE8E4">UKM Bola Basket UIN Sunan Gunung Djati Bandung</p>
+<h1 id="judul-hero" class="serif" style="margin: 0; font-weight: 400; font-size: clamp(64px, 8.8vw, 136px); line-height: 0.92; letter-spacing: -0.02em"><span class="garis"><span>Family of</span></span><span class="garis"><span>Basketball</span></span></h1>
+<p class="muncul d1" style="margin: 40px 0 0; max-width: 28em; font-size: 18px; line-height: 1.7; color: #FFE8E4">Kami berlatih, bertanding, dan tumbuh bersama di lapangan. Pendaftaran anggota 2027 dibuka lewat Tour and Exhibition.</p>
+<div class="muncul d2" style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px; margin-top: 40px">
+<a href="#" class="pill" style="display: inline-flex; align-items: center; height: 56px; padding: 0 32px; background: #FFFFFF; color: #1F1616; text-decoration: none; font-weight: 600; font-size: 15px; border-radius: 999px">Daftar anggota 2027</a>
+<a href="#" class="lnk" style="font-size: 15px; font-weight: 500; padding: 4px 0">Lihat jadwal latihan</a>
+</div>
+</div>
+<dl class="muncul d3" style="display: flex; flex-wrap: wrap; gap: 12px; margin: 0">
+<div style="flex: 1 1 150px; padding: 16px 20px; border-radius: 20px; background: rgba(255,255,255,0.12)">
+<dt style="font-size: 13px; color: #FFE8E4">Pendaftaran</dt>
+<dd class="serif" style="margin: 4px 0 0; font-size: 20px; line-height: 1.25">[Tanggal buka sampai tutup]</dd>
+</div>
+<div style="flex: 1 1 150px; padding: 16px 20px; border-radius: 20px; background: rgba(255,255,255,0.12)">
+<dt style="font-size: 13px; color: #FFE8E4">Latihan berikutnya</dt>
+<dd class="serif" style="margin: 4px 0 0; font-size: 20px; line-height: 1.25">[Hari, jam]</dd>
+</div>
+<div style="flex: 1 1 150px; padding: 16px 20px; border-radius: 20px; background: rgba(255,255,255,0.12)">
+<dt style="font-size: 13px; color: #FFE8E4">Tempat</dt>
+<dd class="serif" style="margin: 4px 0 0; font-size: 20px; line-height: 1.25">[Nama lapangan]</dd>
+</div>
+</dl>
+</div>
+<div style="flex: 1.25 1 500px; padding: 24px clamp(20px, 5vw, 72px) 0 clamp(20px, 2vw, 24px); box-sizing: border-box; display: flex">
+<div class="buka foto" style="flex: 1; min-height: 620px; border-radius: 32px">
+<div role="img" aria-label="Tempat foto pertandingan FABBIS" style="height: 100%; min-height: 620px; background: #F6CFC8; display: flex; align-items: flex-end; padding: 32px; box-sizing: border-box"><span style="font-size: 14px; color: #5C0A0A">[Foto pertandingan FABBIS, potret, minimal 2400 px]</span></div>
+</div>
+</div>
+</section>
+</div>
+
+<div aria-hidden="true" style="background: #F2803A; color: #1F1616; overflow: hidden; padding: 22px 0">
+<div class="pita serif" style="font-size: clamp(28px, 3vw, 40px); line-height: 1; white-space: nowrap">
+<span style="display: flex; align-items: center; gap: 40px; padding-right: 40px">
+<span>Latihan bersama</span><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20M12 2v20M5 4.9c3 2.6 3 11.6 0 14.2M19 4.9c-3 2.6-3 11.6 0 14.2"></path></svg>
+<span>Sparring</span><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20M12 2v20M5 4.9c3 2.6 3 11.6 0 14.2M19 4.9c-3 2.6-3 11.6 0 14.2"></path></svg>
+<span>Tour and Exhibition</span><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20M12 2v20M5 4.9c3 2.6 3 11.6 0 14.2M19 4.9c-3 2.6-3 11.6 0 14.2"></path></svg>
+<span>Pendaftaran 2027</span><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20M12 2v20M5 4.9c3 2.6 3 11.6 0 14.2M19 4.9c-3 2.6-3 11.6 0 14.2"></path></svg>
+<span>Family of Basketball</span><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20M12 2v20M5 4.9c3 2.6 3 11.6 0 14.2M19 4.9c-3 2.6-3 11.6 0 14.2"></path></svg>
+</span>
+<span style="display: flex; align-items: center; gap: 40px; padding-right: 40px">
+<span>Latihan bersama</span><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20M12 2v20M5 4.9c3 2.6 3 11.6 0 14.2M19 4.9c-3 2.6-3 11.6 0 14.2"></path></svg>
+<span>Sparring</span><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20M12 2v20M5 4.9c3 2.6 3 11.6 0 14.2M19 4.9c-3 2.6-3 11.6 0 14.2"></path></svg>
+<span>Tour and Exhibition</span><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20M12 2v20M5 4.9c3 2.6 3 11.6 0 14.2M19 4.9c-3 2.6-3 11.6 0 14.2"></path></svg>
+<span>Pendaftaran 2027</span><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20M12 2v20M5 4.9c3 2.6 3 11.6 0 14.2M19 4.9c-3 2.6-3 11.6 0 14.2"></path></svg>
+<span>Family of Basketball</span><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20M12 2v20M5 4.9c3 2.6 3 11.6 0 14.2M19 4.9c-3 2.6-3 11.6 0 14.2"></path></svg>
+</span>
+</div>
+</div>
+
+<section aria-labelledby="judul-atlet" style="padding-top: 136px; padding-bottom: 40px">
+<div class="wrap tampil" style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 40px">
+<div>
+<h2 id="judul-atlet" class="serif" style="margin: 0; font-weight: 400; font-size: clamp(44px, 5vw, 72px); line-height: 1; letter-spacing: -0.015em">Atlet [periode]</h2>
+<p style="margin: 16px 0 0; color: #5A4E4C; font-size: 15px">Tarik kartunya, atau klik untuk membalik.</p>
+</div>
+<a href="#" class="lnk" style="font-size: 15px; font-weight: 500; padding: 4px 0">Semua atlet</a>
+</div>
+<div class="wrap" style="margin-top: 24px">
+<div class="lan-stage" role="list" aria-label="Atlet FABBIS">
+<div class="lan-row">
+<div class="lan-rail" aria-hidden="true"></div>
+<div class="lan-col" role="listitem" data-lan="0">
+<div class="lan-hook" aria-hidden="true"></div>
+<div class="lan-g" data-len="96" style="height: 96px">
+<div class="lan-strap" aria-hidden="true" style="height: 96px; background: #D10700"><span>FAMILY OF BASKETBALL&#160;&#160;&#160;FAMILY OF BASKETBALL&#160;&#160;&#160;FAMILY OF BASKETBALL</span></div>
+<div class="lan-card" style="top: 96px">
+<svg aria-hidden="true" viewBox="0 0 40 34" style="position: absolute; left: 50%; top: -18px; width: 36px; transform: translateX(-50%); z-index: 3; color: #6B5F5D"><rect x="11" y="0" width="18" height="12" rx="3" fill="currentColor"></rect><path d="M15 11 L15 22 a5 5 0 0 0 10 0 L25 11" fill="none" stroke="currentColor" stroke-width="2.6"></path></svg>
+<div class="lan-shadow" aria-hidden="true"></div>
+<div class="lan-in">
+<div class="lan-face" style="background: #FFFFFF; display: flex; flex-direction: column">
+<div style="position: relative; height: 34px; flex: none; background: #D10700; color: #FFFFFF; display: flex; align-items: center; justify-content: space-between; padding: 6px 12px 0; box-sizing: border-box; font-size: 10px; font-weight: 700; letter-spacing: .14em">
+<span aria-hidden="true" style="position: absolute; left: 50%; top: 6px; width: 44px; height: 7px; margin-left: -22px; border-radius: 99px; background: #FFFFFF; box-shadow: inset 0 1px 2px rgba(0,0,0,.45)"></span>
+<span>FABBIS</span><span>ATLET</span>
+</div>
+<div class="lan-foto" role="img" aria-label="Tempat foto atlet" style="height: 166px; flex: none; background: #F6CFC8; display: flex; align-items: flex-end; justify-content: center; padding: 10px; box-sizing: border-box"><span style="font-size: 11px; color: #5C0A0A">[Foto atlet]</span></div>
+<div style="padding: 10px 52px 0 14px">
+<p class="serif" style="margin: 0; font-size: 19px; line-height: 1.15">[Nama atlet]</p>
+<p style="margin: 2px 0 0; font-size: 12px; font-weight: 600; color: #D10700">Point guard</p>
+</div>
+<button type="button" class="lan-flip" aria-label="Balik kartu" aria-pressed="false" style="border: 1px solid #E8DAD7; background: #FFFFFF; color: #5A4E4C"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 0 1 9.4-3.9L13.5 5.6"></path><path d="M13.5 2.5v3.1h-3.1"></path><path d="M13.5 8a5.5 5.5 0 0 1-9.4 3.9L2.5 10.4"></path><path d="M2.5 13.5v-3.1h3.1"></path></svg></button>
+</div>
+<div class="lan-face lan-back" style="background: #5C0A0A; color: #FFFFFF; padding: 22px 16px 16px; box-sizing: border-box; display: flex; flex-direction: column">
+<span aria-hidden="true" style="position: absolute; left: 50%; top: 6px; width: 44px; height: 7px; margin-left: -22px; border-radius: 99px; background: #FFFFFF; box-shadow: inset 0 1px 2px rgba(0,0,0,.45)"></span>
+<p class="serif" style="margin: 8px 0 0; font-size: 21px; line-height: 1.15">[Nama atlet]</p>
+<dl style="margin: 14px 0 0; font-size: 13px">
+<dt style="color: #F6CFC8; font-size: 11px">Posisi</dt><dd style="margin: 0 0 8px">Point guard</dd>
+<dt style="color: #F6CFC8; font-size: 11px">Jurusan</dt><dd style="margin: 0">[Jurusan]</dd>
+</dl>
+<div style="margin-top: auto; display: flex; align-items: center; gap: 10px">
+<span style="width: 44px; height: 44px; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center; flex: none"><img src="logo-fabbis.png" alt="" style="width: 34px; height: 34px; object-fit: contain"></span>
+<span style="font-size: 11px; line-height: 1.3; color: #F6CFC8">Atlet FABBIS<br>[periode]</span>
+</div>
+<button type="button" class="lan-flip" aria-label="Balik kartu ke depan" style="border: 1px solid rgba(255,255,255,.3); background: transparent; color: #FFFFFF"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 0 1 9.4-3.9L13.5 5.6"></path><path d="M13.5 2.5v3.1h-3.1"></path><path d="M13.5 8a5.5 5.5 0 0 1-9.4 3.9L2.5 10.4"></path><path d="M2.5 13.5v-3.1h3.1"></path></svg></button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="lan-col" role="listitem" data-lan="1">
+<div class="lan-hook" aria-hidden="true"></div>
+<div class="lan-g" data-len="150" style="height: 150px">
+<div class="lan-strap" aria-hidden="true" style="height: 150px; background: #5C0A0A"><span>FAMILY OF BASKETBALL&#160;&#160;&#160;FAMILY OF BASKETBALL&#160;&#160;&#160;FAMILY OF BASKETBALL</span></div>
+<div class="lan-card" style="top: 150px">
+<svg aria-hidden="true" viewBox="0 0 40 34" style="position: absolute; left: 50%; top: -18px; width: 36px; transform: translateX(-50%); z-index: 3; color: #6B5F5D"><rect x="11" y="0" width="18" height="12" rx="3" fill="currentColor"></rect><path d="M15 11 L15 22 a5 5 0 0 0 10 0 L25 11" fill="none" stroke="currentColor" stroke-width="2.6"></path></svg>
+<div class="lan-shadow" aria-hidden="true"></div>
+<div class="lan-in">
+<div class="lan-face" style="background: #FFFFFF; display: flex; flex-direction: column">
+<div style="position: relative; height: 34px; flex: none; background: #5C0A0A; color: #FFFFFF; display: flex; align-items: center; justify-content: space-between; padding: 6px 12px 0; box-sizing: border-box; font-size: 10px; font-weight: 700; letter-spacing: .14em">
+<span aria-hidden="true" style="position: absolute; left: 50%; top: 6px; width: 44px; height: 7px; margin-left: -22px; border-radius: 99px; background: #FFFFFF; box-shadow: inset 0 1px 2px rgba(0,0,0,.45)"></span>
+<span>FABBIS</span><span>ATLET</span>
+</div>
+<div class="lan-foto" role="img" aria-label="Tempat foto atlet" style="height: 166px; flex: none; background: #FCE0C9; display: flex; align-items: flex-end; justify-content: center; padding: 10px; box-sizing: border-box"><span style="font-size: 11px; color: #5C0A0A">[Foto atlet]</span></div>
+<div style="padding: 10px 52px 0 14px">
+<p class="serif" style="margin: 0; font-size: 19px; line-height: 1.15">[Nama atlet]</p>
+<p style="margin: 2px 0 0; font-size: 12px; font-weight: 600; color: #D10700">Shooting guard</p>
+</div>
+<button type="button" class="lan-flip" aria-label="Balik kartu" aria-pressed="false" style="border: 1px solid #E8DAD7; background: #FFFFFF; color: #5A4E4C"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 0 1 9.4-3.9L13.5 5.6"></path><path d="M13.5 2.5v3.1h-3.1"></path><path d="M13.5 8a5.5 5.5 0 0 1-9.4 3.9L2.5 10.4"></path><path d="M2.5 13.5v-3.1h3.1"></path></svg></button>
+</div>
+<div class="lan-face lan-back" style="background: #5C0A0A; color: #FFFFFF; padding: 22px 16px 16px; box-sizing: border-box; display: flex; flex-direction: column">
+<span aria-hidden="true" style="position: absolute; left: 50%; top: 6px; width: 44px; height: 7px; margin-left: -22px; border-radius: 99px; background: #FFFFFF; box-shadow: inset 0 1px 2px rgba(0,0,0,.45)"></span>
+<p class="serif" style="margin: 8px 0 0; font-size: 21px; line-height: 1.15">[Nama atlet]</p>
+<dl style="margin: 14px 0 0; font-size: 13px">
+<dt style="color: #F6CFC8; font-size: 11px">Posisi</dt><dd style="margin: 0 0 8px">Shooting guard</dd>
+<dt style="color: #F6CFC8; font-size: 11px">Jurusan</dt><dd style="margin: 0">[Jurusan]</dd>
+</dl>
+<div style="margin-top: auto; display: flex; align-items: center; gap: 10px">
+<span style="width: 44px; height: 44px; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center; flex: none"><img src="logo-fabbis.png" alt="" style="width: 34px; height: 34px; object-fit: contain"></span>
+<span style="font-size: 11px; line-height: 1.3; color: #F6CFC8">Atlet FABBIS<br>[periode]</span>
+</div>
+<button type="button" class="lan-flip" aria-label="Balik kartu ke depan" style="border: 1px solid rgba(255,255,255,.3); background: transparent; color: #FFFFFF"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 0 1 9.4-3.9L13.5 5.6"></path><path d="M13.5 2.5v3.1h-3.1"></path><path d="M13.5 8a5.5 5.5 0 0 1-9.4 3.9L2.5 10.4"></path><path d="M2.5 13.5v-3.1h3.1"></path></svg></button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="lan-col" role="listitem" data-lan="2">
+<div class="lan-hook" aria-hidden="true"></div>
+<div class="lan-g" data-len="116" style="height: 116px">
+<div class="lan-strap" aria-hidden="true" style="height: 116px; background: #F2803A"><span>FAMILY OF BASKETBALL&#160;&#160;&#160;FAMILY OF BASKETBALL&#160;&#160;&#160;FAMILY OF BASKETBALL</span></div>
+<div class="lan-card" style="top: 116px">
+<svg aria-hidden="true" viewBox="0 0 40 34" style="position: absolute; left: 50%; top: -18px; width: 36px; transform: translateX(-50%); z-index: 3; color: #6B5F5D"><rect x="11" y="0" width="18" height="12" rx="3" fill="currentColor"></rect><path d="M15 11 L15 22 a5 5 0 0 0 10 0 L25 11" fill="none" stroke="currentColor" stroke-width="2.6"></path></svg>
+<div class="lan-shadow" aria-hidden="true"></div>
+<div class="lan-in">
+<div class="lan-face" style="background: #FFFFFF; display: flex; flex-direction: column">
+<div style="position: relative; height: 34px; flex: none; background: #D10700; color: #FFFFFF; display: flex; align-items: center; justify-content: space-between; padding: 6px 12px 0; box-sizing: border-box; font-size: 10px; font-weight: 700; letter-spacing: .14em">
+<span aria-hidden="true" style="position: absolute; left: 50%; top: 6px; width: 44px; height: 7px; margin-left: -22px; border-radius: 99px; background: #FFFFFF; box-shadow: inset 0 1px 2px rgba(0,0,0,.45)"></span>
+<span>FABBIS</span><span>ATLET</span>
+</div>
+<div class="lan-foto" role="img" aria-label="Tempat foto atlet" style="height: 166px; flex: none; background: #F6CFC8; display: flex; align-items: flex-end; justify-content: center; padding: 10px; box-sizing: border-box"><span style="font-size: 11px; color: #5C0A0A">[Foto atlet]</span></div>
+<div style="padding: 10px 52px 0 14px">
+<p class="serif" style="margin: 0; font-size: 19px; line-height: 1.15">[Nama atlet]</p>
+<p style="margin: 2px 0 0; font-size: 12px; font-weight: 600; color: #D10700">Small forward</p>
+</div>
+<button type="button" class="lan-flip" aria-label="Balik kartu" aria-pressed="false" style="border: 1px solid #E8DAD7; background: #FFFFFF; color: #5A4E4C"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 0 1 9.4-3.9L13.5 5.6"></path><path d="M13.5 2.5v3.1h-3.1"></path><path d="M13.5 8a5.5 5.5 0 0 1-9.4 3.9L2.5 10.4"></path><path d="M2.5 13.5v-3.1h3.1"></path></svg></button>
+</div>
+<div class="lan-face lan-back" style="background: #5C0A0A; color: #FFFFFF; padding: 22px 16px 16px; box-sizing: border-box; display: flex; flex-direction: column">
+<span aria-hidden="true" style="position: absolute; left: 50%; top: 6px; width: 44px; height: 7px; margin-left: -22px; border-radius: 99px; background: #FFFFFF; box-shadow: inset 0 1px 2px rgba(0,0,0,.45)"></span>
+<p class="serif" style="margin: 8px 0 0; font-size: 21px; line-height: 1.15">[Nama atlet]</p>
+<dl style="margin: 14px 0 0; font-size: 13px">
+<dt style="color: #F6CFC8; font-size: 11px">Posisi</dt><dd style="margin: 0 0 8px">Small forward</dd>
+<dt style="color: #F6CFC8; font-size: 11px">Jurusan</dt><dd style="margin: 0">[Jurusan]</dd>
+</dl>
+<div style="margin-top: auto; display: flex; align-items: center; gap: 10px">
+<span style="width: 44px; height: 44px; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center; flex: none"><img src="logo-fabbis.png" alt="" style="width: 34px; height: 34px; object-fit: contain"></span>
+<span style="font-size: 11px; line-height: 1.3; color: #F6CFC8">Atlet FABBIS<br>[periode]</span>
+</div>
+<button type="button" class="lan-flip" aria-label="Balik kartu ke depan" style="border: 1px solid rgba(255,255,255,.3); background: transparent; color: #FFFFFF"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 0 1 9.4-3.9L13.5 5.6"></path><path d="M13.5 2.5v3.1h-3.1"></path><path d="M13.5 8a5.5 5.5 0 0 1-9.4 3.9L2.5 10.4"></path><path d="M2.5 13.5v-3.1h3.1"></path></svg></button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="lan-col" role="listitem" data-lan="3">
+<div class="lan-hook" aria-hidden="true"></div>
+<div class="lan-g" data-len="164" style="height: 164px">
+<div class="lan-strap" aria-hidden="true" style="height: 164px; background: #D10700"><span>FAMILY OF BASKETBALL&#160;&#160;&#160;FAMILY OF BASKETBALL&#160;&#160;&#160;FAMILY OF BASKETBALL</span></div>
+<div class="lan-card" style="top: 164px">
+<svg aria-hidden="true" viewBox="0 0 40 34" style="position: absolute; left: 50%; top: -18px; width: 36px; transform: translateX(-50%); z-index: 3; color: #6B5F5D"><rect x="11" y="0" width="18" height="12" rx="3" fill="currentColor"></rect><path d="M15 11 L15 22 a5 5 0 0 0 10 0 L25 11" fill="none" stroke="currentColor" stroke-width="2.6"></path></svg>
+<div class="lan-shadow" aria-hidden="true"></div>
+<div class="lan-in">
+<div class="lan-face" style="background: #FFFFFF; display: flex; flex-direction: column">
+<div style="position: relative; height: 34px; flex: none; background: #D10700; color: #FFFFFF; display: flex; align-items: center; justify-content: space-between; padding: 6px 12px 0; box-sizing: border-box; font-size: 10px; font-weight: 700; letter-spacing: .14em">
+<span aria-hidden="true" style="position: absolute; left: 50%; top: 6px; width: 44px; height: 7px; margin-left: -22px; border-radius: 99px; background: #FFFFFF; box-shadow: inset 0 1px 2px rgba(0,0,0,.45)"></span>
+<span>FABBIS</span><span>ATLET</span>
+</div>
+<div class="lan-foto" role="img" aria-label="Tempat foto atlet" style="height: 166px; flex: none; background: #FCE0C9; display: flex; align-items: flex-end; justify-content: center; padding: 10px; box-sizing: border-box"><span style="font-size: 11px; color: #5C0A0A">[Foto atlet]</span></div>
+<div style="padding: 10px 52px 0 14px">
+<p class="serif" style="margin: 0; font-size: 19px; line-height: 1.15">[Nama atlet]</p>
+<p style="margin: 2px 0 0; font-size: 12px; font-weight: 600; color: #D10700">Power forward</p>
+</div>
+<button type="button" class="lan-flip" aria-label="Balik kartu" aria-pressed="false" style="border: 1px solid #E8DAD7; background: #FFFFFF; color: #5A4E4C"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 0 1 9.4-3.9L13.5 5.6"></path><path d="M13.5 2.5v3.1h-3.1"></path><path d="M13.5 8a5.5 5.5 0 0 1-9.4 3.9L2.5 10.4"></path><path d="M2.5 13.5v-3.1h3.1"></path></svg></button>
+</div>
+<div class="lan-face lan-back" style="background: #5C0A0A; color: #FFFFFF; padding: 22px 16px 16px; box-sizing: border-box; display: flex; flex-direction: column">
+<span aria-hidden="true" style="position: absolute; left: 50%; top: 6px; width: 44px; height: 7px; margin-left: -22px; border-radius: 99px; background: #FFFFFF; box-shadow: inset 0 1px 2px rgba(0,0,0,.45)"></span>
+<p class="serif" style="margin: 8px 0 0; font-size: 21px; line-height: 1.15">[Nama atlet]</p>
+<dl style="margin: 14px 0 0; font-size: 13px">
+<dt style="color: #F6CFC8; font-size: 11px">Posisi</dt><dd style="margin: 0 0 8px">Power forward</dd>
+<dt style="color: #F6CFC8; font-size: 11px">Jurusan</dt><dd style="margin: 0">[Jurusan]</dd>
+</dl>
+<div style="margin-top: auto; display: flex; align-items: center; gap: 10px">
+<span style="width: 44px; height: 44px; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center; flex: none"><img src="logo-fabbis.png" alt="" style="width: 34px; height: 34px; object-fit: contain"></span>
+<span style="font-size: 11px; line-height: 1.3; color: #F6CFC8">Atlet FABBIS<br>[periode]</span>
+</div>
+<button type="button" class="lan-flip" aria-label="Balik kartu ke depan" style="border: 1px solid rgba(255,255,255,.3); background: transparent; color: #FFFFFF"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 0 1 9.4-3.9L13.5 5.6"></path><path d="M13.5 2.5v3.1h-3.1"></path><path d="M13.5 8a5.5 5.5 0 0 1-9.4 3.9L2.5 10.4"></path><path d="M2.5 13.5v-3.1h3.1"></path></svg></button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="lan-col" role="listitem" data-lan="4">
+<div class="lan-hook" aria-hidden="true"></div>
+<div class="lan-g" data-len="104" style="height: 104px">
+<div class="lan-strap" aria-hidden="true" style="height: 104px; background: #5C0A0A"><span>FAMILY OF BASKETBALL&#160;&#160;&#160;FAMILY OF BASKETBALL&#160;&#160;&#160;FAMILY OF BASKETBALL</span></div>
+<div class="lan-card" style="top: 104px">
+<svg aria-hidden="true" viewBox="0 0 40 34" style="position: absolute; left: 50%; top: -18px; width: 36px; transform: translateX(-50%); z-index: 3; color: #6B5F5D"><rect x="11" y="0" width="18" height="12" rx="3" fill="currentColor"></rect><path d="M15 11 L15 22 a5 5 0 0 0 10 0 L25 11" fill="none" stroke="currentColor" stroke-width="2.6"></path></svg>
+<div class="lan-shadow" aria-hidden="true"></div>
+<div class="lan-in">
+<div class="lan-face" style="background: #FFFFFF; display: flex; flex-direction: column">
+<div style="position: relative; height: 34px; flex: none; background: #5C0A0A; color: #FFFFFF; display: flex; align-items: center; justify-content: space-between; padding: 6px 12px 0; box-sizing: border-box; font-size: 10px; font-weight: 700; letter-spacing: .14em">
+<span aria-hidden="true" style="position: absolute; left: 50%; top: 6px; width: 44px; height: 7px; margin-left: -22px; border-radius: 99px; background: #FFFFFF; box-shadow: inset 0 1px 2px rgba(0,0,0,.45)"></span>
+<span>FABBIS</span><span>ATLET</span>
+</div>
+<div class="lan-foto" role="img" aria-label="Tempat foto atlet" style="height: 166px; flex: none; background: #F6CFC8; display: flex; align-items: flex-end; justify-content: center; padding: 10px; box-sizing: border-box"><span style="font-size: 11px; color: #5C0A0A">[Foto atlet]</span></div>
+<div style="padding: 10px 52px 0 14px">
+<p class="serif" style="margin: 0; font-size: 19px; line-height: 1.15">[Nama atlet]</p>
+<p style="margin: 2px 0 0; font-size: 12px; font-weight: 600; color: #D10700">Center</p>
+</div>
+<button type="button" class="lan-flip" aria-label="Balik kartu" aria-pressed="false" style="border: 1px solid #E8DAD7; background: #FFFFFF; color: #5A4E4C"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 0 1 9.4-3.9L13.5 5.6"></path><path d="M13.5 2.5v3.1h-3.1"></path><path d="M13.5 8a5.5 5.5 0 0 1-9.4 3.9L2.5 10.4"></path><path d="M2.5 13.5v-3.1h3.1"></path></svg></button>
+</div>
+<div class="lan-face lan-back" style="background: #5C0A0A; color: #FFFFFF; padding: 22px 16px 16px; box-sizing: border-box; display: flex; flex-direction: column">
+<span aria-hidden="true" style="position: absolute; left: 50%; top: 6px; width: 44px; height: 7px; margin-left: -22px; border-radius: 99px; background: #FFFFFF; box-shadow: inset 0 1px 2px rgba(0,0,0,.45)"></span>
+<p class="serif" style="margin: 8px 0 0; font-size: 21px; line-height: 1.15">[Nama atlet]</p>
+<dl style="margin: 14px 0 0; font-size: 13px">
+<dt style="color: #F6CFC8; font-size: 11px">Posisi</dt><dd style="margin: 0 0 8px">Center</dd>
+<dt style="color: #F6CFC8; font-size: 11px">Jurusan</dt><dd style="margin: 0">[Jurusan]</dd>
+</dl>
+<div style="margin-top: auto; display: flex; align-items: center; gap: 10px">
+<span style="width: 44px; height: 44px; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center; flex: none"><img src="logo-fabbis.png" alt="" style="width: 34px; height: 34px; object-fit: contain"></span>
+<span style="font-size: 11px; line-height: 1.3; color: #F6CFC8">Atlet FABBIS<br>[periode]</span>
+</div>
+<button type="button" class="lan-flip" aria-label="Balik kartu ke depan" style="border: 1px solid rgba(255,255,255,.3); background: transparent; color: #FFFFFF"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 0 1 9.4-3.9L13.5 5.6"></path><path d="M13.5 2.5v3.1h-3.1"></path><path d="M13.5 8a5.5 5.5 0 0 1-9.4 3.9L2.5 10.4"></path><path d="M2.5 13.5v-3.1h3.1"></path></svg></button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="lan-col" role="listitem" data-lan="5">
+<div class="lan-hook" aria-hidden="true"></div>
+<div class="lan-g" data-len="138" style="height: 138px">
+<div class="lan-strap" aria-hidden="true" style="height: 138px; background: #F2803A"><span>FAMILY OF BASKETBALL&#160;&#160;&#160;FAMILY OF BASKETBALL&#160;&#160;&#160;FAMILY OF BASKETBALL</span></div>
+<div class="lan-card" style="top: 138px">
+<svg aria-hidden="true" viewBox="0 0 40 34" style="position: absolute; left: 50%; top: -18px; width: 36px; transform: translateX(-50%); z-index: 3; color: #6B5F5D"><rect x="11" y="0" width="18" height="12" rx="3" fill="currentColor"></rect><path d="M15 11 L15 22 a5 5 0 0 0 10 0 L25 11" fill="none" stroke="currentColor" stroke-width="2.6"></path></svg>
+<div class="lan-shadow" aria-hidden="true"></div>
+<div class="lan-in">
+<div class="lan-face" style="background: #FFFFFF; display: flex; flex-direction: column">
+<div style="position: relative; height: 34px; flex: none; background: #D10700; color: #FFFFFF; display: flex; align-items: center; justify-content: space-between; padding: 6px 12px 0; box-sizing: border-box; font-size: 10px; font-weight: 700; letter-spacing: .14em">
+<span aria-hidden="true" style="position: absolute; left: 50%; top: 6px; width: 44px; height: 7px; margin-left: -22px; border-radius: 99px; background: #FFFFFF; box-shadow: inset 0 1px 2px rgba(0,0,0,.45)"></span>
+<span>FABBIS</span><span>ATLET</span>
+</div>
+<div class="lan-foto" role="img" aria-label="Tempat foto atlet" style="height: 166px; flex: none; background: #FCE0C9; display: flex; align-items: flex-end; justify-content: center; padding: 10px; box-sizing: border-box"><span style="font-size: 11px; color: #5C0A0A">[Foto atlet]</span></div>
+<div style="padding: 10px 52px 0 14px">
+<p class="serif" style="margin: 0; font-size: 19px; line-height: 1.15">[Nama atlet]</p>
+<p style="margin: 2px 0 0; font-size: 12px; font-weight: 600; color: #D10700">Point guard</p>
+</div>
+<button type="button" class="lan-flip" aria-label="Balik kartu" aria-pressed="false" style="border: 1px solid #E8DAD7; background: #FFFFFF; color: #5A4E4C"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 0 1 9.4-3.9L13.5 5.6"></path><path d="M13.5 2.5v3.1h-3.1"></path><path d="M13.5 8a5.5 5.5 0 0 1-9.4 3.9L2.5 10.4"></path><path d="M2.5 13.5v-3.1h3.1"></path></svg></button>
+</div>
+<div class="lan-face lan-back" style="background: #5C0A0A; color: #FFFFFF; padding: 22px 16px 16px; box-sizing: border-box; display: flex; flex-direction: column">
+<span aria-hidden="true" style="position: absolute; left: 50%; top: 6px; width: 44px; height: 7px; margin-left: -22px; border-radius: 99px; background: #FFFFFF; box-shadow: inset 0 1px 2px rgba(0,0,0,.45)"></span>
+<p class="serif" style="margin: 8px 0 0; font-size: 21px; line-height: 1.15">[Nama atlet]</p>
+<dl style="margin: 14px 0 0; font-size: 13px">
+<dt style="color: #F6CFC8; font-size: 11px">Posisi</dt><dd style="margin: 0 0 8px">Point guard</dd>
+<dt style="color: #F6CFC8; font-size: 11px">Jurusan</dt><dd style="margin: 0">[Jurusan]</dd>
+</dl>
+<div style="margin-top: auto; display: flex; align-items: center; gap: 10px">
+<span style="width: 44px; height: 44px; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center; flex: none"><img src="logo-fabbis.png" alt="" style="width: 34px; height: 34px; object-fit: contain"></span>
+<span style="font-size: 11px; line-height: 1.3; color: #F6CFC8">Atlet FABBIS<br>[periode]</span>
+</div>
+<button type="button" class="lan-flip" aria-label="Balik kartu ke depan" style="border: 1px solid rgba(255,255,255,.3); background: transparent; color: #FFFFFF"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 0 1 9.4-3.9L13.5 5.6"></path><path d="M13.5 2.5v3.1h-3.1"></path><path d="M13.5 8a5.5 5.5 0 0 1-9.4 3.9L2.5 10.4"></path><path d="M2.5 13.5v-3.1h3.1"></path></svg></button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section aria-labelledby="judul-daftar" class="wrap" style="padding-top: 120px; padding-bottom: 152px">
+<div class="tampil" style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 32px 64px; margin-bottom: 56px">
+<div style="flex: 1 1 420px">
+<h2 id="judul-daftar" class="serif" style="margin: 0; font-weight: 400; font-size: clamp(44px, 5vw, 72px); line-height: 1; letter-spacing: -0.015em">Pendaftaran anggota 2027</h2>
+<p style="margin: 20px 0 0; color: #4A3F3E">Semua jurusan dan angkatan. Pemula boleh.</p>
+</div>
+<a href="#" class="pill" style="display: inline-flex; align-items: center; height: 56px; padding: 0 32px; background: #D10700; color: #FFFFFF; text-decoration: none; font-weight: 600; font-size: 15px; border-radius: 999px">Isi formulir pendaftaran</a>
+</div>
+<ol style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 16px">
+<li class="tampil" style="padding: 36px 32px 40px; border-radius: 28px; background: #FCEAE7">
+<span class="serif" aria-hidden="true" style="display: block; font-size: 72px; line-height: 1; color: #D10700">1</span>
+<h3 style="margin: 40px 0 0; font-size: 19px; font-weight: 600">Isi formulir online</h3>
+
+</li>
+<li class="tampil" style="padding: 36px 32px 40px; border-radius: 28px; background: #FCEAE7">
+<span class="serif" aria-hidden="true" style="display: block; font-size: 72px; line-height: 1; color: #D10700">2</span>
+<h3 style="margin: 40px 0 0; font-size: 19px; font-weight: 600">Hadir di Tour and Exhibition</h3>
+
+</li>
+<li class="tampil" style="padding: 36px 32px 40px; border-radius: 28px; background: #D10700; color: #FFFFFF">
+<span class="serif" aria-hidden="true" style="display: block; font-size: 72px; line-height: 1">3</span>
+<h3 style="margin: 40px 0 0; font-size: 19px; font-weight: 600">Resmi menjadi anggota</h3>
+
+</li>
+</ol>
+</section>
+
+<section aria-labelledby="judul-berita" class="wrap" style="padding-top: 0; padding-bottom: 160px">
+<div class="tampil" style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 40px; margin-bottom: 56px">
+<h2 id="judul-berita" class="serif" style="margin: 0; font-weight: 400; font-size: clamp(44px, 5vw, 72px); line-height: 1; letter-spacing: -0.015em">News</h2>
+<a href="#" class="lnk" style="font-size: 15px; font-weight: 500; padding: 4px 0">Semua berita</a>
+</div>
+<article class="tampil" style="display: flex; flex-wrap: wrap; align-items: center; gap: 40px 72px">
+<a href="#" tabindex="-1" aria-hidden="true" class="foto" style="text-decoration: none; flex: 1.3 1 480px; display: block; border-radius: 32px">
+<div style="aspect-ratio: 3 / 2; background: #F6CFC8; display: flex; align-items: flex-end; padding: 28px; box-sizing: border-box"><span style="font-size: 13px; color: #5C0A0A">[Foto sampul berita terbaru, 3:2]</span></div>
+</a>
+<div style="flex: 1 1 340px">
+<p style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0; font-size: 13px"><span style="background: #D10700; color: #FFFFFF; font-weight: 600; padding: 4px 14px; border-radius: 999px">Sparring</span><span style="color: #5A4E4C">Selesai</span><span style="color: #5A4E4C">[Tanggal terbit]</span></p>
+<h3 class="serif" style="margin: 20px 0 0; font-weight: 400; font-size: clamp(32px, 3.4vw, 46px); line-height: 1.1"><a href="#" style="text-decoration: none">[Judul berita terbaru, satu sampai dua baris]</a></h3>
+<p style="margin: 20px 0 0; max-width: 30em; color: #4A3F3E">[Ringkasan dua sampai tiga kalimat, diambil dari awal isi berita.]</p>
+<a href="#" class="pill" style="display: inline-flex; align-items: center; height: 50px; margin-top: 32px; padding: 0 26px; border: 1.5px solid #1F1616; border-radius: 999px; font-size: 15px; font-weight: 600; text-decoration: none">Baca berita</a>
+</div>
+</article>
+</section>
+
+<section aria-labelledby="judul-jadwal" style="background: #5C0A0A; color: #FFFFFF; border-radius: 48px 48px 0 0; position: relative; overflow: hidden">
+<svg aria-hidden="true" viewBox="0 0 1000 500" style="position: absolute; left: -10%; bottom: -55%; width: 70%; pointer-events: none" fill="none"><circle cx="500" cy="500" r="420" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="2"></circle><circle cx="500" cy="500" r="160" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="2"></circle></svg>
+<div class="wrap" style="position: relative; display: flex; flex-wrap: wrap; gap: 56px 96px; padding-top: 136px; padding-bottom: 136px">
+<div class="tampil" style="flex: 1 1 320px">
+<h2 id="judul-jadwal" class="serif" style="margin: 0; font-weight: 400; font-size: clamp(44px, 5vw, 72px); line-height: 1; letter-spacing: -0.015em">Jadwal latihan</h2>
+
+</div>
+<div class="tampil" style="flex: 2 1 520px; overflow-x: auto">
+<table style="width: 100%; min-width: 480px; border-collapse: collapse; text-align: left">
+<thead>
+<tr style="border-bottom: 1px solid rgba(255,255,255,0.25)">
+<th scope="col" style="padding: 0 16px 16px 0; font-size: 13px; font-weight: 500; color: #F6CFC8">Hari</th>
+<th scope="col" style="padding: 0 16px 16px 0; font-size: 13px; font-weight: 500; color: #F6CFC8">Jam</th>
+<th scope="col" style="padding: 0 16px 16px 0; font-size: 13px; font-weight: 500; color: #F6CFC8">Tempat</th>
+<th scope="col" style="padding: 0 0 16px 0; font-size: 13px; font-weight: 500; color: #F6CFC8">Kelompok</th>
+</tr>
+</thead>
+<tbody>
+<tr style="border-bottom: 1px solid rgba(255,255,255,0.25)">
+<td class="serif" style="padding: 24px 16px 24px 0; font-size: 28px">[Hari]</td>
+<td style="padding: 24px 16px 24px 0">[Jam]</td>
+<td style="padding: 24px 16px 24px 0">[Tempat]</td>
+<td style="padding: 24px 0"><span style="display: inline-block; padding: 4px 14px; border-radius: 999px; background: #F2803A; color: #1F1616; font-size: 14px; font-weight: 600">Tim inti</span></td>
+</tr>
+<tr style="border-bottom: 1px solid rgba(255,255,255,0.25)">
+<td class="serif" style="padding: 24px 16px 24px 0; font-size: 28px">[Hari]</td>
+<td style="padding: 24px 16px 24px 0">[Jam]</td>
+<td style="padding: 24px 16px 24px 0">[Tempat]</td>
+<td style="padding: 24px 0"><span style="display: inline-block; padding: 4px 14px; border-radius: 999px; background: #F6CFC8; color: #5C0A0A; font-size: 14px; font-weight: 600">Pembinaan</span></td>
+</tr>
+<tr style="border-bottom: 1px solid rgba(255,255,255,0.25)">
+<td class="serif" style="padding: 24px 16px 24px 0; font-size: 28px">[Hari]</td>
+<td style="padding: 24px 16px 24px 0">[Jam]</td>
+<td style="padding: 24px 16px 24px 0">[Tempat]</td>
+<td style="padding: 24px 0"><span style="display: inline-block; padding: 4px 14px; border-radius: 999px; background: #FFFFFF; color: #5C0A0A; font-size: 14px; font-weight: 600">Semua anggota</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section aria-labelledby="judul-pengurus" style="background: #FFFFFF; border-radius: 48px 48px 0 0; margin-top: -48px; position: relative">
+<div class="wrap" style="padding-top: 152px; padding-bottom: 152px">
+<div class="tampil" style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 40px; margin-bottom: 56px">
+<h2 id="judul-pengurus" class="serif" style="margin: 0; font-weight: 400; font-size: clamp(44px, 5vw, 72px); line-height: 1; letter-spacing: -0.015em">Pengurus [periode]</h2>
+<a href="#" class="lnk" style="font-size: 15px; font-weight: 500; padding: 4px 0">Lihat struktur lengkap</a>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 48px 32px">
+<figure class="tampil" style="flex: 1 1 260px; margin: 0">
+<div class="foto" style="border-radius: 999px 999px 28px 28px"><div role="img" aria-label="Tempat foto Ketua Umum" style="aspect-ratio: 3 / 4; background: #F6CFC8; display: flex; align-items: flex-end; justify-content: center; padding: 24px; box-sizing: border-box"><span style="font-size: 13px; color: #5C0A0A">[Foto potret, 3:4]</span></div></div>
+<figcaption style="margin-top: 20px; text-align: center"><span class="serif" style="display: block; font-size: 28px; line-height: 1.2">[Nama lengkap]</span><span style="display: block; margin-top: 4px; font-size: 15px; color: #D10700; font-weight: 600">Ketua Umum</span></figcaption>
+</figure>
+<figure class="tampil" style="flex: 1 1 260px; margin: 0">
+<div class="foto" style="border-radius: 999px 999px 28px 28px"><div role="img" aria-label="Tempat foto Sekretaris Umum" style="aspect-ratio: 3 / 4; background: #FCE0C9; display: flex; align-items: flex-end; justify-content: center; padding: 24px; box-sizing: border-box"><span style="font-size: 13px; color: #5C2A0A">[Foto potret, 3:4]</span></div></div>
+<figcaption style="margin-top: 20px; text-align: center"><span class="serif" style="display: block; font-size: 28px; line-height: 1.2">[Nama lengkap]</span><span style="display: block; margin-top: 4px; font-size: 15px; color: #D10700; font-weight: 600">Sekretaris Umum</span></figcaption>
+</figure>
+<figure class="tampil" style="flex: 1 1 260px; margin: 0">
+<div class="foto" style="border-radius: 999px 999px 28px 28px"><div role="img" aria-label="Tempat foto Bendahara Umum" style="aspect-ratio: 3 / 4; background: #F6CFC8; display: flex; align-items: flex-end; justify-content: center; padding: 24px; box-sizing: border-box"><span style="font-size: 13px; color: #5C0A0A">[Foto potret, 3:4]</span></div></div>
+<figcaption style="margin-top: 20px; text-align: center"><span class="serif" style="display: block; font-size: 28px; line-height: 1.2">[Nama lengkap]</span><span style="display: block; margin-top: 4px; font-size: 15px; color: #D10700; font-weight: 600">Bendahara Umum</span></figcaption>
+</figure>
+</div>
+<div class="tampil" style="margin-top: 112px; padding: clamp(20px, 3vw, 40px); border-radius: 36px; background: #FCEAE7">
+<h3 class="serif" style="margin: 8px 8px 24px; font-size: 32px; font-weight: 400; line-height: 1.1">Tujuh bidang</h3>
+<ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 10px">
+<li><a href="#" class="bidang" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 24px; padding: 20px 24px; border-radius: 22px; background: #FFFFFF; text-decoration: none"><span><span class="serif" style="font-size: 26px; line-height: 1.2">PAO</span><span class="sub" style="display: block; font-size: 14px; color: #5A4E4C">Pengembangan Aparatur dan Organisasi</span></span></a></li>
+<li><a href="#" class="bidang" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 24px; padding: 20px 24px; border-radius: 22px; background: #FFFFFF; text-decoration: none"><span><span class="serif" style="font-size: 26px; line-height: 1.2">KOMPER</span><span class="sub" style="display: block; font-size: 14px; color: #5A4E4C">Kompetisi dan Pertandingan</span></span></a></li>
+<li><a href="#" class="bidang" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 24px; padding: 20px 24px; border-radius: 22px; background: #FFFFFF; text-decoration: none"><span><span class="serif" style="font-size: 26px; line-height: 1.2">KOMINFO</span><span class="sub" style="display: block; font-size: 14px; color: #5A4E4C">Komunikasi dan Informasi</span></span></a></li>
+<li><a href="#" class="bidang" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 24px; padding: 20px 24px; border-radius: 22px; background: #FFFFFF; text-decoration: none"><span><span class="serif" style="font-size: 26px; line-height: 1.2">Manajerial</span></span></a></li>
+<li><a href="#" class="bidang" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 24px; padding: 20px 24px; border-radius: 22px; background: #FFFFFF; text-decoration: none"><span><span class="serif" style="font-size: 26px; line-height: 1.2">STIKMAS</span><span class="sub" style="display: block; font-size: 14px; color: #5A4E4C">Logistik dan Manajemen Aset</span></span></a></li>
+<li><a href="#" class="bidang" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 24px; padding: 20px 24px; border-radius: 22px; background: #FFFFFF; text-decoration: none"><span><span class="serif" style="font-size: 26px; line-height: 1.2">MIKATIF</span><span class="sub" style="display: block; font-size: 14px; color: #5A4E4C">Ekonomi Kreatif</span></span></a></li>
+<li><a href="#" class="bidang" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 24px; padding: 20px 24px; border-radius: 22px; background: #FFFFFF; text-decoration: none"><span><span class="serif" style="font-size: 26px; line-height: 1.2">Pembinaan</span></span></a></li>
+</ul>
+</div>
+</div>
+</section>
+
+<footer style="background: #D10700; color: #FFFFFF; border-radius: 48px 48px 0 0; position: relative; overflow: hidden">
+<svg aria-hidden="true" viewBox="0 0 1000 1000" style="position: absolute; left: 50%; top: 40px; width: 900px; transform: translateX(-50%); pointer-events: none" fill="none"><circle cx="500" cy="500" r="440" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="1.5"></circle></svg>
+<div class="wrap" style="position: relative; padding-top: 120px; padding-bottom: 48px; display: flex; flex-direction: column; align-items: center; text-align: center">
+<div class="tampil" style="width: 168px; height: 168px; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><img src="logo-fabbis.png" alt="Logo FABBIS" style="width: 136px; height: 136px; object-fit: contain"></div>
+<p class="serif" style="margin: 32px 0 0; font-weight: 400; font-size: clamp(40px, 5vw, 64px); line-height: 1.05">Family of Basketball</p>
+<p style="margin: 16px 0 0; font-size: 15px; color: #FFE8E4">UKM Bola Basket UIN Sunan Gunung Djati Bandung</p>
+<a href="#" class="pill" style="display: inline-flex; align-items: center; height: 56px; margin-top: 36px; padding: 0 32px; background: #FFFFFF; color: #1F1616; text-decoration: none; font-weight: 600; font-size: 15px; border-radius: 999px">Daftar anggota 2027</a>
+<nav aria-label="Tautan footer" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 32px; margin-top: 40px; font-size: 15px">
+<a href="#" class="lnk" style="margin: 12px 0">Instagram</a>
+<a href="#" class="lnk" style="margin: 12px 0">TikTok</a>
+<a href="#" class="lnk" style="margin: 12px 0">Berita</a>
+</nav>
+<p style="margin: 16px 0 0; font-size: 14px; color: #FFE8E4">[Alamat sekretariat]</p>
+<div style="align-self: stretch; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 32px; margin-top: 88px; padding-top: 24px; border-top: 1px solid rgba(255,255,255,0.3); font-size: 13px; color: #FFE8E4">
+<span>Â© 2026 UKM Bola Basket FABBIS</span>
+<span>Dikelola bidang KOMINFO</span>
+</div>
+</div>
+</footer>
+
+</div>
+<script>
+class DCLogic { constructor(p) { this.props = p || {}; } }
+
+class Component extends DCLogic {
+renderVals() {
+return { merah: this.props.merah ?? '#D10700' };
+}
+// Kartu atlet bertali: diayun, ditarik, dibalik.
+// Gerak terinspirasi komponen "Lanyard Team" karya El Mehdi Sekrare (lisensi MIT).
+componentDidMount() {
+var stage = document.querySelector('.lan-stage');
+if (!stage || stage.getAttribute('data-aktif')) return;
+stage.setAttribute('data-aktif', '1');
+var RAIL = 18, G = 2600, SWING = 0.85, HK = 95, HD = 7, SK = 260, SD = 16;
+var FK = 170, FD = 2 * Math.sqrt(170) * 0.72, DK = 110, DD = 2 * Math.sqrt(110) * 0.5, MAXA = 1.25;
+var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
+var el = Array.prototype.slice.call(document.querySelectorAll('[data-lan]')).map(function (c) {
+var faces = c.querySelectorAll('.lan-face');
+return { col: c, g: c.querySelector('.lan-g'), strap: c.querySelector('.lan-strap'), card: c.querySelector('.lan-card'), inner: c.querySelector('.lan-in'), front: faces[0], back: faces[1], btns: c.querySelectorAll('.lan-flip'), L: parseFloat(c.querySelector('.lan-g').getAttribute('data-len')) || 120 };
+});
+var n = el.length;
+var S = { th: [], om: [], acc: [], ph: [], pv: [], s: [], sv: [], f: [], fv: [], ft: [], dy: [], dv: [], delay: [] };
+for (var i = 0; i < n; i++) {
+for (var k in S) S[k][i] = 0;
+S.s[i] = 1;
+el[i].back.inert = true;
+}
+var drag = -1, raf = 0, last = 0, t0 = 0, visible = false, entered = false;
+var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+var reduced = mq.matches;
+var cardH = function () { return el[0].card.offsetHeight || 272; };
+
+function paint(i) {
+var e = el[i];
+e.g.style.transform = 'translate3d(0,' + S.dy[i].toFixed(2) + 'px,0) rotate(' + (-S.th[i]).toFixed(4) + 'rad)';
+e.strap.style.transform = 'scaleY(' + S.s[i].toFixed(4) + ')';
+e.card.style.transform = 'translate3d(-50%,' + ((S.s[i] - 1) * e.L).toFixed(2) + 'px,0) rotate(' + (-S.ph[i]).toFixed(4) + 'rad)';
+e.inner.style.transform = 'perspective(900px) rotateY(' + (S.f[i] * 180 + clamp(-S.om[i] * 7, -22, 22)).toFixed(2) + 'deg)';
+}
+function step(now) {
+var dt = last ? Math.min(1 / 30, (now - last) / 1000) : 1 / 60;
+last = now;
+var h = dt / 2, t = now / 1000, busy = false;
+for (var sub = 0; sub < 2; sub++) {
+for (var i = 0; i < n; i++) {
+var L = Math.max(40, el[i].L);
+if (i !== drag) {
+var wind = 0.55 * Math.sin(t * 0.9 + i * 1.31) + 0.35 * Math.sin(t * 0.37 + i * 2.07);
+var a = -(G / L) * Math.sin(S.th[i]) - SWING * S.om[i] + wind;
+S.acc[i] = a;
+S.om[i] += a * h;
+S.th[i] = clamp(S.th[i] + S.om[i] * h, -MAXA, MAXA);
+var sa = -SK * (S.s[i] - 1) - SD * S.sv[i];
+S.sv[i] += sa * h;
+S.s[i] += S.sv[i] * h;
+}
+var pa = -HK * S.ph[i] - HD * S.pv[i] - S.acc[i] * 0.5;
+S.pv[i] += pa * h;
+S.ph[i] = clamp(S.ph[i] + S.pv[i] * h, -0.7, 0.7);
+var fa = -FK * (S.f[i] - S.ft[i]) - FD * S.fv[i];
+S.fv[i] += fa * h;
+S.f[i] += S.fv[i] * h;
+if (now - t0 > S.delay[i]) {
+var da = -DK * S.dy[i] - DD * S.dv[i];
+S.dv[i] += da * h;
+S.dy[i] += S.dv[i] * h;
+}
+}
+}
+for (var j = 0; j < n; j++) paint(j);
+busy = visible;
+if (busy && !reduced) raf = requestAnimationFrame(step); else raf = 0;
+}
+function kick() {
+if (reduced || raf || !visible) return;
+last = 0;
+raf = requestAnimationFrame(step);
+}
+function setFlip(i, v) {
+S.ft[i] = v ? 1 : 0;
+el[i].btns[0].setAttribute('aria-pressed', v ? 'true' : 'false');
+el[i].front.inert = v;
+el[i].back.inert = !v;
+if (reduced) { S.f[i] = S.ft[i]; paint(i); }
+else { S.om[i] += (i % 2 ? -1 : 1) * 1.4; kick(); }
+}
+function anchor(i) {
+var r = el[i].col.getBoundingClientRect();
+return { x: r.left + r.width / 2, y: r.top + RAIL };
+}
+var p = { id: -1, i: -1, x: 0, y: 0, grab: 1, moved: false, lastT: 0 };
+var offs = [];
+function on(target, type, fn, opt) { target.addEventListener(type, fn, opt); offs.push(function () { target.removeEventListener(type, fn, opt); }); }
+
+el.forEach(function (e, i) {
+on(e.btns[0], 'click', function () { setFlip(i, true); });
+on(e.btns[1], 'click', function () { setFlip(i, false); });
+on(e.btns[0], 'keydown', function (ev) {
+if (ev.key === 'ArrowLeft') { S.om[i] -= 2.2; kick(); }
+if (ev.key === 'ArrowRight') { S.om[i] += 2.2; kick(); }
+});
+on(e.card, 'pointerdown', function (ev) {
+if (ev.button !== 0 || ev.target.closest('button')) return;
+var a = anchor(i);
+p.id = ev.pointerId; p.i = i; p.x = ev.clientX; p.y = ev.clientY; p.moved = false; p.lastT = performance.now();
+p.grab = Math.max(40, Math.hypot(ev.clientX - a.x, ev.clientY - a.y));
+e.card.setPointerCapture(ev.pointerId);
+});
+on(e.card, 'pointermove', function (ev) {
+if (p.id !== ev.pointerId || p.i !== i || reduced) return;
+if (!p.moved && Math.hypot(ev.clientX - p.x, ev.clientY - p.y) > 5) { p.moved = true; drag = i; }
+if (!p.moved) return;
+var a = anchor(i), now = performance.now();
+var dt = Math.max(8, now - p.lastT) / 1000;
+var dx = ev.clientX - a.x, dy = Math.max(8, ev.clientY - a.y);
+var th = clamp(Math.atan2(dx, dy), -MAXA, MAXA), prev = S.th[i];
+S.th[i] = th;
+S.om[i] = S.om[i] * 0.4 + ((th - prev) / dt) * 0.6;
+S.s[i] = clamp(Math.hypot(dx, dy) / p.grab, 0.9, 1.22);
+S.sv[i] = 0;
+p.lastT = now;
+kick();
+});
+var up = function (ev) {
+if (p.id !== ev.pointerId) return;
+p.id = -1;
+if (e.card.hasPointerCapture(ev.pointerId)) e.card.releasePointerCapture(ev.pointerId);
+if (drag === i) { drag = -1; S.om[i] = clamp(S.om[i], -9, 9); kick(); }
+else if (!p.moved && ev.type === 'pointerup') setFlip(i, S.ft[i] === 0);
+};
+on(e.card, 'pointerup', up);
+on(e.card, 'pointercancel', up);
+});
+
+var brush = { x: 0, t: 0 };
+on(stage, 'pointermove', function (ev) {
+if (ev.pointerType !== 'mouse' || p.id >= 0 || reduced) return;
+var now = performance.now();
+var vx = brush.t ? (ev.clientX - brush.x) / Math.max(8, now - brush.t) : 0;
+brush.x = ev.clientX; brush.t = now;
+if (Math.abs(vx) < 0.05) return;
+for (var i = 0; i < n; i++) {
+var r = el[i].card.getBoundingClientRect();
+if (ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom) {
+S.om[i] = clamp(S.om[i] + vx * 0.9 * (150 / el[i].L), -6, 6);
+kick();
+}
+}
+});
+var onMq = function () { reduced = mq.matches; if (reduced) { for (var i = 0; i < n; i++) { S.th[i] = S.om[i] = S.ph[i] = S.pv[i] = S.dy[i] = S.dv[i] = 0; S.s[i] = 1; S.f[i] = S.ft[i]; paint(i); } } else kick(); };
+on(mq, 'change', onMq);
+
+var io = new IntersectionObserver(function (entries) {
+visible = !!(entries[0] && entries[0].isIntersecting);
+if (!visible) return;
+if (!entered) {
+entered = true;
+if (!reduced) {
+t0 = performance.now();
+for (var i = 0; i < n; i++) {
+S.dy[i] = -(RAIL + el[i].L + cardH() + 80);
+S.delay[i] = 90 * i + (i * 37) % 60;
+S.om[i] = (i % 2 ? 1 : -1) * (0.6 + (i % 3) * 0.25);
+paint(i);
+}
+}
+}
+kick();
+}, { threshold: 0.15 });
+io.observe(stage);
+
+this._lanOff = function () {
+io.disconnect();
+cancelAnimationFrame(raf);
+offs.forEach(function (f) { f(); });
+stage.removeAttribute('data-aktif');
+};
+}
+componentWillUnmount() {
+if (this._lanOff) this._lanOff();
+}
+}
+
+new Component({}).componentDidMount();
+</script>
+</body>
+</html>
