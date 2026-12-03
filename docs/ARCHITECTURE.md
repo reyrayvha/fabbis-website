@@ -26,7 +26,7 @@ backend/src/
   services/     # aturan bisnis (dibuat saat fitur pertama)
   repositories/ # query SQLx (dibuat saat fitur pertama)
 frontend/src/
-  app/          # halaman: (public) dan admin
+  app/          # (public): situs publik dengan header, footer, latar lapangan; admin: panel tanpa hiasan
   components/
   lib/          # klien API, skema Zod
 migrations/     # hanya migrasi rilis aktif; dijalankan otomatis saat backend menyala
@@ -44,7 +44,17 @@ docs/
 4. `npm --prefix frontend run dev`: frontend di `localhost:3000`; `/api/*` diteruskan ke backend (`API_URL`, bawaan `http://127.0.0.1:8080`).
 5. Cek: `http://localhost:3000/api/health`.
 
-Pustaka backend kecil tambahan: `dotenvy` (membaca `.env` saat pengembangan) dan `tracing-subscriber` (menulis log).
+Pustaka backend kecil tambahan:
+- `dotenvy`: membaca `.env` saat pengembangan.
+- `tracing-subscriber`: menulis log.
+- `getrandom` dan `sha2`: membuat token sesi acak dan hash-nya.
+- `rpassword`: mengetik password tanpa terlihat di terminal.
+
+Akun super admin pertama dibuat dari terminal (password diketik tanpa terlihat, minimal 10 karakter). Perintah ini hanya jalan bila belum ada super admin aktif; akun berikutnya dibuat lewat panel admin.
+
+```
+cargo run --manifest-path backend/Cargo.toml -- buat-super-admin --email kominfo@contoh.id --nama "Nama Admin"
+```
 
 ## Konvensi
 
@@ -63,7 +73,9 @@ Pustaka backend kecil tambahan: `dotenvy` (membaca `.env` saat pengembangan) dan
 
 ## Keamanan
 
-- Password di-hash Argon2; batas percobaan login.
+- Password di-hash Argon2id; batas percobaan login 5 kali gagal per email per 15 menit, dicatat di memori backend (hilang saat backend restart). Bila email tidak terdaftar, backend tetap memeriksa hash tiruan supaya lama balasan tidak membocorkan email mana yang ada.
+- Sesi: token acak 32 byte di cookie, hash SHA-256 di tabel `sessions`, berlaku 7 hari. Sesi kedaluwarsa dihapus saat ada login baru.
+- Permintaan yang mengubah data di `/api/admin` harus membawa header `Origin` yang sama dengan `APP_ORIGIN`.
 - Query selalu berparameter.
 - Role diperiksa di server, bukan hanya disembunyikan di UI.
 - API publik tidak pernah mengirim NIM, WhatsApp, atau berkas privat.

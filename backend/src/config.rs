@@ -6,6 +6,11 @@ use std::net::SocketAddr;
 pub struct Config {
     pub database_url: String,
     pub bind_addr: SocketAddr,
+    /// Alamat situs seperti terlihat di browser, contoh `https://fabbis.id`.
+    /// Permintaan admin yang mengubah data harus membawa header `Origin` ini.
+    pub app_origin: String,
+    /// `true` di server HTTPS: cookie sesi hanya dikirim lewat HTTPS.
+    pub cookie_secure: bool,
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -27,9 +32,28 @@ impl Config {
             value: bind,
         })?;
 
+        let app_origin = std::env::var("APP_ORIGIN")
+            .unwrap_or_else(|_| "http://localhost:3000".to_owned())
+            .trim_end_matches('/')
+            .to_owned();
+
+        let secure = std::env::var("COOKIE_SECURE").unwrap_or_else(|_| "false".to_owned());
+        let cookie_secure = match secure.as_str() {
+            "true" => true,
+            "false" => false,
+            _ => {
+                return Err(ConfigError::Invalid {
+                    name: "COOKIE_SECURE",
+                    value: secure,
+                });
+            }
+        };
+
         Ok(Self {
             database_url,
             bind_addr,
+            app_origin,
+            cookie_secure,
         })
     }
 }

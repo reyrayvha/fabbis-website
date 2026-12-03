@@ -24,6 +24,7 @@ Menggantikan Opsi B. Acuan visual: kanvas https://claude.ai/artifact/WsRNsd1VYp7
 - Huruf: Barlow Condensed 600–700 kapital untuk judul, Barlow 400–600 untuk isi (17 px).
 - Tombol sudut 8 px, kartu 14–20 px.
 - Semua gerak mati bila pengguna memilih kurangi gerakan.
+- Panel admin (`/admin`): tanpa latar lapangan, header publik, footer, atau animasi. Putih dan arang dengan aksen merah, huruf dan warna sama dengan situs publik. Tidak diindeks mesin pencari.
 
 ## Warna
 

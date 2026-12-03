@@ -69,6 +69,19 @@ Status: disetujui pemilik (2026-12-03). Belum diimplementasikan.
 
 Gagal login selalu memberi pesan yang sama, tanpa membocorkan apakah email terdaftar.
 
+Rincian (diimplementasikan 2026-12-03):
+
+- `POST /admin/auth/login` isi `{ "email": "...", "password": "..." }`.
+  - `200` → `{ "full_name": "...", "email": "...", "role": "kominfo" }`, dan cookie `fabbis_sesi` dipasang.
+  - `401 invalid_credentials`: email atau password salah, atau akun nonaktif.
+  - `422 invalid_input`: email atau password kosong.
+  - `429 too_many_attempts`: 5 kali gagal untuk email yang sama dalam 15 menit.
+- `POST /admin/auth/logout`: `204`. Sesi dihapus dan cookie dikosongkan. Tetap `204` walau belum login.
+- `GET /admin/auth/me`: `200` dengan isi yang sama seperti login, atau `401 unauthorized`.
+- Cookie `fabbis_sesi`: `HttpOnly`, `SameSite=Lax`, `Path=/`, berlaku 7 hari. `Secure` dipasang bila `COOKIE_SECURE=true` (wajib di server HTTPS). Database hanya menyimpan hash SHA-256 token, bukan tokennya.
+- Permintaan `POST`, `PUT`, `PATCH`, dan `DELETE` ke `/api/admin` ditolak `403 bad_origin` bila header `Origin` tidak sama dengan `APP_ORIGIN`.
+- Format salah (bukan JSON) memberi `400 bad_request`.
+
 ## Admin
 
 SA = super admin, KI = KOMINFO. Keduanya boleh semua baris kecuali yang disebut khusus SA.
