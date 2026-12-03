@@ -1,16 +1,8 @@
 // DATA CONTOH. Semua isi berupa tempat kosong berlabel [ ... ], bukan data asli.
 // Diganti panggilan API (docs/API.md) setelah backend siap.
-import type { Athlete, BoardMember, GalleryPhoto, Position, Unit } from "./types";
+import type { BoardMember, GalleryPhoto, Unit } from "./types";
 
-const positions: Position[] = ["PG", "SG", "SF", "PF", "C", "PG", "SF", "C", "SG", "PF"];
-
-export const athletes: Athlete[] = positions.map((position, i) => ({
-  id: `atlet-${i + 1}`,
-  full_name: `[Nama atlet ${i + 1}]`,
-  photo_url: null,
-  position,
-  major: "[Jurusan]",
-}));
+// Atlet sudah diambil dari backend (GET /athletes).
 
 // Berita sudah diambil dari backend (GET /news), tidak lagi dari data contoh.
 

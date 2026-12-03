@@ -9,7 +9,8 @@ import { HeroCard } from "@/components/hero-card";
 import { NewsFeature } from "@/components/news-card";
 import { ScrollFx } from "@/components/scroll-fx";
 import { describeRegistration, getRegistrationStatus } from "@/lib/registration-status";
-import { athletes, gallery, units } from "@/lib/sample-data";
+import { loadAthletes } from "@/lib/athletes";
+import { gallery, units } from "@/lib/sample-data";
 import { dayName, nextSession, timeRange } from "@/lib/schedule";
 import { serverGet } from "@/lib/server-api";
 import type { NewsItem, Paged, RegistrationStatus, Schedule } from "@/lib/types";
@@ -102,6 +103,18 @@ async function ScheduleList() {
       ))}
     </ul>
   );
+}
+
+async function AthletePeriod() {
+  const period = (await loadAthletes())?.period;
+  return period ? ` ${period}` : null;
+}
+
+async function HomeAthletes() {
+  const list = await loadAthletes();
+  if (!list) return <p className="rounded-2xl border-2 border-dashed border-garis p-8 text-abu">Daftar atlet sedang tidak bisa dimuat.</p>;
+  if (list.data.length === 0) return <p className="rounded-2xl border-2 border-dashed border-garis p-8 font-semibold">Daftar atlet periode ini segera diumumkan.</p>;
+  return <AthleteCarousel athletes={list.data} period={list.period ?? ""} />;
 }
 
 /** Status pendaftaran, atau null bila backend sedang tidak bisa dihubungi. */
@@ -199,9 +212,16 @@ export default function HomePage() {
 
       <section aria-labelledby="judul-atlet" className="overflow-hidden pt-28 pb-10">
         <div className="wrap">
-          <SectionTitle id="judul-atlet">Atlet [periode]</SectionTitle>
+          <SectionTitle id="judul-atlet">
+            Atlet
+            <Suspense fallback={null}>
+              <AthletePeriod />
+            </Suspense>
+          </SectionTitle>
           <div className="mt-6">
-            <AthleteCarousel athletes={athletes} period="[periode]" />
+            <Suspense fallback={<div aria-busy="true" aria-label="Memuat atlet" className="h-[420px] animate-pulse rounded-[20px] bg-foto-muda motion-reduce:animate-none" />}>
+              <HomeAthletes />
+            </Suspense>
           </div>
         </div>
       </section>

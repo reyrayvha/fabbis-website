@@ -34,7 +34,7 @@ export function HeroCard({ name, role, badge, sub, photo, index = 0, period = "[
       </div>
 
       <div className="komik-foto">
-        <Photo src={photo} alt={`Foto ${name}`} label="[Foto, 4:5]" tone={index % 3 === 2 ? "terang" : "gelap"} className="aspect-[4/5]" sizes={sizes} />
+        <Photo src={photo} alt={`Foto ${name}`} label={badge ? "" : "Foto menyusul"} tone={index % 3 === 2 ? "terang" : "gelap"} className="aspect-[4/5]" sizes={sizes} />
         {badge && (
           <span
             aria-hidden="true"

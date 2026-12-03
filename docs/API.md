@@ -103,7 +103,7 @@ SA = super admin, KI = KOMINFO. Keduanya boleh semua baris kecuali yang disebut 
 | POST | `/admin/registrations/{id}/accept` | Jadikan anggota | PAO |
 | DELETE | `/admin/registrations/{id}` | Hapus spam; hanya yang masih `terdaftar` | PAO |
 | GET, POST | `/admin/members` | Anggota | PAO, Manajerial (baca) |
-| PATCH, DELETE | `/admin/members/{id}` | Ubah atau hapus (soft delete) | |
+| PATCH, DELETE | `/admin/members/{id}` | Ubah atau hapus (soft delete) | PAO |
 | GET | `/admin/athletes?period_id=` | Atlet per periode | Manajerial |
 | PUT, DELETE | `/admin/athletes/{period_id}/{member_id}` | Tetapkan atau cabut atlet | Manajerial |
 | GET, POST | `/admin/positions` | Jabatan per unit | |
@@ -177,6 +177,33 @@ Jam ditulis `HH:MM` dan berarti WIB. `day_of_week`: 1 = Senin sampai 7 = Minggu.
   - `PATCH /admin/schedules/{id}`: field mana saja dari `POST`; `note: null` mengosongkan catatan. `200` → satu item.
   - `DELETE /admin/schedules/{id}`: hapus permanen, `204`. Untuk menyembunyikan sementara, pakai `is_active: false`.
 - Aturan isian (`422 invalid_input`): hari 1–7; jam `HH:MM` valid dan selesai sesudah mulai; lokasi 1–100 karakter; catatan paling banyak 60 karakter.
+
+## Anggota dan atlet (diimplementasikan 2026-12-03)
+
+`photo_url` berupa `/api/media/{path}` atau `null`. Posisi: `PG`, `SG`, `SF`, `PF`, `C`. Kelompok (`squad`): `inti` atau `pembinaan`, hanya untuk admin.
+
+**Publik**
+
+- `GET /athletes` → `{ "period": "2027", "data": [{ "id", "full_name", "photo_url", "position", "major" }] }`. Atlet periode aktif yang anggotanya belum dihapus, urut posisi (PG sampai C) lalu nama. `id` adalah id anggota. Tanpa periode aktif: `{ "period": null, "data": [] }`. Kelompok dan nomor punggung tidak ditampilkan.
+
+**Anggota** (baca: SA, KI, PAO, Manajerial; ubah: SA, KI, PAO; role lain `403 forbidden`)
+
+- `GET /admin/members?q=&status=&page=&per_page=`: anggota yang belum dihapus, urut nama. `q` mencari nama atau NIM. Tiap item: `id`, `nim`, `full_name`, `major`, `cohort_year`, `whatsapp`, `photo_id`, `photo_url`, `status`, `graduation_year`, `created_at`, `updated_at`.
+- `POST /admin/members`: `{ "nim", "full_name", "major", "cohort_year", "whatsapp", "photo_id", "status", "graduation_year" }`. Hanya `full_name` dan `major` yang wajib; `status` bawaan `aktif`. `201` → satu item.
+- `PATCH /admin/members/{id}`: field mana saja dari `POST`; field yang boleh kosong bisa dikosongkan dengan `null`. `200` → satu item.
+- `DELETE /admin/members/{id}`: hapus lunak (`deleted_at`), `204`. Anggota hilang dari daftar admin dan dari halaman atlet; riwayat pendaftaran tetap.
+- Aturan isian (`422 invalid_input`):
+  - `nim`: seperti pendaftaran (8–15 angka), boleh kosong untuk alumni lama. Unik: `409 nim_taken` bila sudah dipakai anggota lain. Bila NIM milik anggota yang pernah dihapus, data itu dipulihkan dengan isian baru (sama seperti "Jadikan anggota").
+  - `full_name`, `major`: 2–100 karakter.
+  - `cohort_year`, `graduation_year`: 1980 sampai tahun depan, boleh kosong; tahun lulus tidak boleh sebelum angkatan.
+  - `whatsapp`: dirapikan ke `62...` seperti pendaftaran, boleh kosong.
+  - `photo_id`: foto publik yang ada.
+
+**Atlet** (SA, KI, Manajerial; role lain `403 forbidden`)
+
+- `GET /admin/athletes?period_id=`: tanpa `period_id` dipakai periode aktif. → `{ "period": { "id", "name" } atau null, "data": [...] }`. Tiap item: `member_id`, `nim`, `full_name`, `major`, `photo_url`, `position`, `squad`, `jersey_number`. Urut kelompok (inti dulu), posisi, lalu nama.
+- `PUT /admin/athletes/{period_id}/{member_id}`: `{ "position", "squad", "jersey_number" }`. Menetapkan atau mengubah atlet. `squad` bawaan `pembinaan`; `jersey_number` 0–99 atau `null`. `404` bila periode atau anggota tidak ada (atau anggota sudah dihapus). `200` → satu item.
+- `DELETE /admin/athletes/{period_id}/{member_id}`: mencabut status atlet di periode itu, `204`. Data anggota tidak berubah.
 
 ## Aturan perilaku
 

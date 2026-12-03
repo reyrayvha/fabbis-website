@@ -9,7 +9,7 @@ type Filter = "semua" | Position;
 const FILTERS: Filter[] = ["semua", "PG", "SG", "SF", "PF", "C"];
 
 /** Grid atlet: filter posisi dengan animasi Flip, kartu miring mengikuti kursor. */
-export function AthleteGrid({ athletes }: { athletes: Athlete[] }) {
+export function AthleteGrid({ athletes, period }: { athletes: Athlete[]; period: string }) {
   const root = useRef<HTMLDivElement>(null);
   const flipState = useRef<Flip.FlipState | null>(null);
   const [filter, setFilter] = useState<Filter>("semua");
@@ -90,7 +90,7 @@ export function AthleteGrid({ athletes }: { athletes: Athlete[] }) {
           return (
             <li key={a.id} data-atlet hidden={hidden}>
               <div data-tilt className="h-full text-arang [transform-style:preserve-3d]">
-                <HeroCard name={a.full_name} role={POSITION_LABEL[a.position]} badge={a.position} sub={a.major} photo={a.photo_url} index={i} sizes="(max-width: 768px) 50vw, 25vw" />
+                <HeroCard name={a.full_name} role={POSITION_LABEL[a.position]} badge={a.position} sub={a.major} photo={a.photo_url} index={i} period={period} sizes="(max-width: 768px) 50vw, 25vw" />
               </div>
             </li>
           );
