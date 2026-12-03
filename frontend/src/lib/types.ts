@@ -274,3 +274,17 @@ export type AdminRegistration = {
 export type RegistrationCounts = Record<RegistrationState, number>;
 
 export type AdminRegistrationList = Paged<AdminRegistration> & { counts: RegistrationCounts };
+
+/** Pengaturan situs (GET /settings). Yang belum diisi bernilai "". */
+export type SiteSettings = {
+  intro: string;
+  vision: string;
+  founded_year: string;
+  address: string;
+  instagram_url: string;
+  tiktok_url: string;
+  developer_name: string;
+};
+
+/** Halaman berisi teks berparagraf (GET /pages/tentang). */
+export type SitePage = { slug: string; title: string; body: string; updated_at: string | null };

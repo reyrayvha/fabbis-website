@@ -26,6 +26,8 @@ import type {
   PublishStatus,
   RegistrationInput,
   RegistrationState,
+  SitePage,
+  SiteSettings,
 } from "./types";
 
 export class ApiError extends Error {
@@ -178,6 +180,14 @@ export const adminOrganization = {
     api<AdminBoardItem>(`/admin/board/${periodId}`, { method: "POST", body: JSON.stringify({ position_id: positionId, member_id: memberId }) }),
   unassign: (periodId: number, positionId: number, memberId: number) =>
     api<void>(`/admin/board/${periodId}/${positionId}/${memberId}`, { method: "DELETE" }),
+};
+
+export const adminSite = {
+  settings: () => api<SiteSettings>("/admin/settings"),
+  saveSettings: (input: SiteSettings) => api<SiteSettings>("/admin/settings", { method: "PUT", body: JSON.stringify(input) }),
+  about: () => api<SitePage>("/admin/pages/tentang"),
+  saveAbout: (title: string, body: string) =>
+    api<SitePage>("/admin/pages/tentang", { method: "PUT", body: JSON.stringify({ title, body }) }),
 };
 
 export type UploadedMedia = { id: number; url: string; mime_type: string; size_bytes: number };

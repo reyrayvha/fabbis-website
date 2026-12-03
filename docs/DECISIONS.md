@@ -39,6 +39,8 @@ Status: **Disetujui** (dinyatakan pemilik), **Usulan** (belum dikonfirmasi), **T
 - Label kelompok di kartu jadwal latihan diambil dari kolom `note` jadwal, tanpa kolom baru (2026-12-03).
 - Tugas "Jadwal, atlet, pengurus, struktur" dipecah tiga bagian berurutan: jadwal; anggota dan atlet; unit, jabatan, dan susunan pengurus (2026-12-03).
 - Di halaman bidang, pengurus berjabatan "Anggota" tampil sebagai anggota bidang, jabatan lain sebagai pimpinan, tanpa kolom baru. Susunan pengurus diubah per orang (`POST`/`DELETE /admin/board/...`), bukan diganti sekaligus lewat `PUT` (2026-12-03).
+- Teks Tentang dan isian situs yang masih placeholder (kenalan singkat, visi, tahun berdiri, alamat sekretariat, Instagram, TikTok, nama pengembang) diisi lewat panel admin `/admin/situs` oleh SA dan KOMINFO, tanpa tabel baru (`site_pages`, `site_settings`). Isian kosong tidak menampilkan placeholder berkurung: teks bawaan atau bagiannya disembunyikan. Halaman `/tentang` berisi cerita lengkap; paragraf pertamanya tampil di bagian "Apa itu FABBIS?" Beranda (2026-12-03).
+- Fakta di pembuka Beranda: tahun berdiri (bila diisi), jumlah atlet periode aktif, dan jumlah bidang, semuanya dari data asli. "Anggota aktif" diganti jumlah atlet karena jumlah anggota belum punya endpoint publik. Tombol "Gabung 2027" memakai nama periode pendaftaran (2026-12-03).
 - Saat pengembangan, Docker Compose hanya menjalankan PostgreSQL; backend (`cargo run`) dan frontend (`npm run dev`) jalan langsung di komputer. Next.js meneruskan `/api` ke backend, supaya cookie sesi berada di domain yang sama seperti di produksi (2026-12-03).
 
 ## Usulan

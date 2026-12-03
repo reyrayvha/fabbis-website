@@ -9,3 +9,4 @@ pub mod rate_limiter;
 pub mod registration;
 pub mod schedule;
 pub mod session_token;
+pub mod site;

@@ -10,6 +10,7 @@ mod organization;
 mod periods;
 mod registrations;
 mod schedules;
+mod site;
 
 use axum::{
     Router,
@@ -78,6 +79,11 @@ pub fn router(state: AppState) -> Router<AppState> {
             "/athletes/{period_id}/{member_id}",
             put(athletes::assign).delete(athletes::remove),
         )
+        .route("/pages/{slug}", get(site::page_admin).put(site::save_page))
+        .route(
+            "/settings",
+            get(site::settings_admin).put(site::save_settings),
+        )
         .layer(middleware::from_fn_with_state(state, check_origin));
 
     Router::new()
@@ -90,6 +96,8 @@ pub fn router(state: AppState) -> Router<AppState> {
         .route("/athletes", get(athletes::list_public))
         .route("/organization", get(organization::organization))
         .route("/organization/{code}", get(organization::unit))
+        .route("/pages/{slug}", get(site::page_public))
+        .route("/settings", get(site::settings_public))
         // Batas isi 16 KB: formulir pendaftaran kecil.
         .route(
             "/registrations",

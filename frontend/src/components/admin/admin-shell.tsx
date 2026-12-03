@@ -26,6 +26,7 @@ const NAV: NavItem[] = [
   { href: "/admin/anggota", label: "Anggota", roles: MEMBER_READ_ROLES },
   { href: "/admin/atlet", label: "Atlet", roles: ATHLETE_ROLES },
   { href: "/admin/pengurus", label: "Pengurus", roles: [] },
+  { href: "/admin/situs", label: "Situs", roles: [] },
 ];
 
 const navClass =

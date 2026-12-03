@@ -10,3 +10,4 @@ pub mod periods;
 pub mod registrations;
 pub mod schedules;
 pub mod sessions;
+pub mod site;

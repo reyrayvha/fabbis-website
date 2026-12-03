@@ -2,19 +2,27 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRef } from "react";
+import { type ReactNode, useRef } from "react";
 import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
 
 const KEGIATAN = ["Latihan rutin", "Sparring", "Kejuaraan", "Fun game"];
 
-const FAKTA = [
-  { dt: "Berdiri", dd: "[Tahun]" },
-  { dt: "Anggota aktif", dd: "[Jumlah]" },
-  { dt: "Bidang", dd: "7" },
-];
+type Props = {
+  /** Kenalan singkat dari pengaturan situs. */
+  intro: ReactNode;
+  /** Fakta singkat (berdiri, atlet, bidang) dari data asli. */
+  facts: ReactNode;
+  /** Teks tombol daftar, misalnya "Gabung 2027". */
+  joinLabel: ReactNode;
+  /** Stempel "Sejak 2010!" di samping logo; kosong bila tahun berdiri belum diisi. */
+  stamp: ReactNode;
+};
 
-/** Pembuka Beranda: pengenalan FABBIS (siapa kami, apa yang kami lakukan), lalu foto tim. */
-export function Hero() {
+/**
+ * Pembuka Beranda: pengenalan FABBIS (siapa kami, apa yang kami lakukan), lalu logo.
+ * Bagian yang datang dari backend dikirim sebagai props dari halaman (komponen server dalam Suspense).
+ */
+export function Hero({ intro, facts, joinLabel, stamp }: Props) {
   const root = useRef<HTMLElement>(null);
 
   useGSAP(
@@ -95,9 +103,7 @@ export function Hero() {
             </span>
           </h1>
 
-          <p className="intro-muncul mt-6 max-w-[34em] text-[19px] leading-relaxed">
-            [Kenalan singkat FABBIS: siapa kami, sejak kapan, dan untuk siapa. Dua kalimat, menunggu teks Tentang dari pengurus.]
-          </p>
+          <p className="intro-muncul mt-6 max-w-[34em] text-[19px] leading-relaxed">{intro}</p>
 
           <ul aria-label="Kegiatan FABBIS" className="intro-muncul mt-5 flex flex-wrap gap-2">
             {KEGIATAN.map((k) => (
@@ -107,21 +113,14 @@ export function Hero() {
             ))}
           </ul>
 
-          <dl className="intro-muncul mt-8 grid max-w-[520px] grid-cols-3 gap-3">
-            {FAKTA.map((f) => (
-              <div key={f.dt} className="min-w-0 rounded-xl bg-white/85 px-3 py-3 sm:px-4">
-                <dt className="text-[13px] font-semibold text-abu">{f.dt}</dt>
-                <dd className="display mt-0.5 text-[clamp(20px,5.6vw,30px)] leading-none break-words">{f.dd}</dd>
-              </div>
-            ))}
-          </dl>
+          <div className="intro-muncul mt-8 max-w-[520px]">{facts}</div>
 
           <div className="intro-muncul mt-8 flex flex-wrap gap-3">
             <Link href="/#pengurus" className="inline-flex min-h-[52px] items-center rounded-lg bg-arang px-7 font-semibold text-white transition hover:-translate-y-0.5 hover:bg-arang-2">
               Kenali pengurus
             </Link>
             <Link href="/#daftar" className="inline-flex min-h-[52px] items-center rounded-lg bg-merah px-7 font-semibold text-white transition hover:-translate-y-0.5 hover:bg-merah-tua">
-              Gabung 2027
+              {joinLabel}
             </Link>
           </div>
         </div>
@@ -136,9 +135,7 @@ export function Hero() {
             <Image src="/logo-fabbis.png" alt="Logo FABBIS, UKM Bola Basket UIN Sunan Gunung Djati Bandung" fill priority sizes="(max-width: 1024px) 80vw, 480px" className="rounded-full object-contain p-[7%] [transform:translateZ(40px)]" />
             <div aria-hidden="true" className="logo-kilau pointer-events-none absolute inset-0 rounded-full opacity-0 mix-blend-soft-light" />
           </div>
-          <span aria-hidden="true" className="display absolute bottom-[4%] left-[2%] -rotate-[8deg] border-[3px] border-arang bg-emas px-3 py-1 text-[clamp(18px,2.2vw,26px)] shadow-[5px_5px_0_var(--color-arang)]">
-            Sejak [tahun]!
-          </span>
+          {stamp}
         </div>
       </div>
     </section>

@@ -24,8 +24,8 @@ Status: disetujui pemilik (2026-12-03). Belum diimplementasikan.
 | Method | Path | Fungsi |
 |---|---|---|
 | GET | `/health` | Cek backend dan database: `200 { "status": "ok", "database": "ok" }`, atau `503` bila database tidak tersambung |
-| GET | `/pages/{slug}` | Isi halaman, misalnya `tentang` |
-| GET | `/settings` | Pengaturan publik saja: tautan Instagram dan TikTok |
+| GET | `/pages/{slug}` | Isi halaman; di Rilis 1 hanya `tentang` |
+| GET | `/settings` | Pengaturan publik: kenalan singkat, visi, tahun berdiri, alamat, Instagram, TikTok, nama pengembang |
 | GET | `/news?type=&activity_status=` | Berita terbit |
 | GET | `/news/{slug}` | Satu berita |
 | GET | `/schedules` | Jadwal latihan aktif |
@@ -228,6 +228,36 @@ Unit punya `code` (huruf kecil, dipakai di alamat `/pengurus/{code}`, tidak bisa
 - `POST /admin/board/{period_id}`: `{ "position_id", "member_id" }`. `201` → satu item. `404` bila periode, jabatan, atau anggota tidak ada. `409 already_assigned` bila anggota itu sudah di jabatan itu. Satu jabatan boleh diisi beberapa orang (misalnya Anggota), dan satu orang boleh memegang beberapa jabatan.
 - `DELETE /admin/board/{period_id}/{position_id}/{member_id}`: `204`.
 - Aturan isian (`422 invalid_input`): `short_name` 1–20 karakter; `name` 1–100; `description` paling banyak 1.000; `main_duty` paling banyak 200; nama jabatan 1–60; `sort_order` 0–99.
+
+## Halaman Tentang dan pengaturan situs (diimplementasikan 2026-12-03)
+
+Tanpa migrasi baru: memakai tabel `site_pages` dan `site_settings` dari `0001`. Satu-satunya halaman di Rilis 1 adalah `tentang`; slug lain memberi `404`. Isi halaman berupa teks biasa berparagraf (baris kosong memisahkan paragraf), sama seperti berita.
+
+Pengaturan situs terdiri dari kunci tetap berikut. Semuanya publik dan bernilai teks; yang belum diisi bernilai `""` dan situs menampilkan teks bawaan atau menyembunyikannya.
+
+| Kunci | Isi | Aturan |
+|---|---|---|
+| `intro` | Kenalan singkat di pembuka Beranda | Paling banyak 300 karakter |
+| `vision` | Visi FABBIS, satu kalimat | Paling banyak 300 karakter |
+| `founded_year` | Tahun berdiri | Kosong, atau tahun 1950 sampai tahun ini |
+| `address` | Alamat sekretariat | Paling banyak 200 karakter |
+| `instagram_url` | Profil Instagram | Kosong, atau `https://` ke `instagram.com` |
+| `tiktok_url` | Profil TikTok | Kosong, atau `https://` ke `tiktok.com` |
+| `developer_name` | Nama di "Dikembangkan oleh" | Paling banyak 100 karakter |
+
+Teks satu baris dirapikan: spasi di ujung dibuang, spasi ganda dan baris baru menjadi satu spasi.
+
+**Publik**
+
+- `GET /pages/tentang` → `{ "slug": "tentang", "title", "body", "updated_at" }`. Bila belum pernah diisi: `title` "Tentang FABBIS", `body` `""`, `updated_at` null.
+- `GET /settings` → objek berisi ketujuh kunci di atas.
+
+**Admin** (SA dan KI; role lain `403 forbidden`)
+
+- `GET /admin/pages/tentang`: sama seperti publik.
+- `PUT /admin/pages/tentang`: `{ "title", "body" }`, keduanya wajib dikirim. `title` 1–100 karakter, `body` paling banyak 20.000 karakter (boleh kosong). `200` → halaman.
+- `GET /admin/settings`: sama seperti publik.
+- `PUT /admin/settings`: objek berisi ketujuh kunci, semuanya wajib dikirim (kirim `""` untuk mengosongkan). Disimpan sekaligus dalam satu transaksi. `200` → pengaturan. Isian salah memberi `422 invalid_input` dan tidak ada yang tersimpan.
 
 ## Aturan perilaku
 
