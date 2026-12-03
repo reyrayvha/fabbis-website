@@ -14,23 +14,37 @@ Browser -> Caddy (HTTPS) -> Next.js (halaman) dan Axum (`/api`) -> PostgreSQL. F
 | Auth | Sesi di database, cookie `HttpOnly`, `Secure`, `SameSite=Lax` |
 | Deploy | Docker Compose, Caddy, VPS dan domain milik sendiri |
 
-## Struktur folder (rencana)
+## Struktur folder
 
 ```
 backend/src/
-  main.rs
-  config.rs
-  error.rs
+  main.rs       # baca konfigurasi, sambung database, jalankan migrasi, nyalakan server
+  lib.rs        # susunan router (dipakai main.rs dan tes)
+  config.rs     # variabel lingkungan
+  error.rs      # tipe error dan format JSON error
   routes/       # satu file per fitur: handler HTTP
-  services/     # aturan bisnis
-  repositories/ # query SQLx
+  services/     # aturan bisnis (dibuat saat fitur pertama)
+  repositories/ # query SQLx (dibuat saat fitur pertama)
 frontend/src/
   app/          # halaman: (public) dan admin
   components/
   lib/          # klien API, skema Zod
-migrations/
+migrations/     # hanya migrasi rilis aktif; dijalankan otomatis saat backend menyala
+docs/rencana-skema/  # rancangan skema rilis berikutnya, belum dijalankan
+docker-compose.yml   # PostgreSQL untuk pengembangan
+.env.example
 docs/
 ```
+
+## Menjalankan saat pengembangan
+
+1. Salin `.env.example` menjadi `.env` lalu ganti password database.
+2. `docker compose up -d db`: PostgreSQL di `127.0.0.1:5432`, data di volume `fabbis_pgdata`.
+3. `cargo run --manifest-path backend/Cargo.toml`: backend di `127.0.0.1:8080`, migrasi berjalan otomatis.
+4. `npm --prefix frontend run dev`: frontend di `localhost:3000`; `/api/*` diteruskan ke backend (`API_URL`, bawaan `http://127.0.0.1:8080`).
+5. Cek: `http://localhost:3000/api/health`.
+
+Pustaka backend kecil tambahan: `dotenvy` (membaca `.env` saat pengembangan) dan `tracing-subscriber` (menulis log).
 
 ## Konvensi
 
@@ -44,7 +58,7 @@ docs/
 
 - Perubahan skema hanya lewat file migrasi baru. File yang sudah pernah dijalankan tidak diedit.
 - `0001` untuk Rilis 1. `0002` sampai `0004` adalah rancangan rilis berikutnya.
-- Perhatian: `sqlx migrate run` menjalankan semua file di `migrations/`. Rancangan rilis berikutnya perlu dipindahkan ke `docs/rencana-skema/` saat setup.
+- Backend menjalankan semua file di `migrations/` saat menyala. Karena itu rancangan `0002`–`0004` dipindahkan ke `docs/rencana-skema/` (2026-12-03) dan dikembalikan ke `migrations/` saat rilisnya dikerjakan.
 - `0001`–`0004` lolos dijalankan berurutan di PostgreSQL 16 (2026-12-03): 32 tabel. Diuji dengan data palsu: NIM ganda per periode, dua periode aktif, anggota tanpa `member_id`, berita lomba tanpa status kegiatan, berita terbit tanpa tanggal, email admin ganda beda huruf besar (semua ditolak), dan total tarif wasit. Aturan lain belum diuji.
 
 ## Keamanan
