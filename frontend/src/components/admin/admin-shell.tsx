@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Suspense, createContext, use, useCallback, useEffect, useState } from "react";
-import { type Admin, type AdminRole, ApiError, REGISTRATION_ROLES, ROLE_LABEL, auth, canAccess } from "@/lib/api";
+import { type Admin, type AdminRole, ATHLETE_ROLES, ApiError, MEMBER_READ_ROLES, REGISTRATION_ROLES, ROLE_LABEL, auth, canAccess } from "@/lib/api";
 
 const AdminContext = createContext<Admin | null>(null);
 
@@ -23,6 +23,8 @@ const NAV: NavItem[] = [
   { href: "/admin/jadwal", label: "Jadwal", roles: [] },
   { href: "/admin/pendaftaran", label: "Pendaftaran", roles: REGISTRATION_ROLES },
   { href: "/admin/periode", label: "Periode", roles: REGISTRATION_ROLES },
+  { href: "/admin/anggota", label: "Anggota", roles: MEMBER_READ_ROLES },
+  { href: "/admin/atlet", label: "Atlet", roles: ATHLETE_ROLES },
 ];
 
 const navClass =

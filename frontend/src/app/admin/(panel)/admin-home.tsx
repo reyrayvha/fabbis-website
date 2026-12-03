@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useAdmin } from "@/components/admin/admin-shell";
-import { REGISTRATION_ROLES, ROLE_LABEL, canAccess } from "@/lib/api";
+import { ATHLETE_ROLES, MEMBER_READ_ROLES, REGISTRATION_ROLES, ROLE_LABEL, canAccess } from "@/lib/api";
 
 type Tile = { href: string; title: string; text: string; dark?: boolean };
 
@@ -21,6 +21,12 @@ export function AdminHome() {
       { href: "/admin/pendaftaran", title: "Pendaftaran", text: "Lihat pendaftar, tandai hadir Tour and Exhibition, jadikan anggota.", dark: true },
       { href: "/admin/periode", title: "Periode", text: "Buat periode, atur tanggal buka dan tutup pendaftaran." },
     );
+  }
+  if (canAccess(admin.role, MEMBER_READ_ROLES)) {
+    tiles.push({ href: "/admin/anggota", title: "Anggota", text: "Data anggota dan alumni beserta fotonya.", dark: tiles.length % 2 === 0 });
+  }
+  if (canAccess(admin.role, ATHLETE_ROLES)) {
+    tiles.push({ href: "/admin/atlet", title: "Atlet", text: "Tetapkan atlet periode aktif: posisi, kelompok, nomor punggung.", dark: tiles.length % 2 === 0 });
   }
 
   return (
@@ -47,7 +53,7 @@ export function AdminHome() {
       )}
 
       <p className="mt-10 max-w-[60ch] rounded-[14px] border-2 border-garis p-5 text-[15px] text-abu">
-        Menu lain menyusul satu per satu: anggota dan atlet, lalu unit dan pengurus.
+        Menu berikutnya: unit dan susunan pengurus.
       </p>
     </>
   );
