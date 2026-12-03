@@ -1,0 +1,120 @@
+# PRD Website UKM Bola Basket FABBIS
+
+Status: draf. Disalin dari dokumen online pada 2026-12-03.
+
+## Tujuan
+
+- Mengenalkan FABBIS: profil, struktur, atlet, prestasi, alumni.
+- Menerima pendaftaran calon anggota periode 2027 secara online.
+- Menyebarkan berita lomba dan sparring.
+- KOMINFO bisa memperbarui konten tanpa programmer.
+
+Ukuran sukses (usulan): pendaftaran 2027 masuk lewat website; satu berita berfoto bisa terbit dalam kurang dari 10 menit.
+
+## Rilis
+
+| Rilis | Isi |
+|---|---|
+| 1 (target 1 minggu) | Beranda, Tentang, jadwal latihan, berita + share, form pendaftaran, struktur organisasi, atlet, login admin dan pengelolaannya |
+| 2 | Komentar bermoderasi, kejuaraan, alumni, galeri per kegiatan, permintaan wasit, fun game, ekspor pendaftar ke Excel |
+| 3 | Event KOMPER dan pendaftaran tim online (perkiraan 4–6 hari kerja) |
+| 4 | Absensi latihan (1–2 hari) dan statistik pemain (2–3 hari) |
+| Tidak dikerjakan | Pembayaran di website, akun anggota, aplikasi mobile, bagan pertandingan |
+
+Sponsor, merchandise, dan inventaris aset: belum masuk rilis mana pun.
+
+## Pengguna
+
+Pengunjung, calon anggota, dan tim peserta tidak login. Hanya admin yang punya akun.
+
+| Role admin | Bisa mengelola |
+|---|---|
+| Super admin | Semua, termasuk akun admin |
+| KOMINFO | Akses penuh ke semua konten dan data, termasuk unggah foto di modul mana pun |
+| PAO | Periode, pendaftaran, kehadiran Tour and Exhibition |
+| KOMPER | Event dan tim peserta |
+| Manajerial | Atlet, prestasi, statistik, absensi tim inti |
+| Pembinaan | Absensi di luar tim inti, permintaan wasit, fun game |
+
+Usulan: super admin dipegang ketua KOMINFO; hanya super admin yang menambah atau menghapus akun. Tabel role ada sejak Rilis 1.
+
+KOMINFO memegang Instagram dan TikTok FABBIS; website menautkan keduanya.
+
+## Aturan bisnis
+
+### Pendaftaran anggota (Rilis 1)
+
+1. Admin membuat periode, lalu membuka dan menutup pendaftaran.
+2. Calon anggota mengisi form: status **Terdaftar**.
+3. Admin menandai yang hadir di Tour and Exhibition.
+4. Yang sudah mengikuti menjadi **Anggota FABBIS**.
+5. Admin menetapkan peran: atlet, pengurus, atau keduanya.
+
+- Form tertutup di luar masa pendaftaran.
+- Satu NIM sekali per periode.
+- Isian (usulan): nama, NIM, jurusan, angkatan, WhatsApp, posisi diminati, pengalaman.
+
+### Berita (Rilis 1)
+
+- Jenis: umum, lomba, sparring. Lomba dan sparring berstatus direncanakan, berlangsung, atau selesai.
+- Draf, terbit, arsip; dengan foto.
+- Share: WhatsApp, X, Facebook, salin tautan.
+- Komentar (Rilis 2): nama dan isi, tampil setelah disetujui.
+
+### Organisasi (Rilis 1)
+
+- Atlet publik hanya menampilkan **nama, foto, posisi, jurusan**.
+- Atlet, pengurus, dan struktur disimpan per periode.
+- Jadwal latihan: hari, jam, lokasi, catatan.
+- Nama orang di tiap unit diisi pemilik lewat admin.
+
+| Unit | Kepanjangan | Peran |
+|---|---|---|
+| Ex-officio | Pimpinan inti | Ketua Umum, Sekretaris Umum, Bendahara Umum |
+| PAO | Pengembangan Aparatur dan Organisasi | Tour and Exhibition, rapat kerja, pleno tengah, Musyag |
+| KOMPER | Kompetisi dan Pertandingan | Event 5on5 antar fakultas dan antar SMA |
+| KOMINFO | Komunikasi dan Informasi | Konten dan publikasi |
+| Manajerial | | Manajer atlet |
+| STIKMAS | Logistik dan Manajemen Aset | Aset dan logistik |
+| MIKATIF | Ekonomi Kreatif | Sponsor dan penjualan |
+| Pembinaan | | Latihan atlet non-inti, pembinaan wasit, fun game |
+
+### Wasit dan fun game (Rilis 2)
+
+- Permintaan wasit: nama acara, tanggal, lokasi, jumlah match, kontak. Tarif Rp35.000 per match, bisa diubah admin; total otomatis; disetujui atau ditolak; bayar di luar website.
+- Fun game: peserta daftar (nama, WhatsApp), lalu mendapat tautan grup yang diisi admin.
+
+### Galeri (Rilis 2)
+
+Album per kegiatan: judul, tanggal, foto; bisa ditautkan ke event atau berita; publik.
+
+### Event dan pendaftaran tim (Rilis 3)
+
+1. Admin membuat event: nama, tingkat (kampus atau SMA), kategori, tanggal, lokasi, poster, syarat, kuota, masa pendaftaran.
+2. Perwakilan tim mengisi data tim, instansi, kontak, official, pemain, dan mengunggah berkas.
+3. Tim mendapat kode pendaftaran, status **Menunggu verifikasi**.
+4. Admin: **Diterima**, **Perlu perbaikan**, atau **Ditolak**.
+5. Admin mengisi hasil dan juara.
+
+Usulan: tertutup di luar jadwal atau saat kuota penuh; nama tim unik per kategori. Event punya halaman sendiri; berita menautkannya.
+
+### Absensi dan statistik (Rilis 4)
+
+- Absensi per sesi: hadir, izin, sakit, alpa. Rekap hanya untuk admin.
+- Statistik per pertandingan: menit, poin, rebound, assist, steal, blok, foul. Hanya admin (usulan).
+
+## Halaman
+
+Beranda, Tentang, Berita, Jadwal, Tim (atlet, pengurus, struktur), Daftar, lalu menyusul Event, Prestasi, Galeri, Fun Game, Minta Wasit, Alumni. Panel admin di `/admin`.
+
+## Jadwal Rilis 1 (perkiraan, pengerjaan penuh tiap hari)
+
+1. PRD, ERD, daftar API, wireframe; pesan domain dan VPS.
+2. Setup proyek, database, migrasi, login admin.
+3. Berita dan upload foto.
+4. Periode dan pendaftaran.
+5. Jadwal, atlet, pengurus, struktur.
+6. Beranda, Tentang, perapian di ponsel.
+7. Uji bersama KOMINFO, deploy, backup.
+
+Bila hari 3 belum selesai di akhir hari 4, pertimbangkan menunda atlet dan struktur.
