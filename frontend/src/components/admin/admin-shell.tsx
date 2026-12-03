@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Suspense, createContext, use, useCallback, useEffect, useState } from "react";
-import { type Admin, type AdminRole, ApiError, ROLE_LABEL, auth, canAccess } from "@/lib/api";
+import { type Admin, type AdminRole, ApiError, REGISTRATION_ROLES, ROLE_LABEL, auth, canAccess } from "@/lib/api";
 
 const AdminContext = createContext<Admin | null>(null);
 
@@ -20,6 +20,8 @@ type NavItem = { href: string; label: string; roles?: AdminRole[] };
 const NAV: NavItem[] = [
   { href: "/admin", label: "Beranda" },
   { href: "/admin/berita", label: "Berita", roles: [] },
+  { href: "/admin/pendaftaran", label: "Pendaftaran", roles: REGISTRATION_ROLES },
+  { href: "/admin/periode", label: "Periode", roles: REGISTRATION_ROLES },
 ];
 
 const navClass =
@@ -88,7 +90,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           </Link>
           {admin && (
             <>
-              <nav aria-label="Menu admin" className="order-3 flex w-full gap-1 sm:order-none sm:w-auto">
+              <nav aria-label="Menu admin" className="order-3 flex w-full gap-1 overflow-x-auto sm:order-none sm:w-auto">
                 <Suspense fallback={<NavLinks items={nav} pathname={null} />}>
                   <ActiveNavLinks items={nav} />
                 </Suspense>

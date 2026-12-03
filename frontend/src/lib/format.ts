@@ -17,6 +17,21 @@ export function formatDateTime(iso: string): string {
   return tanggalJam.format(new Date(iso));
 }
 
+/**
+ * Nilai `<input type="datetime-local">` ("2027-01-10T08:00") dibaca sebagai WIB dan diubah
+ * menjadi ISO 8601 berzona. Admin selalu mengisi jam WIB, di mana pun komputernya.
+ */
+export function wibInputToIso(value: string): string | null {
+  return value ? `${value}:00+07:00` : null;
+}
+
+/** Kebalikan `wibInputToIso`: ISO dari API menjadi nilai `datetime-local` dalam WIB. */
+export function isoToWibInput(iso: string | null): string {
+  if (!iso) return "";
+  const wib = new Date(new Date(iso).getTime() + 7 * 60 * 60 * 1000);
+  return wib.toISOString().slice(0, 16);
+}
+
 /** Isi berita: paragraf dipisah baris kosong. Baris tunggal tetap di dalam paragraf yang sama. */
 export function paragraphs(body: string): string[] {
   return body

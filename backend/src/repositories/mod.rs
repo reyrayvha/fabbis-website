@@ -3,4 +3,6 @@
 pub mod admin_users;
 pub mod media;
 pub mod news;
+pub mod periods;
+pub mod registrations;
 pub mod sessions;

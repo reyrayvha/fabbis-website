@@ -52,7 +52,7 @@ KOMINFO memegang Instagram dan TikTok FABBIS; website menautkan keduanya.
 
 - Form tertutup di luar masa pendaftaran.
 - Satu NIM sekali per periode.
-- Isian (usulan): nama, NIM, jurusan, angkatan, WhatsApp, posisi diminati, pengalaman.
+- Isian: nama, NIM, jurusan, angkatan, WhatsApp (wajib); posisi diminati dan pengalaman (boleh kosong). Pendaftar menyetujui pemberitahuan penggunaan data sebelum mengirim.
 
 ### Berita (Rilis 1)
 

@@ -4,6 +4,8 @@ mod auth;
 mod health;
 mod media;
 mod news;
+mod periods;
+mod registrations;
 
 use axum::{
     Router,
@@ -11,7 +13,7 @@ use axum::{
     http::Method,
     middleware::{self, Next},
     response::Response,
-    routing::{get, post},
+    routing::{get, patch, post},
 };
 
 use crate::{AppState, error::AppError, services::media::MAX_BYTES};
@@ -33,6 +35,14 @@ pub fn router(state: AppState) -> Router<AppState> {
                 .patch(news::update)
                 .delete(news::remove),
         )
+        .route("/periods", get(periods::list).post(periods::create))
+        .route("/periods/{id}", patch(periods::update))
+        .route("/registrations", get(registrations::list_admin))
+        .route(
+            "/registrations/{id}",
+            patch(registrations::update).delete(registrations::remove),
+        )
+        .route("/registrations/{id}/accept", post(registrations::accept))
         .layer(middleware::from_fn_with_state(state, check_origin));
 
     Router::new()
@@ -40,6 +50,12 @@ pub fn router(state: AppState) -> Router<AppState> {
         .route("/news", get(news::list_public))
         .route("/news/{slug}", get(news::get_public))
         .route("/media/{*path}", get(media::serve))
+        .route("/registration-status", get(registrations::status))
+        // Batas isi 16 KB: formulir pendaftaran kecil.
+        .route(
+            "/registrations",
+            post(registrations::register).layer(DefaultBodyLimit::max(16 * 1024)),
+        )
         .nest("/admin", admin)
 }
 
