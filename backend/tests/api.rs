@@ -1,46 +1,46 @@
 //! Tes router tanpa database sungguhan: pool diarahkan ke alamat yang tidak ada.
 
-use std::time::Duration;
+mod common;
 
-use axum::{
-    body::Body,
-    http::{Request, StatusCode},
-};
-use fabbis_backend::{AppState, app};
-use http_body_util::BodyExt;
-use serde_json::Value;
-use sqlx::postgres::PgPoolOptions;
-use tower::ServiceExt;
-
-fn state_tanpa_database() -> AppState {
-    let db = PgPoolOptions::new()
-        .acquire_timeout(Duration::from_secs(2))
-        .connect_lazy("postgres://tes:tes@127.0.0.1:1/tes")
-        .expect("URL contoh valid");
-    AppState { db }
-}
-
-async fn get(path: &str) -> (StatusCode, Value) {
-    let res = app(state_tanpa_database())
-        .oneshot(Request::get(path).body(Body::empty()).unwrap())
-        .await
-        .unwrap();
-    let status = res.status();
-    let bytes = res.into_body().collect().await.unwrap().to_bytes();
-    (status, serde_json::from_slice(&bytes).unwrap())
-}
+use axum::http::StatusCode;
+use common::{TestApp, state_without_database};
 
 #[tokio::test]
 async fn alamat_tidak_dikenal_memberi_404_berformat_seragam() {
-    let (status, body) = get("/api/tidak-ada").await;
-    assert_eq!(status, StatusCode::NOT_FOUND);
-    assert_eq!(body["error"]["code"], "not_found");
-    assert!(body["error"]["message"].is_string());
+    let app = TestApp::new(state_without_database());
+    let res = app.get("/api/tidak-ada", None).await;
+    assert_eq!(res.status, StatusCode::NOT_FOUND);
+    assert_eq!(res.body["error"]["code"], "not_found");
+    assert!(res.body["error"]["message"].is_string());
 }
 
 #[tokio::test]
 async fn health_memberi_503_bila_database_mati() {
-    let (status, body) = get("/api/health").await;
-    assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
-    assert_eq!(body["error"]["code"], "database_unavailable");
+    let app = TestApp::new(state_without_database());
+    let res = app.get("/api/health", None).await;
+    assert_eq!(res.status, StatusCode::SERVICE_UNAVAILABLE);
+    assert_eq!(res.body["error"]["code"], "database_unavailable");
+}
+
+#[tokio::test]
+async fn post_admin_tanpa_origin_ditolak_sebelum_menyentuh_database() {
+    let app = TestApp::new(state_without_database());
+    let res = app
+        .post_json(
+            "/api/admin/auth/login",
+            r#"{"email":"a@b.c","password":"x"}"#,
+            None,
+            None,
+        )
+        .await;
+    assert_eq!(res.status, StatusCode::FORBIDDEN);
+    assert_eq!(res.body["error"]["code"], "bad_origin");
+}
+
+#[tokio::test]
+async fn me_tanpa_cookie_memberi_401() {
+    let app = TestApp::new(state_without_database());
+    let res = app.get("/api/admin/auth/me", None).await;
+    assert_eq!(res.status, StatusCode::UNAUTHORIZED);
+    assert_eq!(res.body["error"]["code"], "unauthorized");
 }

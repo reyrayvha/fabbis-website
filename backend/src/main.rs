@@ -1,7 +1,9 @@
+mod cli;
+
 use std::time::Duration;
 
 use fabbis_backend::{AppState, app, config::Config};
-use sqlx::postgres::PgPoolOptions;
+use sqlx::{PgPool, postgres::PgPoolOptions};
 use tokio::net::TcpListener;
 use tracing_subscriber::EnvFilter;
 
@@ -19,24 +21,41 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .init();
 
     let config = Config::from_env()?;
+    let args: Vec<String> = std::env::args().skip(1).collect();
 
+    match args.first().map(String::as_str) {
+        None => serve(config).await,
+        Some("buat-super-admin") => {
+            let db = connect(&config).await?;
+            cli::create_super_admin(&db, &args[1..]).await
+        }
+        Some(other) => Err(format!(
+            "perintah tidak dikenal: {other}. Pilihan: (kosong) untuk menyalakan server, atau buat-super-admin"
+        )
+        .into()),
+    }
+}
+
+/// Sambung ke database lalu jalankan file di `migrations/` yang belum pernah dijalankan.
+async fn connect(config: &Config) -> Result<PgPool, Box<dyn std::error::Error>> {
     let db = PgPoolOptions::new()
         .max_connections(10)
         .acquire_timeout(Duration::from_secs(5))
         .connect(&config.database_url)
         .await?;
-
-    // Menjalankan file di `migrations/` yang belum pernah dijalankan.
     sqlx::migrate!("../migrations").run(&db).await?;
     tracing::info!("migrasi database selesai");
+    Ok(db)
+}
 
+async fn serve(config: Config) -> Result<(), Box<dyn std::error::Error>> {
+    let db = connect(&config).await?;
     let listener = TcpListener::bind(config.bind_addr).await?;
     tracing::info!("backend jalan di http://{}", config.bind_addr);
 
-    axum::serve(listener, app(AppState { db }))
+    axum::serve(listener, app(AppState::new(db, config)))
         .with_graceful_shutdown(shutdown_signal())
         .await?;
-
     Ok(())
 }
 

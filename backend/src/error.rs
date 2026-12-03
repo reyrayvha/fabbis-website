@@ -10,10 +10,24 @@ use serde_json::json;
 
 #[derive(Debug, thiserror::Error)]
 pub enum AppError {
+    #[error("format permintaan salah")]
+    BadRequest,
+    #[error("isian tidak valid: {0}")]
+    InvalidInput(&'static str),
+    #[error("belum login")]
+    Unauthorized,
+    #[error("email atau password salah")]
+    InvalidCredentials,
+    #[error("origin tidak cocok")]
+    BadOrigin,
     #[error("tidak ditemukan")]
     NotFound,
+    #[error("terlalu banyak percobaan login")]
+    TooManyAttempts,
     #[error("database tidak tersambung")]
     DatabaseUnavailable,
+    #[error("kesalahan internal: {0}")]
+    Internal(&'static str),
     #[error("kesalahan database: {0}")]
     Database(#[from] sqlx::Error),
 }
@@ -21,14 +35,43 @@ pub enum AppError {
 impl AppError {
     fn parts(&self) -> (StatusCode, &'static str, &'static str) {
         match self {
+            Self::BadRequest => (
+                StatusCode::BAD_REQUEST,
+                "bad_request",
+                "Format permintaan salah.",
+            ),
+            Self::InvalidInput(message) => {
+                (StatusCode::UNPROCESSABLE_ENTITY, "invalid_input", message)
+            }
+            Self::Unauthorized => (
+                StatusCode::UNAUTHORIZED,
+                "unauthorized",
+                "Silakan login dulu.",
+            ),
+            // Pesan sama untuk email tidak terdaftar, password salah, dan akun nonaktif.
+            Self::InvalidCredentials => (
+                StatusCode::UNAUTHORIZED,
+                "invalid_credentials",
+                "Email atau password salah.",
+            ),
+            Self::BadOrigin => (
+                StatusCode::FORBIDDEN,
+                "bad_origin",
+                "Permintaan ditolak karena tidak berasal dari situs FABBIS.",
+            ),
             Self::NotFound => (StatusCode::NOT_FOUND, "not_found", "Data tidak ditemukan."),
+            Self::TooManyAttempts => (
+                StatusCode::TOO_MANY_REQUESTS,
+                "too_many_attempts",
+                "Terlalu banyak percobaan login. Coba lagi 15 menit lagi.",
+            ),
             Self::DatabaseUnavailable => (
                 StatusCode::SERVICE_UNAVAILABLE,
                 "database_unavailable",
                 "Database sedang tidak bisa dihubungi.",
             ),
-            // Detail error database hanya masuk log, tidak dikirim ke pengunjung.
-            Self::Database(_) => (
+            // Detail error internal hanya masuk log, tidak dikirim ke pengunjung.
+            Self::Internal(_) | Self::Database(_) => (
                 StatusCode::INTERNAL_SERVER_ERROR,
                 "internal",
                 "Terjadi kesalahan di server.",
