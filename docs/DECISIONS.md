@@ -16,6 +16,9 @@ Status: **Disetujui** (dinyatakan pemilik), **Usulan** (belum dikonfirmasi), **T
 - Pembagian Rilis 1 sampai 4 (2026-12-03).
 - Next.js, demi SEO (2026-12-03).
 - Anggota tidak punya akun login (2026-12-03).
+- Desain Beranda Opsi B, foto penuh (2026-12-03).
+- Profil atlet per orang tidak masuk Rilis 1; Rilis 1 hanya daftar atlet (2026-12-03).
+- Halaman tiap bidang masuk Rilis 1: tentang bidang, kepala, sekretaris, dan anggota bidang berfoto. Tanpa tabel baru; tambah `GET /organization/{code}` (2026-12-03).
 
 ## Usulan
 
@@ -25,6 +28,7 @@ Status: **Disetujui** (dinyatakan pemilik), **Usulan** (belum dikonfirmasi), **T
 - Kelompok atlet: `inti` dan `pembinaan`.
 - Satu tautan grup untuk semua fun game.
 - Merah tua `#D10700` untuk tombol dan teks.
+- Profil atlet masuk Rilis 2 bersama prestasi. Draf desainnya sudah dihapus dari kanvas; dirancang ulang saat Rilis 2. Perlu diputuskan saat itu: nomor punggung dan kelompok boleh publik, serta endpoint `GET /athletes/{id}`.
 
 ## Terbuka
 
