@@ -1,0 +1,26 @@
+# Caddy: pintu depan situs. Mengurus sertifikat HTTPS otomatis (Let's Encrypt) untuk {$DOMAIN},
+# meneruskan /api ke backend dan sisanya ke frontend.
+{$DOMAIN} {
+	encode zstd gzip
+
+	# Batas ukuran isi permintaan: foto maksimal 5 MB, diberi sedikit kelonggaran.
+	request_body {
+		max_size 6MB
+	}
+
+	handle /api/* {
+		reverse_proxy backend:8080
+	}
+
+	handle {
+		reverse_proxy frontend:3000
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+}
