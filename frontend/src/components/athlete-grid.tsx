@@ -90,7 +90,7 @@ export function AthleteGrid({ athletes, period }: { athletes: Athlete[]; period:
           return (
             <li key={a.id} data-atlet hidden={hidden}>
               <div data-tilt className="h-full text-arang [transform-style:preserve-3d]">
-                <HeroCard name={a.full_name} role={POSITION_LABEL[a.position]} badge={a.position} sub={a.major} photo={a.photo_url} index={i} period={period} sizes="(max-width: 768px) 50vw, 25vw" />
+                <HeroCard name={a.full_name} role={POSITION_LABEL[a.position]} badge={a.position} sub={a.major} photo={a.photo_url} number={a.jersey_number} index={i} period={period} sizes="(max-width: 768px) 50vw, 25vw" />
               </div>
             </li>
           );

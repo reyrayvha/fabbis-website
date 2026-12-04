@@ -37,13 +37,13 @@ Rilis aktif: **2**. Fase: pengembangan. Rilis 1 selesai dikerjakan; deploy dan u
   - [ ] Bagian 3, uji bersama KOMINFO di komputer pengembang: daftar uji per fitur, catat temuan, perbaiki. Daftar uji sudah ada (2026-12-04): `docs/UJI-KOMINFO.md` (persiapan database uji terpisah, sembilan bagian A–I, tabel temuan); teks langkah dicocokkan dengan label dan pesan di kode, belum dijalankan. Berikutnya: jadwalkan sesi dengan KOMINFO, jalankan, catat temuan, perbaiki yang "wajib".
   - [ ] Bagian 2, deploy ke VPS: beli VPS dan domain, ikuti `docs/DEPLOY.md`, buat super admin, pasang backup harian dan rclone, uji restore.
 - [ ] Rilis 2 (urutan usulan, belum dikonfirmasi pemilik; rancangan skema di `docs/rencana-skema/0003_rilis2_konten.sql`):
-  - [ ] Nomor punggung tampil di publik (`/atlet` dan deret atlet Beranda; keputusan 2026-12-04, perubahan kecil pada fitur Rilis 1)
+  - [x] Nomor punggung tampil di publik (2026-12-04): `GET /api/athletes` menambah `jersey_number` (0–99 atau `null`); kelompok tetap hanya admin. Kartu komik menampilkan `#7` di kanan baris posisi (pembaca layar: "Nomor punggung 7"); atlet tanpa nomor tidak menampilkan apa pun. Dipakai di `/atlet` dan deret atlet Beranda. Tanpa migrasi baru. Bukti: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test` (79 tes; tes atlet kini memeriksa nomor 0, `null`, dan 7 di balasan publik) lolos; lint, cek tipe, build frontend lolos; build dijalankan dengan API tiruan (tiga atlet: #0, tanpa nomor, #23): HTML `/atlet` dan Beranda memuat nomor yang benar, tangkapan layar `/atlet` di 1280 px dan di bingkai 375 px rapi, nama panjang tetap muat. Belum: deret atlet Beranda tidak terlihat di tangkapan layar (muncul lewat animasi scroll), hanya dicek lewat HTML; belum dicoba dengan backend dan database sungguhan di browser (backend uji di port 8081 masih versi lama dan sedang memakai file `.exe`, jadi `cargo test` dijalankan dengan folder build terpisah).
   - [ ] Galeri per kegiatan (Beranda sudah punya coverflow dengan data contoh)
   - [ ] Alumni (tabel sendiri `alumni`; publik hanya nama dan angkatan; kolom masih Usulan)
   - [ ] Komentar berita bermoderasi
   - [ ] Kejuaraan dan prestasi (tanpa profil atlet)
   - [ ] Permintaan wasit (Rp35.000 per wasit per match)
-  - [ ] Fun game (Terbuka: satu tautan grup untuk semua, atau per fun game)
-  - [ ] Ekspor pendaftar (Terbuka: Excel, CSV, atau ditiadakan)
+  - [ ] Fun game (satu tautan grup untuk semua fun game)
+  - [ ] Ekspor pendaftar ke Excel `.xlsx` (library `rust_xlsxwriter` masih Usulan)
 - [ ] Rilis 3: event KOMPER dan pendaftaran tim online (biaya per event berupa teks; dokumen persyaratan diunduh, diisi, diunggah kembali)
 - [ ] Rilis 4: absensi latihan (statistik pemain ditiadakan 2026-12-04)

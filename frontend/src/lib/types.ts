@@ -11,13 +11,14 @@ export const POSITION_LABEL: Record<Position, string> = {
   C: "Center",
 };
 
-/** GET /athletes: hanya nama, foto, posisi, jurusan yang publik. `id` adalah id anggota. */
+/** GET /athletes: hanya nama, foto, posisi, jurusan, nomor punggung yang publik. `id` adalah id anggota. */
 export type Athlete = {
   id: number;
   full_name: string;
   photo_url: string | null;
   position: Position;
   major: string;
+  jersey_number: number | null;
 };
 
 /** GET /athletes. Tanpa periode aktif: `period` null dan `data` kosong. */

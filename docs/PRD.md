@@ -83,7 +83,11 @@ KOMINFO memegang Instagram dan TikTok FABBIS; website menautkan keduanya.
 ### Wasit dan fun game (Rilis 2)
 
 - Permintaan wasit: nama acara, tanggal, lokasi, jumlah match, jumlah wasit per match, kontak. Tarif Rp35.000 per wasit untuk satu match, bisa diubah admin; total otomatis (jumlah match × jumlah wasit per match × tarif); disetujui atau ditolak; bayar di luar website.
-- Fun game: peserta daftar (nama, WhatsApp), lalu mendapat tautan grup yang diisi admin.
+- Fun game: peserta daftar (nama, WhatsApp), lalu mendapat tautan grup yang diisi admin. Satu tautan grup dipakai untuk semua fun game.
+
+### Ekspor pendaftar (Rilis 2)
+
+Admin yang boleh melihat pendaftar (SA, KOMINFO, PAO) bisa mengunduh daftar pendaftar satu periode sebagai file Excel (`.xlsx`).
 
 ### Galeri (Rilis 2)
 

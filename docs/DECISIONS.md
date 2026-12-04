@@ -53,6 +53,8 @@ Status: **Disetujui** (dinyatakan pemilik), **Usulan** (belum dikonfirmasi), **T
 - Alumni disimpan di tabel sendiri (`alumni`), terpisah dari `members` (2026-12-04).
 - Event: info biaya dan cara bayar diisi admin per event sebagai teks dan bisa diubah kapan saja; pembayaran tetap di luar website. Persyaratan berupa dokumen yang dibuat panitia per event: tim mengunduh, mengisi, lalu mengunggah kembali sebagai soft file; berkas wajib mengikuti dokumen event itu (2026-12-04).
 - Tanggal pendaftaran 2027 dan Tour and Exhibition diisi PAO lewat panel Periode begitu ditetapkan; tidak perlu menunggu pengembang (2026-12-04).
+- Ekspor pendaftar berupa file Excel asli (`.xlsx`), bukan CSV (2026-12-04).
+- Satu tautan grup untuk semua fun game, diisi admin di pengaturan situs (`fun_game_group_url`) (2026-12-04).
 - Saat pengembangan, Docker Compose hanya menjalankan PostgreSQL; backend (`cargo run`) dan frontend (`npm run dev`) jalan langsung di komputer. Next.js meneruskan `/api` ke backend, supaya cookie sesi berada di domain yang sama seperti di produksi (2026-12-03).
 
 ## Usulan
@@ -61,13 +63,12 @@ Status: **Disetujui** (dinyatakan pemilik), **Usulan** (belum dikonfirmasi), **T
 - Satu akun satu role.
 - Merah tua `#D10700` untuk tombol dan teks.
 - Kolom tabel `alumni` (rancangan di `docs/rencana-skema/0003_rilis2_konten.sql`): nama, angkatan, jurusan, tahun lulus, NIM dan WhatsApp boleh kosong, tautan opsional ke anggota asal. Dikonfirmasi saat tugas alumni dimulai, termasuk apakah status anggota `alumni` dipindahkan otomatis.
+- Ekspor Excel dibuat di backend dengan library Rust `rust_xlsxwriter`, supaya data pendaftar hanya keluar lewat endpoint admin yang sudah memeriksa login dan role. Dikonfirmasi saat tugas ekspor dimulai.
 
 ## Terbuka
 
 - Kapan event berikutnya?
 - Event: apakah tim mengunggah bukti transfer di website, atau cukup konfirmasi di luar website?
 - Event: data pemain apa saja yang wajib (selain nama dan nomor punggung)? Format soft file yang diterima (PDF saja, atau juga Word dan gambar)?
-- Ekspor pendaftar ke Excel: tetap dibuat, diganti CSV, atau ditiadakan?
-- Tautan grup fun game: satu tautan untuk semua fun game, atau tiap fun game punya tautan sendiri?
 - Jumlah akun admin per bidang?
 - Teks Tentang, jadwal latihan, nama pengurus, foto.

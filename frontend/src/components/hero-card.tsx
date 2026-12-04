@@ -9,6 +9,8 @@ type HeroCardProps = {
   /** Baris kecil tambahan, misalnya jurusan. */
   sub?: string;
   photo: string | null;
+  /** Nomor punggung atlet (0–99). Kosong: tidak ditampilkan. */
+  number?: number | null;
   /** Nomor urut kartu untuk variasi warna. */
   index?: number;
   period?: string;
@@ -24,7 +26,7 @@ const BADGE_SIZE = { besar: "size-[86px] text-[24px]", sedang: "size-[72px] text
  * Kartu foto bergaya komik pahlawan: panel bergaris tebal, titik halftone merah di foto,
  * ledakan bintang untuk posisi/jabatan, dan nama di label miring.
  */
-export function HeroCard({ name, role, badge, sub, photo, index = 0, period = "[periode]", size = "sedang", className = "", sizes }: HeroCardProps) {
+export function HeroCard({ name, role, badge, sub, photo, number, index = 0, period = "[periode]", size = "sedang", className = "", sizes }: HeroCardProps) {
   const merah = index % 2 === 0;
   return (
     <article className={`komik blok relative flex h-full flex-col overflow-hidden ${className}`}>
@@ -49,7 +51,15 @@ export function HeroCard({ name, role, badge, sub, photo, index = 0, period = "[
         <h3 className={`display -mt-9 self-start -skew-x-6 border-[3px] border-arang px-2.5 py-1 leading-[0.95] ${NAME_SIZE[size]} ${merah ? "bg-merah text-white" : "bg-white text-arang"}`}>
           <span className="block skew-x-6">{name}</span>
         </h3>
-        <p className="mt-1 text-[14px] font-bold text-merah">{role}</p>
+        <div className="mt-1 flex items-baseline justify-between gap-2">
+          <p className="text-[14px] font-bold text-merah">{role}</p>
+          {number != null && (
+            <p className="display shrink-0 text-[26px] leading-none">
+              <span aria-hidden="true">#{number}</span>
+              <span className="sr-only">Nomor punggung {number}</span>
+            </p>
+          )}
+        </div>
         {sub && <p className="text-[13px] text-abu">{sub}</p>}
       </div>
     </article>

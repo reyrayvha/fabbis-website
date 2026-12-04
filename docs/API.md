@@ -29,7 +29,7 @@ Status: disetujui pemilik (2026-12-03). Belum diimplementasikan.
 | GET | `/news?type=&activity_status=` | Berita terbit |
 | GET | `/news/{slug}` | Satu berita |
 | GET | `/schedules` | Jadwal latihan aktif |
-| GET | `/athletes` | Atlet periode aktif: nama, foto, posisi, jurusan |
+| GET | `/athletes` | Atlet periode aktif: nama, foto, posisi, jurusan, nomor punggung |
 | GET | `/organization` | Unit, jabatan, dan pengurus periode aktif |
 | GET | `/organization/{code}` | Satu unit: nama, deskripsi, jabatan, dan pengurusnya (nama, foto, jabatan) periode aktif. 404 bila kode tidak ada |
 | GET | `/registration-status` | Apakah pendaftaran buka, periode, dan batas waktunya |
@@ -187,7 +187,7 @@ Jam ditulis `HH:MM` dan berarti WIB. `day_of_week`: 1 = Senin sampai 7 = Minggu.
 
 **Publik**
 
-- `GET /athletes` → `{ "period": "2027", "data": [{ "id", "full_name", "photo_url", "position", "major" }] }`. Atlet periode aktif yang anggotanya belum dihapus, urut posisi (PG sampai C) lalu nama. `id` adalah id anggota. Tanpa periode aktif: `{ "period": null, "data": [] }`. Kelompok dan nomor punggung tidak ditampilkan.
+- `GET /athletes` → `{ "period": "2027", "data": [{ "id", "full_name", "photo_url", "position", "major", "jersey_number" }] }`. Atlet periode aktif yang anggotanya belum dihapus, urut posisi (PG sampai C) lalu nama. `id` adalah id anggota. `jersey_number` 0–99 atau `null` bila belum ditetapkan (publik sejak 2026-12-04). Tanpa periode aktif: `{ "period": null, "data": [] }`. Kelompok tidak ditampilkan.
 
 **Anggota** (baca: SA, KI, PAO, Manajerial; ubah: SA, KI, PAO; role lain `403 forbidden`)
 

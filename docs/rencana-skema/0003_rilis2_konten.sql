@@ -97,6 +97,6 @@ CREATE TABLE fun_game_participants (
 );
 
 -- Tarif per wasit untuk satu match, dalam rupiah.
--- Tautan grup fun game masih Terbuka: satu key 'fun_game_group_url' untuk semua,
--- atau kolom group_url di fun_games untuk tiap fun game.
+-- Satu tautan grup untuk semua fun game (keputusan 2026-12-04): key 'fun_game_group_url',
+-- diisi admin; tidak ada kolom tautan di fun_games.
 INSERT INTO site_settings (key, value) VALUES ('referee_fee_per_referee', '35000');
