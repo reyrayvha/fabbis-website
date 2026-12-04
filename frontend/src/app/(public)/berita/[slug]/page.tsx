@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense, cache } from "react";
 import { NewsMeta } from "@/components/news-card";
+import { CommentsSkeleton, NewsComments } from "@/components/news-comments";
 import { Photo } from "@/components/photo";
 import { ShareButtons } from "@/components/share-buttons";
 import { excerpt, formatDate, paragraphs } from "@/lib/format";
@@ -88,6 +89,9 @@ async function Article({ params }: { params: PageProps<"/berita/[slug]">["params
             <div className="mt-12 border-t-2 border-garis pt-8">
               <ShareButtons title={news.title} />
             </div>
+            <Suspense fallback={<CommentsSkeleton />}>
+              <NewsComments slug={news.slug} />
+            </Suspense>
           </div>
         </div>
       </div>

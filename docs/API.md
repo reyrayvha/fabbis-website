@@ -39,6 +39,7 @@ Status: disetujui pemilik (2026-12-03). Belum diimplementasikan.
 | GET | `/albums/{slug}` | Satu album beserta fotonya (Rilis 2) |
 | GET | `/gallery/highlights` | Foto pilihan untuk coverflow Beranda (Rilis 2) |
 | GET | `/alumni` | Demisioner dan alumni: nama dan angkatan (Rilis 2) |
+| GET, POST | `/news/{slug}/comments` | Komentar yang disetujui; kirim komentar (dibatasi lajunya) (Rilis 2) |
 
 ### Contoh: daftar anggota
 
@@ -100,6 +101,8 @@ SA = super admin, KI = KOMINFO. Keduanya boleh semua baris kecuali yang disebut 
 | GET, PATCH, DELETE | `/admin/news/{id}` | Ubah, terbitkan, arsipkan, hapus | |
 | GET, PUT | `/admin/pages/{slug}` | Isi halaman | |
 | GET, PUT | `/admin/settings` | Pengaturan situs | |
+| GET | `/admin/comments?status=` | Komentar berita (Rilis 2) | Semua admin |
+| PATCH, DELETE | `/admin/comments/{id}` | Setujui, tolak, atau hapus permanen | Semua admin |
 | GET, POST | `/admin/albums` | Album galeri (Rilis 2) | |
 | GET, PATCH, DELETE | `/admin/albums/{id}` | Ubah atau hapus album | |
 | POST | `/admin/albums/{id}/photos` | Tambah foto ke album | |
@@ -288,6 +291,23 @@ Urutan status anggota: `aktif`, lalu `demisioner` (mantan pengurus yang baru sel
 - `PATCH /admin/alumni/{id}`: field mana saja dari `POST`; yang boleh kosong bisa dikosongkan dengan `null`. `200` → satu item.
 - `DELETE /admin/alumni/{id}`: hapus lunak, `204`. Bila alumni itu berasal dari anggota, status anggotanya kembali menjadi `demisioner` (bila pernah menjadi pengurus) atau `aktif`.
 - Aturan isian (`422 invalid_input`): `full_name` 2–100 karakter; `major` 2–100 karakter atau kosong; `cohort_year` dan `graduation_year` 1980 sampai tahun depan, tahun lulus tidak sebelum angkatan; `nim` dan `whatsapp` seperti anggota. NIM unik di antara alumni yang belum dihapus: `409 nim_taken`.
+
+## Komentar berita (Rilis 2, diimplementasikan 2026-12-04)
+
+Komentar berupa teks biasa (ditampilkan sebagai teks, baris baru dipertahankan). Status: `menunggu`, `disetujui`, `ditolak`. Hanya yang `disetujui` tampil di situs.
+
+**Publik**
+
+- `GET /news/{slug}/comments` → `{ "data": [{ "id", "author_name", "body", "created_at" }] }`: komentar disetujui, terlama dulu, paling banyak 200. `404` bila berita tidak ada atau belum terbit.
+- `POST /news/{slug}/comments`: `{ "author_name", "body", "website" }`. `202` → `{ "status": "menunggu" }`. `website` adalah isian jebakan bot yang disembunyikan di formulir: bila terisi, balasan tetap `202` tetapi komentar tidak disimpan. Batas laju 5 kiriman per alamat IP per 10 menit (`429 too_many_requests`). `404` bila berita tidak ada atau belum terbit.
+- Aturan isian (`422 invalid_input`): `author_name` 2–60 karakter (spasi berlebih dirapikan); `body` 2–1000 karakter setelah spasi di awal dan akhir dibuang, paling banyak dua baris kosong berturut-turut.
+
+**Admin** (semua admin yang login)
+
+- `GET /admin/comments?status=&page=&per_page=`: terbaru dulu. Tiap item: `id`, `author_name`, `body`, `status`, `created_at`, `reviewed_at`, `news_slug`, `news_title`. Ditambah `counts`: `{ "menunggu", "disetujui", "ditolak" }` (semua komentar, tanpa saringan).
+- `PATCH /admin/comments/{id}`: `{ "status" }`. Mencatat `reviewed_at` (kosong lagi bila dikembalikan ke `menunggu`). `200` → satu item.
+- `DELETE /admin/comments/{id}`: hapus permanen, `204`.
+- Komentar ikut terhapus bila beritanya dihapus permanen dari database. Berita yang diarsipkan atau dihapus lunak menyembunyikan komentarnya dari situs.
 
 ## Galeri per kegiatan (Rilis 2, diimplementasikan 2026-12-04)
 

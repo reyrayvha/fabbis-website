@@ -8,7 +8,9 @@ type Tile = { href: string; title: string; text: string; dark?: boolean };
 
 export function AdminHome() {
   const admin = useAdmin();
-  const tiles: Tile[] = [];
+  const tiles: Tile[] = [
+    { href: "/admin/komentar", title: "Komentar", text: "Setujui atau tolak komentar berita. Komentar baru tampil di situs setelah disetujui." },
+  ];
   if (canAccess(admin.role)) {
     tiles.push(
       { href: "/admin/berita", title: "Berita", text: "Tulis, terbitkan, dan arsipkan berita beserta foto sampulnya.", dark: true },

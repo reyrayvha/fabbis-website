@@ -1,17 +1,6 @@
--- Rilis 2: komentar, kejuaraan, permintaan wasit, fun game. (Galeri dan alumni sudah dipindah ke migrations/.)
+-- Rilis 2: kejuaraan, permintaan wasit, fun game. (Galeri, alumni, dan komentar sudah dipindah ke migrations/;
+-- enum review_status dibuat di 0005_rilis2_komentar.)
 -- Rancangan; tiap fitur dipindah ke migrations/ dengan nomor berikutnya saat dikerjakan.
-
-CREATE TYPE review_status AS ENUM ('menunggu', 'disetujui', 'ditolak');
-
-CREATE TABLE comments (
-    id          bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    news_id     bigint NOT NULL REFERENCES news (id) ON DELETE CASCADE,
-    author_name text NOT NULL CHECK (char_length(author_name) BETWEEN 2 AND 60),
-    body        text NOT NULL CHECK (char_length(body) BETWEEN 1 AND 1000),
-    status      review_status NOT NULL DEFAULT 'menunggu',
-    created_at  timestamptz NOT NULL DEFAULT now()
-);
-CREATE INDEX comments_per_berita ON comments (news_id, status, created_at);
 
 CREATE TABLE achievements (
     id          bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
