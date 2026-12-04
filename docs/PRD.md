@@ -59,7 +59,7 @@ KOMINFO memegang Instagram dan TikTok FABBIS; website menautkan keduanya.
 - Jenis: umum, lomba, sparring. Lomba dan sparring berstatus direncanakan, berlangsung, atau selesai.
 - Draf, terbit, arsip; dengan foto.
 - Share: WhatsApp, X, Facebook, salin tautan.
-- Komentar (Rilis 2): nama dan isi, tampil setelah disetujui.
+- Komentar (Rilis 2): nama (2–60 karakter) dan isi (2–1000 karakter), hanya di berita terbit, tampil setelah disetujui. Semua admin boleh menyetujui atau menolak; yang ditolak tetap tersimpan dan bisa dihapus permanen. Anti-spam: 5 komentar per IP per 10 menit dan isian jebakan bot. Selesai 2026-12-04, rincian di `docs/API.md`.
 
 ### Organisasi (Rilis 1)
 

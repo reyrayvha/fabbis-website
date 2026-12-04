@@ -14,7 +14,11 @@ import type {
   AdminAthlete,
   AdminAthleteList,
   AthleteInput,
+  AdminCommentPage,
+  AdminComment,
   Alumnus,
+  CommentInput,
+  ReviewStatus,
   AlumnusInput,
   Member,
   MemberInput,
@@ -186,6 +190,23 @@ export const adminMembers = {
   /** "Jadikan alumni": data anggota disalin ke alumni dan statusnya berubah. */
   toAlumni: (id: number, input: { cohort_year: number | null; graduation_year: number | null }) =>
     api<Alumnus>(`/admin/members/${id}/alumni`, { method: "POST", body: JSON.stringify(input) }),
+};
+
+/** Kirim komentar berita dari situs publik. Tampil setelah disetujui admin. */
+export function sendComment(slug: string, input: CommentInput) {
+  return api<{ status: ReviewStatus }>(`/news/${encodeURIComponent(slug)}/comments`, { method: "POST", body: JSON.stringify(input) });
+}
+
+/** Komentar dimoderasi semua admin. */
+export const adminComments = {
+  list: (status: ReviewStatus | null, page: number, perPage = 25) => {
+    const p = new URLSearchParams({ page: String(page), per_page: String(perPage) });
+    if (status) p.set("status", status);
+    return api<AdminCommentPage>(`/admin/comments?${p}`);
+  },
+  setStatus: (id: number, status: ReviewStatus) =>
+    api<AdminComment>(`/admin/comments/${id}`, { method: "PATCH", body: JSON.stringify({ status }) }),
+  remove: (id: number) => api<void>(`/admin/comments/${id}`, { method: "DELETE" }),
 };
 
 /** Alumni dikelola pengelola anggota: SA, KOMINFO, PAO. */

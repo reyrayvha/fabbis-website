@@ -155,6 +155,35 @@ export type NewsItem = {
 /** GET /news/{slug} */
 export type NewsDetail = NewsItem & { body: string; updated_at: string };
 
+/** Status moderasi komentar. */
+export type ReviewStatus = "menunggu" | "disetujui" | "ditolak";
+
+export const REVIEW_STATUS_LABEL: Record<ReviewStatus, string> = {
+  menunggu: "Menunggu",
+  disetujui: "Disetujui",
+  ditolak: "Ditolak",
+};
+
+/** GET /news/{slug}/comments: hanya yang disetujui. */
+export type PublicComment = { id: number; author_name: string; body: string; created_at: string };
+
+/** POST /news/{slug}/comments. `website` = isian jebakan bot, selalu kosong untuk manusia. */
+export type CommentInput = { author_name: string; body: string; website: string };
+
+/** GET /admin/comments */
+export type AdminComment = {
+  id: number;
+  author_name: string;
+  body: string;
+  status: ReviewStatus;
+  created_at: string;
+  reviewed_at: string | null;
+  news_slug: string;
+  news_title: string;
+};
+
+export type AdminCommentPage = Paged<AdminComment> & { counts: Record<ReviewStatus, number> };
+
 /** GET /admin/news */
 export type AdminNewsItem = {
   id: number;

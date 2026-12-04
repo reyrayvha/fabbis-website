@@ -3,6 +3,7 @@
 mod alumni;
 mod athletes;
 mod auth;
+mod comments;
 mod gallery;
 mod health;
 mod media;
@@ -70,6 +71,11 @@ pub fn router(state: AppState) -> Router<AppState> {
             "/members/{id}",
             patch(members::update).delete(members::remove),
         )
+        .route("/comments", get(comments::list_admin))
+        .route(
+            "/comments/{id}",
+            patch(comments::update).delete(comments::remove),
+        )
         .route("/members/{id}/alumni", post(alumni::from_member))
         .route("/alumni", get(alumni::list_admin).post(alumni::create))
         .route("/alumni/{id}", patch(alumni::update).delete(alumni::remove))
@@ -115,6 +121,10 @@ pub fn router(state: AppState) -> Router<AppState> {
         .route("/health", get(health::health))
         .route("/news", get(news::list_public))
         .route("/news/{slug}", get(news::get_public))
+        .route(
+            "/news/{slug}/comments",
+            get(comments::list_public).post(comments::create),
+        )
         .route("/media/{*path}", get(media::serve))
         .route("/registration-status", get(registrations::status))
         .route("/schedules", get(schedules::list_public))
