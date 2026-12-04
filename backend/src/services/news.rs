@@ -11,6 +11,12 @@ const SLUG_MAX: usize = 80;
 
 /// "Juara 1 Piala Rektor 2026!" menjadi "juara-1-piala-rektor-2026".
 pub fn slugify(title: &str) -> String {
+    slugify_or(title, "berita")
+}
+
+/// Seperti `slugify`, dengan slug cadangan sendiri bila judul tidak berisi huruf atau angka.
+/// Dipakai juga oleh album galeri.
+pub fn slugify_or(title: &str, fallback: &str) -> String {
     let mut slug = String::new();
     for c in title.chars() {
         if c.is_ascii_alphanumeric() {
@@ -24,7 +30,7 @@ pub fn slugify(title: &str) -> String {
         slug.pop();
     }
     if slug.is_empty() {
-        "berita".to_owned()
+        fallback.to_owned()
     } else {
         slug
     }

@@ -204,13 +204,48 @@ export type UnitInput = { short_name: string; name: string; description: string;
 export type AdminBoardItem = { position_id: number; member_id: number; full_name: string; major: string; photo_url: string | null };
 export type AdminBoard = { period: { id: number; name: string } | null; data: AdminBoardItem[] };
 
-/** Satu foto galeri (Rilis 2: tabel galeri). Sementara dari data contoh. */
-export type GalleryPhoto = {
+// ---------- Galeri (Rilis 2). Tanggal kegiatan berformat "YYYY-MM-DD". ----------
+
+/** GET /gallery/highlights: foto coverflow Beranda. `id` adalah id foto. */
+export type GalleryHighlight = {
   id: number;
+  url: string;
+  caption: string | null;
+  album_slug: string;
   album_title: string;
-  taken_at: string;
-  photo_url: string | null;
+  activity_date: string;
 };
+
+/** GET /albums */
+export type AlbumItem = { slug: string; title: string; activity_date: string; photo_count: number; cover_url: string | null };
+
+/** GET /albums/{slug} */
+export type AlbumDetail = {
+  slug: string;
+  title: string;
+  activity_date: string;
+  news: { slug: string; title: string } | null;
+  photos: { url: string; caption: string | null }[];
+};
+
+/** GET /admin/albums */
+export type AdminAlbumItem = {
+  id: number;
+  slug: string;
+  title: string;
+  activity_date: string;
+  news_id: number | null;
+  photo_count: number;
+  cover_url: string | null;
+};
+
+export type AdminAlbumPhoto = { media_id: number; url: string; caption: string | null; sort_order: number };
+
+/** GET /admin/albums/{id} */
+export type AdminAlbum = AdminAlbumItem & { news_title: string | null; updated_at: string; photos: AdminAlbumPhoto[] };
+
+/** POST /admin/albums, PATCH /admin/albums/{id} */
+export type AlbumInput = { title: string; activity_date: string; news_id: number | null };
 
 /** GET /registration-status. Tanpa periode aktif semua field selain `open` bernilai null. */
 export type RegistrationStatus = {

@@ -63,6 +63,7 @@ Status: **Disetujui** (dinyatakan pemilik), **Usulan** (belum dikonfirmasi), **T
 - Satu akun satu role.
 - Merah tua `#D10700` untuk tombol dan teks.
 - Kolom tabel `alumni` (rancangan di `docs/rencana-skema/0003_rilis2_konten.sql`): nama, angkatan, jurusan, tahun lulus, NIM dan WhatsApp boleh kosong, tautan opsional ke anggota asal. Dikonfirmasi saat tugas alumni dimulai, termasuk apakah status anggota `alumni` dipindahkan otomatis.
+- Galeri (dipakai saat membangun, 2026-12-04; mohon konfirmasi): album tanpa status draf, langsung tampil begitu punya foto; hanya SA dan KOMINFO yang mengelola; hapus album bersifat permanen (file foto tetap di server); maksimal 100 foto per album; coverflow Beranda 9 foto, paling banyak 3 per album; Galeri tidak ditambahkan ke navbar (tetap enam menu), dibuka dari Beranda dan footer.
 - Ekspor Excel dibuat di backend dengan library Rust `rust_xlsxwriter`, supaya data pendaftar hanya keluar lewat endpoint admin yang sudah memeriksa login dan role. Dikonfirmasi saat tugas ekspor dimulai.
 
 ## Terbuka

@@ -1,4 +1,5 @@
--- Rilis 2: komentar, kejuaraan, galeri, alumni, permintaan wasit, fun game.
+-- Rilis 2: komentar, kejuaraan, alumni, permintaan wasit, fun game.
+-- Rancangan; tiap fitur dipindah ke migrations/ dengan nomor berikutnya saat dikerjakan.
 
 CREATE TYPE review_status AS ENUM ('menunggu', 'disetujui', 'ditolak');
 
@@ -28,22 +29,7 @@ CREATE TABLE achievement_members (
     PRIMARY KEY (achievement_id, member_id)
 );
 
-CREATE TABLE albums (
-    id            bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    title         text NOT NULL,
-    slug          text NOT NULL UNIQUE,
-    activity_date date NOT NULL,
-    news_id       bigint REFERENCES news (id) ON DELETE SET NULL,
-    created_at    timestamptz NOT NULL DEFAULT now()
-);
-
-CREATE TABLE album_photos (
-    album_id   bigint NOT NULL REFERENCES albums (id) ON DELETE CASCADE,
-    media_id   bigint NOT NULL REFERENCES media (id) ON DELETE CASCADE,
-    caption    text,
-    sort_order integer NOT NULL DEFAULT 0,
-    PRIMARY KEY (album_id, media_id)
-);
+-- albums dan album_photos sudah dipindah ke migrations/0003_rilis2_galeri.sql (2026-12-04).
 
 -- Alumni di tabel sendiri (keputusan 2026-12-04). Kolom masih Usulan.
 -- Publik hanya full_name dan cohort_year; nim dan whatsapp hanya admin.

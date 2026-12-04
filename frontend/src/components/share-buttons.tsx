@@ -4,8 +4,8 @@ import { useState, useSyncExternalStore } from "react";
 
 const noop = () => () => {};
 
-/** Bagikan berita: menu bagikan bawaan ponsel bila ada, WhatsApp, dan salin tautan. */
-export function ShareButtons({ title }: { title: string }) {
+/** Bagikan halaman (berita, album): menu bagikan bawaan ponsel bila ada, WhatsApp, dan salin tautan. */
+export function ShareButtons({ title, heading = "Bagikan berita ini" }: { title: string; heading?: string }) {
   // Alamat halaman dan dukungan menu bagikan baru diketahui di browser.
   const url = useSyncExternalStore(noop, () => window.location.href, () => "");
   const canShare = useSyncExternalStore(noop, () => typeof navigator.share === "function", () => false);
@@ -25,7 +25,7 @@ export function ShareButtons({ title }: { title: string }) {
 
   return (
     <div>
-      <p className="display text-[28px]">Bagikan berita ini</p>
+      <p className="display text-[28px]">{heading}</p>
       <div className="mt-3 flex flex-wrap gap-2.5">
         {canShare && (
           <button type="button" onClick={() => navigator.share({ title, url }).catch(() => {})} className={`${button} border-merah bg-merah text-white hover:bg-merah-tua`}>

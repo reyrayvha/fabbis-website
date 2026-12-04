@@ -91,7 +91,7 @@ Admin yang boleh melihat pendaftar (SA, KOMINFO, PAO) bisa mengunduh daftar pend
 
 ### Galeri (Rilis 2)
 
-Album per kegiatan: judul, tanggal, foto; bisa ditautkan ke event atau berita; publik. Beranda menampilkan galeri coverflow (foto tengah besar, samping miring). Tampilannya sudah dibuat dengan data contoh; datanya menyusul di Rilis 2.
+Album per kegiatan: judul, tanggal, foto berketerangan; bisa ditautkan ke berita (event di Rilis 3); publik. Album tampil begitu punya foto; foto pertama jadi sampul. Dikelola SA dan KOMINFO. Beranda menampilkan galeri coverflow (foto tengah besar, samping miring) berisi foto dari album terbaru. Selesai 2026-12-04, rincian di `docs/API.md`.
 
 ### Alumni (Rilis 2)
 
