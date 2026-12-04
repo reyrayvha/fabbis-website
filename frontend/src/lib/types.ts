@@ -24,10 +24,12 @@ export type Athlete = {
 /** GET /athletes. Tanpa periode aktif: `period` null dan `data` kosong. */
 export type AthleteList = { period: string | null; data: Athlete[] };
 
-export type MemberStatus = "aktif" | "alumni";
+/** Urutan: aktif, demisioner (mantan pengurus yang baru selesai menjabat), alumni. */
+export type MemberStatus = "aktif" | "demisioner" | "alumni";
 
 export const MEMBER_STATUS_LABEL: Record<MemberStatus, string> = {
   aktif: "Aktif",
+  demisioner: "Demisioner",
   alumni: "Alumni",
 };
 
@@ -43,8 +45,38 @@ export type Member = {
   photo_url: string | null;
   status: MemberStatus;
   graduation_year: number | null;
+  /** Pernah tercatat di susunan pengurus (syarat demisioner). */
+  was_board: boolean;
   created_at: string;
   updated_at: string;
+};
+
+/** GET /alumni: hanya nama dan angkatan. */
+export type AlumniPerson = { full_name: string; cohort_year: number | null };
+export type AlumniList = { demisioner: AlumniPerson[]; alumni: AlumniPerson[] };
+
+/** GET /admin/alumni (data pribadi: hanya untuk admin). */
+export type Alumnus = {
+  id: number;
+  full_name: string;
+  cohort_year: number | null;
+  major: string | null;
+  graduation_year: number | null;
+  nim: string | null;
+  whatsapp: string | null;
+  member_id: number | null;
+  created_at: string;
+  updated_at: string;
+};
+
+/** POST dan PATCH /admin/alumni */
+export type AlumnusInput = {
+  full_name: string;
+  cohort_year: number | null;
+  major: string | null;
+  graduation_year: number | null;
+  nim: string | null;
+  whatsapp: string | null;
 };
 
 /** POST dan PATCH /admin/members */

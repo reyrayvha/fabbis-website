@@ -1,5 +1,6 @@
 //! Satu file per fitur. Setiap fitur baru didaftarkan di sini.
 
+mod alumni;
 mod athletes;
 mod auth;
 mod gallery;
@@ -69,6 +70,9 @@ pub fn router(state: AppState) -> Router<AppState> {
             "/members/{id}",
             patch(members::update).delete(members::remove),
         )
+        .route("/members/{id}/alumni", post(alumni::from_member))
+        .route("/alumni", get(alumni::list_admin).post(alumni::create))
+        .route("/alumni/{id}", patch(alumni::update).delete(alumni::remove))
         .route("/units", get(organization::list_units))
         .route("/units/{id}", patch(organization::update_unit))
         .route("/positions", post(organization::create_position))
@@ -122,6 +126,7 @@ pub fn router(state: AppState) -> Router<AppState> {
         .route("/albums", get(gallery::list_public))
         .route("/albums/{slug}", get(gallery::get_public))
         .route("/gallery/highlights", get(gallery::highlights))
+        .route("/alumni", get(alumni::list_public))
         // Batas isi 16 KB: formulir pendaftaran kecil.
         .route(
             "/registrations",

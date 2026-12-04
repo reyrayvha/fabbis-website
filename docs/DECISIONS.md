@@ -55,6 +55,13 @@ Status: **Disetujui** (dinyatakan pemilik), **Usulan** (belum dikonfirmasi), **T
 - Tanggal pendaftaran 2027 dan Tour and Exhibition diisi PAO lewat panel Periode begitu ditetapkan; tidak perlu menunggu pengembang (2026-12-04).
 - Ekspor pendaftar berupa file Excel asli (`.xlsx`), bukan CSV (2026-12-04).
 - Satu tautan grup untuk semua fun game, diisi admin di pengaturan situs (`fun_game_group_url`) (2026-12-04).
+- Status setelah anggota aktif: **demisioner** dulu, baru **alumni**. Demisioner = mantan pengurus yang baru selesai menjabat (sekitar 1 tahun atau 1 periode); hanya untuk yang pernah menjadi pengurus. Perpindahan status diubah manual oleh admin, tidak otomatis. Demisioner tampil di halaman Alumni sebagai bagian tersendiri, hanya nama dan angkatan (2026-12-04).
+- Alumni dan demisioner (2026-12-04):
+  - Tabel `alumni`: nama, angkatan, jurusan, tahun lulus; NIM dan WhatsApp boleh kosong; tautan opsional ke anggota asal (`member_id`). Alumni lama yang tidak pernah tercatat sebagai anggota bisa ditambahkan langsung.
+  - Demisioner tetap di tabel `members` sebagai status ketiga (`aktif`, `demisioner`, `alumni`). Admin hanya bisa memilih demisioner untuk anggota yang pernah tercatat di susunan pengurus.
+  - Tombol "Jadikan alumni" di panel anggota: membuat data alumni dari data anggota (nama, angkatan, jurusan, NIM, WhatsApp), menautkannya, dan mengubah status anggota menjadi `alumni`, dalam satu langkah. Tahun lulus diisi admin.
+  - Kelola alumni: SA, KOMINFO, PAO (sama dengan pengelola anggota).
+- Galeri (2026-12-04): album tanpa status draf, langsung tampil begitu punya foto; hanya SA dan KOMINFO yang mengelola; hapus album bersifat permanen (file foto tetap di server); maksimal 100 foto per album; coverflow Beranda 9 foto, paling banyak 3 per album; Galeri tidak ditambahkan ke navbar (tetap enam menu), dibuka dari Beranda dan footer.
 - Saat pengembangan, Docker Compose hanya menjalankan PostgreSQL; backend (`cargo run`) dan frontend (`npm run dev`) jalan langsung di komputer. Next.js meneruskan `/api` ke backend, supaya cookie sesi berada di domain yang sama seperti di produksi (2026-12-03).
 
 ## Usulan
@@ -62,8 +69,6 @@ Status: **Disetujui** (dinyatakan pemilik), **Usulan** (belum dikonfirmasi), **T
 - Super admin dipegang ketua KOMINFO.
 - Satu akun satu role.
 - Merah tua `#D10700` untuk tombol dan teks.
-- Kolom tabel `alumni` (rancangan di `docs/rencana-skema/0003_rilis2_konten.sql`): nama, angkatan, jurusan, tahun lulus, NIM dan WhatsApp boleh kosong, tautan opsional ke anggota asal. Dikonfirmasi saat tugas alumni dimulai, termasuk apakah status anggota `alumni` dipindahkan otomatis.
-- Galeri (dipakai saat membangun, 2026-12-04; mohon konfirmasi): album tanpa status draf, langsung tampil begitu punya foto; hanya SA dan KOMINFO yang mengelola; hapus album bersifat permanen (file foto tetap di server); maksimal 100 foto per album; coverflow Beranda 9 foto, paling banyak 3 per album; Galeri tidak ditambahkan ke navbar (tetap enam menu), dibuka dari Beranda dan footer.
 - Ekspor Excel dibuat di backend dengan library Rust `rust_xlsxwriter`, supaya data pendaftar hanya keluar lewat endpoint admin yang sudah memeriksa login dan role. Dikonfirmasi saat tugas ekspor dimulai.
 
 ## Terbuka

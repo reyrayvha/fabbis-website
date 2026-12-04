@@ -1,4 +1,5 @@
 //! Anggota: dibaca SA, KOMINFO, PAO, Manajerial; diubah SA, KOMINFO, PAO.
+//! Status: aktif, demisioner (mantan pengurus), alumni (lewat `routes::alumni::from_member`).
 
 use axum::{Json, extract::State, http::StatusCode};
 use serde::{Deserialize, Serialize};
@@ -19,7 +20,12 @@ use crate::{
 };
 
 const READ: &[AdminRole] = &[AdminRole::Pao, AdminRole::Manajerial];
-const WRITE: &[AdminRole] = &[AdminRole::Pao];
+pub(crate) const WRITE: &[AdminRole] = &[AdminRole::Pao];
+
+pub(crate) const MEMBER_IS_ALUMNI: AppError = AppError::Conflict {
+    code: "member_is_alumni",
+    message: "Anggota ini sudah tercatat sebagai alumni. Bila salah, hapus data alumninya di panel Alumni.",
+};
 
 const NIM_TAKEN: AppError = AppError::Conflict {
     code: "nim_taken",
@@ -88,6 +94,11 @@ pub async fn create(
     ApiJson(input): ApiJson<CreateInput>,
 ) -> Result<(StatusCode, Json<AdminMember>), AppError> {
     admin.require(WRITE)?;
+    if input.status.is_some_and(|s| s != MemberStatus::Aktif) {
+        return Err(AppError::InvalidInput(
+            "Anggota baru berstatus aktif. Alumni lama ditambahkan di panel Alumni.",
+        ));
+    }
     let clean = validate(
         &RawMember {
             nim: input.nim.as_deref(),
@@ -136,6 +147,8 @@ pub async fn update(
 ) -> Result<Json<AdminMember>, AppError> {
     admin.require(WRITE)?;
     let current = find_or_404(&state, id).await?;
+    let status = input.status.unwrap_or(current.status);
+    check_status_change(&current, status)?;
     let nim = input.nim.unwrap_or(current.nim);
     let whatsapp = input.whatsapp.unwrap_or(current.whatsapp);
     let clean = validate(
@@ -160,7 +173,7 @@ pub async fn update(
     let record = MemberRecord {
         clean: &clean,
         photo_id,
-        status: input.status.unwrap_or(current.status),
+        status,
     };
     match repo::update(&state.db, id, &record).await {
         Ok(true) => {}
@@ -189,6 +202,24 @@ pub async fn remove(
     }
     tracing::info!(admin_id = admin.id, member_id = id, "anggota dihapus");
     Ok(StatusCode::NO_CONTENT)
+}
+
+/// Aturan perpindahan status: demisioner hanya untuk mantan pengurus; alumni hanya lewat
+/// "Jadikan alumni"; alumni tidak bisa dikembalikan dari sini.
+fn check_status_change(current: &AdminMember, next: MemberStatus) -> Result<(), AppError> {
+    if next == current.status {
+        return Ok(());
+    }
+    match (current.status, next) {
+        (MemberStatus::Alumni, _) => Err(MEMBER_IS_ALUMNI),
+        (_, MemberStatus::Alumni) => Err(AppError::InvalidInput(
+            "Pakai tombol Jadikan alumni untuk memindahkan anggota ke alumni.",
+        )),
+        (_, MemberStatus::Demisioner) if !current.was_board => Err(AppError::InvalidInput(
+            "Hanya mantan pengurus yang bisa menjadi demisioner.",
+        )),
+        _ => Ok(()),
+    }
 }
 
 async fn find_or_404(state: &AppState, id: i64) -> Result<AdminMember, AppError> {

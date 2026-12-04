@@ -10,7 +10,7 @@ import { MEMBER_STATUS_LABEL, type Member, type MemberInput, type MemberStatus, 
 const fieldClass =
   "mt-1.5 block w-full rounded-lg border-2 border-garis bg-white px-3.5 py-2.5 text-[16px] outline-none transition-colors focus:border-arang";
 
-const TABS: (MemberStatus | null)[] = [null, "aktif", "alumni"];
+const TABS: (MemberStatus | null)[] = [null, "aktif", "demisioner", "alumni"];
 
 type List = { kind: "loading" } | { kind: "ready"; result: Paged<Member> } | { kind: "error"; message: string };
 
@@ -28,6 +28,7 @@ export function MemberAdmin() {
   const [page, setPage] = useState(1);
   const [list, setList] = useState<List>({ kind: "loading" });
   const [editing, setEditing] = useState<number | "baru" | null>(null);
+  const [graduating, setGraduating] = useState<number | null>(null);
   const [busy, setBusy] = useState<number | null>(null);
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -54,6 +55,7 @@ export function MemberAdmin() {
 
   function saved(text: string) {
     setEditing(null);
+    setGraduating(null);
     setNotice({ ok: true, text });
     load();
   }
@@ -80,7 +82,7 @@ export function MemberAdmin() {
         <div>
           <h1 className="display text-[48px]">Anggota</h1>
           <p className="max-w-[62ch] text-abu">
-            Anggota masuk dari menu Pendaftaran (Jadikan anggota) atau ditambah langsung di sini, misalnya alumni lama. NIM dan WhatsApp tidak pernah tampil di situs.
+            Anggota masuk dari menu Pendaftaran (Jadikan anggota) atau ditambah langsung di sini. Urutan status: aktif, demisioner (mantan pengurus yang baru selesai menjabat), lalu alumni lewat tombol Jadikan alumni. Alumni lama yang tidak pernah tercatat ditambah di menu Alumni. NIM dan WhatsApp tidak pernah tampil di situs.
           </p>
         </div>
         {canWrite && editing !== "baru" && (
@@ -169,6 +171,7 @@ export function MemberAdmin() {
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-semibold">{m.full_name}</span>
                         {m.status === "alumni" && <span className="rounded-md bg-garis px-2 py-0.5 text-[13px] font-semibold">Alumni{m.graduation_year ? ` ${m.graduation_year}` : ""}</span>}
+                        {m.status === "demisioner" && <span className="rounded-md bg-emas px-2 py-0.5 text-[13px] font-semibold text-arang">Demisioner</span>}
                       </div>
                       <p className="mt-0.5 text-[14px] text-abu">
                         {[m.nim ? `NIM ${m.nim}` : "Tanpa NIM", m.major, m.cohort_year ? `angkatan ${m.cohort_year}` : null].filter(Boolean).join(" · ")}
@@ -182,8 +185,13 @@ export function MemberAdmin() {
                     {canWrite && (
                       <div className="flex flex-wrap gap-1">
                         {editing !== m.id && (
-                          <button type="button" onClick={() => { setEditing(m.id); setNotice(null); }} className="rounded-lg border-2 border-arang px-3 py-1.5 text-[15px] font-semibold transition-colors hover:bg-blush">
+                          <button type="button" onClick={() => { setEditing(m.id); setGraduating(null); setNotice(null); }} className="rounded-lg border-2 border-arang px-3 py-1.5 text-[15px] font-semibold transition-colors hover:bg-blush">
                             Ubah
+                          </button>
+                        )}
+                        {m.status !== "alumni" && graduating !== m.id && (
+                          <button type="button" onClick={() => { setGraduating(m.id); setEditing(null); setNotice(null); }} className="rounded-lg border-2 border-garis px-3 py-1.5 text-[15px] font-semibold transition-colors hover:border-arang">
+                            Jadikan alumni
                           </button>
                         )}
                         <button type="button" disabled={busy !== null} onClick={() => remove(m)} className="rounded-lg px-3 py-1.5 text-[15px] font-semibold text-abu hover:text-merah disabled:opacity-60">
@@ -192,6 +200,11 @@ export function MemberAdmin() {
                       </div>
                     )}
                   </div>
+                  {graduating === m.id && (
+                    <div className="mt-4 border-t-2 border-garis pt-4">
+                      <ToAlumniForm member={m} onCancel={() => setGraduating(null)} onSaved={() => saved(`${m.full_name} sekarang tercatat sebagai alumni dan tampil di halaman Alumni.`)} />
+                    </div>
+                  )}
                   {editing === m.id && (
                     <div className="mt-4 border-t-2 border-garis pt-4">
                       <MemberForm member={m} onCancel={() => setEditing(null)} onSaved={(saved_) => saved(`Data ${saved_.full_name} tersimpan.`)} />
@@ -308,17 +321,28 @@ function MemberForm({ member, onSaved, onCancel }: { member?: Member; onSaved: (
           </label>
           <input id={`${id}-wa`} type="tel" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} maxLength={20} autoComplete="off" className={fieldClass} />
         </div>
-        <fieldset>
-          <legend className="font-semibold">Status</legend>
-          <div className="mt-1.5 flex gap-2">
-            {(["aktif", "alumni"] as const).map((s) => (
-              <label key={s} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border-2 border-garis px-4 font-semibold has-checked:border-arang has-checked:bg-blush">
-                <input type="radio" name={`${id}-status`} value={s} checked={status === s} onChange={() => setStatus(s)} className="accent-merah" />
-                {MEMBER_STATUS_LABEL[s]}
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        {member && member.status !== "alumni" && (
+          <fieldset>
+            <legend className="font-semibold">Status</legend>
+            <div className="mt-1.5 flex flex-wrap gap-2">
+              {(["aktif", "demisioner"] as const).map((s) => {
+                const locked = s === "demisioner" && !member.was_board;
+                return (
+                  <label key={s} className={`flex min-h-11 items-center gap-2 rounded-lg border-2 border-garis px-4 font-semibold has-checked:border-arang has-checked:bg-blush ${locked ? "cursor-not-allowed opacity-50" : "cursor-pointer"}`}>
+                    <input type="radio" name={`${id}-status`} value={s} checked={status === s} disabled={locked} onChange={() => setStatus(s)} className="accent-merah" />
+                    {MEMBER_STATUS_LABEL[s]}
+                  </label>
+                );
+              })}
+            </div>
+            <p className="mt-1.5 text-[14px] text-abu">
+              {member.was_board ? "Demisioner: mantan pengurus yang baru selesai menjabat." : "Demisioner hanya untuk yang pernah tercatat sebagai pengurus."} Untuk alumni, pakai tombol Jadikan alumni.
+            </p>
+          </fieldset>
+        )}
+        {member?.status === "alumni" && (
+          <p className="self-end text-[14px] text-abu">Status: Alumni. Bila salah, hapus data alumninya di menu Alumni; statusnya kembali seperti semula.</p>
+        )}
         {status === "alumni" && (
           <div>
             <label htmlFor={`${id}-lulus`} className="font-semibold">
@@ -339,6 +363,66 @@ function MemberForm({ member, onSaved, onCancel }: { member?: Member; onSaved: (
       <div className="flex flex-wrap gap-3">
         <button type="submit" disabled={busy} className="rounded-lg bg-merah px-5 py-2.5 font-semibold text-white transition-colors hover:bg-merah-tua disabled:opacity-60">
           {busy ? "Menyimpan…" : member ? "Simpan" : "Tambah anggota"}
+        </button>
+        <button type="button" onClick={onCancel} disabled={busy} className="rounded-lg px-4 py-2.5 font-semibold text-abu hover:text-arang">
+          Batal
+        </button>
+      </div>
+    </form>
+  );
+}
+
+function ToAlumniForm({ member, onSaved, onCancel }: { member: Member; onSaved: () => void; onCancel: () => void }) {
+  const id = useId();
+  const [cohort, setCohort] = useState(member.cohort_year?.toString() ?? "");
+  const [graduation, setGraduation] = useState(member.graduation_year?.toString() ?? "");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (cohort.trim() && toYear(cohort) === null) return setError("Angkatan harus berupa tahun, misalnya 2020.");
+    if (graduation.trim() && toYear(graduation) === null) return setError("Tahun lulus harus berupa tahun, misalnya 2024.");
+    setBusy(true);
+    setError(null);
+    try {
+      await adminMembers.toAlumni(member.id, { cohort_year: toYear(cohort), graduation_year: toYear(graduation) });
+      onSaved();
+    } catch (err) {
+      setError(message(err, "Gagal menjadikan alumni."));
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form onSubmit={submit} noValidate className="space-y-4">
+      <p className="max-w-[62ch]">
+        Data <strong>{member.full_name}</strong> (nama, angkatan, jurusan, NIM, WhatsApp) disalin ke daftar alumni dan statusnya menjadi Alumni. Di situs hanya nama dan angkatan yang tampil.
+      </p>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label htmlFor={`${id}-angkatan`} className="font-semibold">
+            Angkatan <span className="font-normal text-abu">(boleh kosong)</span>
+          </label>
+          <input id={`${id}-angkatan`} value={cohort} onChange={(e) => setCohort(e.target.value)} inputMode="numeric" maxLength={4} placeholder="2020" className={fieldClass} />
+        </div>
+        <div>
+          <label htmlFor={`${id}-lulus`} className="font-semibold">
+            Tahun lulus <span className="font-normal text-abu">(boleh kosong)</span>
+          </label>
+          <input id={`${id}-lulus`} value={graduation} onChange={(e) => setGraduation(e.target.value)} inputMode="numeric" maxLength={4} placeholder="2024" className={fieldClass} />
+        </div>
+      </div>
+      <div aria-live="polite">
+        {error && (
+          <p role="alert" className="rounded-lg bg-blush px-4 py-3 font-semibold text-merah">
+            {error}
+          </p>
+        )}
+      </div>
+      <div className="flex flex-wrap gap-3">
+        <button type="submit" disabled={busy} className="rounded-lg bg-merah px-5 py-2.5 font-semibold text-white transition-colors hover:bg-merah-tua disabled:opacity-60">
+          {busy ? "Menyimpan…" : "Jadikan alumni"}
         </button>
         <button type="button" onClick={onCancel} disabled={busy} className="rounded-lg px-4 py-2.5 font-semibold text-abu hover:text-arang">
           Batal

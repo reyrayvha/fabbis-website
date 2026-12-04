@@ -75,14 +75,14 @@ async fn anggota_buat_cari_ubah_hapus(db: PgPool) {
     let alumni = create_id(&app, &pao, "Alumni Contoh", None).await;
     let res = app
         .json(
-            Method::PATCH,
-            &format!("/api/admin/members/{alumni}"),
-            json!({ "status": "alumni", "graduation_year": 2010 }),
+            Method::POST,
+            &format!("/api/admin/members/{alumni}/alumni"),
+            json!({ "graduation_year": 2010 }),
             &pao,
         )
         .await;
-    assert_eq!(res.status, StatusCode::OK, "{}", res.body);
-    assert_eq!(res.body["full_name"], "Alumni Contoh", "field lain tetap");
+    assert_eq!(res.status, StatusCode::CREATED, "{}", res.body);
+    assert_eq!(res.body["full_name"], "Alumni Contoh");
 
     // Cari dan saring.
     let res = app.get("/api/admin/members?q=0000000", Some(&pao)).await;
