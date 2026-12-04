@@ -37,6 +37,7 @@ pub fn test_config() -> Config {
         app_origin: ORIGIN.to_owned(),
         cookie_secure: false,
         upload_dir: temp_upload_dir(),
+        trust_proxy: false,
     }
 }
 

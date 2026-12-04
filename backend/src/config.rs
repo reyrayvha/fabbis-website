@@ -13,6 +13,9 @@ pub struct Config {
     pub cookie_secure: bool,
     /// Folder foto unggahan.
     pub upload_dir: PathBuf,
+    /// `true` bila backend hanya bisa dihubungi lewat reverse proxy (Caddy) yang mengisi
+    /// `X-Forwarded-For`. IP pengunjung untuk pembatas laju lalu diambil dari header itu.
+    pub trust_proxy: bool,
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -39,17 +42,8 @@ impl Config {
             .trim_end_matches('/')
             .to_owned();
 
-        let secure = std::env::var("COOKIE_SECURE").unwrap_or_else(|_| "false".to_owned());
-        let cookie_secure = match secure.as_str() {
-            "true" => true,
-            "false" => false,
-            _ => {
-                return Err(ConfigError::Invalid {
-                    name: "COOKIE_SECURE",
-                    value: secure,
-                });
-            }
-        };
+        let cookie_secure = bool_var("COOKIE_SECURE")?;
+        let trust_proxy = bool_var("TRUST_PROXY")?;
 
         let upload_dir =
             PathBuf::from(std::env::var("UPLOAD_DIR").unwrap_or_else(|_| "uploads".to_owned()));
@@ -60,6 +54,17 @@ impl Config {
             app_origin,
             cookie_secure,
             upload_dir,
+            trust_proxy,
         })
+    }
+}
+
+/// `true` atau `false`; bila tidak diisi, `false`.
+fn bool_var(name: &'static str) -> Result<bool, ConfigError> {
+    let value = std::env::var(name).unwrap_or_else(|_| "false".to_owned());
+    match value.as_str() {
+        "true" => Ok(true),
+        "false" => Ok(false),
+        _ => Err(ConfigError::Invalid { name, value }),
     }
 }

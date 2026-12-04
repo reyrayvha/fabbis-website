@@ -6,9 +6,12 @@ mod health;
 mod media;
 mod members;
 mod news;
+mod organization;
 mod periods;
 mod registrations;
 mod schedules;
+mod site;
+mod users;
 
 use axum::{
     Router,
@@ -16,7 +19,7 @@ use axum::{
     http::Method,
     middleware::{self, Next},
     response::Response,
-    routing::{get, patch, post, put},
+    routing::{delete, get, patch, post, put},
 };
 
 use crate::{AppState, error::AppError, services::media::MAX_BYTES};
@@ -26,6 +29,12 @@ pub fn router(state: AppState) -> Router<AppState> {
         .route("/auth/login", post(auth::login))
         .route("/auth/logout", post(auth::logout))
         .route("/auth/me", get(auth::me))
+        .route("/auth/password", patch(auth::change_password))
+        .route("/users", get(users::list).post(users::create))
+        .route(
+            "/users/{id}",
+            patch(users::update).delete(users::deactivate),
+        )
         .route(
             "/media",
             // Batas bawaan axum 2 MB; foto boleh 5 MB ditambah sedikit untuk pembungkus multipart.
@@ -59,10 +68,28 @@ pub fn router(state: AppState) -> Router<AppState> {
             "/members/{id}",
             patch(members::update).delete(members::remove),
         )
+        .route("/units", get(organization::list_units))
+        .route("/units/{id}", patch(organization::update_unit))
+        .route("/positions", post(organization::create_position))
+        .route(
+            "/positions/{id}",
+            patch(organization::update_position).delete(organization::remove_position),
+        )
+        .route("/board", get(organization::board))
+        .route("/board/{period_id}", post(organization::assign))
+        .route(
+            "/board/{period_id}/{position_id}/{member_id}",
+            delete(organization::unassign),
+        )
         .route("/athletes", get(athletes::list_admin))
         .route(
             "/athletes/{period_id}/{member_id}",
             put(athletes::assign).delete(athletes::remove),
+        )
+        .route("/pages/{slug}", get(site::page_admin).put(site::save_page))
+        .route(
+            "/settings",
+            get(site::settings_admin).put(site::save_settings),
         )
         .layer(middleware::from_fn_with_state(state, check_origin));
 
@@ -74,6 +101,10 @@ pub fn router(state: AppState) -> Router<AppState> {
         .route("/registration-status", get(registrations::status))
         .route("/schedules", get(schedules::list_public))
         .route("/athletes", get(athletes::list_public))
+        .route("/organization", get(organization::organization))
+        .route("/organization/{code}", get(organization::unit))
+        .route("/pages/{slug}", get(site::page_public))
+        .route("/settings", get(site::settings_public))
         // Batas isi 16 KB: formulir pendaftaran kecil.
         .route(
             "/registrations",

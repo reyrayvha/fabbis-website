@@ -1,6 +1,6 @@
 //! Extractor: cara handler mengambil data dari permintaan (isi JSON, query, path, admin yang login).
 
-use std::net::SocketAddr;
+use std::net::{IpAddr, SocketAddr};
 
 use axum::{
     Json,
@@ -109,20 +109,47 @@ pub fn session_token_from(headers: &HeaderMap) -> Option<String> {
         .map(|(_, value)| value.to_owned())
 }
 
-/// Alamat IP pengunjung dari koneksi langsung, untuk pembatas laju.
-/// Bila tidak diketahui (misalnya di tes), semua dianggap satu pengunjung `"tidak-diketahui"`.
+/// Alamat IP pengunjung, untuk pembatas laju. Lihat `client_ip`.
 pub struct ClientIp(pub String);
 
-impl<S: Send + Sync> FromRequestParts<S> for ClientIp {
+impl FromRequestParts<AppState> for ClientIp {
     type Rejection = std::convert::Infallible;
 
-    async fn from_request_parts(parts: &mut Parts, _state: &S) -> Result<Self, Self::Rejection> {
-        let ip = parts
+    async fn from_request_parts(
+        parts: &mut Parts,
+        state: &AppState,
+    ) -> Result<Self, Self::Rejection> {
+        let connection = parts
             .extensions
             .get::<ConnectInfo<SocketAddr>>()
-            .map_or_else(|| "tidak-diketahui".to_owned(), |c| c.0.ip().to_string());
-        Ok(Self(ip))
+            .map(|c| c.0.ip());
+        Ok(Self(client_ip(
+            &parts.headers,
+            connection,
+            state.config.trust_proxy,
+        )))
     }
+}
+
+/// IP pengunjung. Tanpa proxy: IP koneksi langsung. Di belakang proxy tepercaya (`TRUST_PROXY=true`):
+/// alamat terakhir di `X-Forwarded-For`, yaitu yang dilihat proxy itu sendiri. Alamat di depannya
+/// bisa dikarang pengunjung, jadi tidak dipakai. Bila tidak diketahui (misalnya di tes), semua
+/// dianggap satu pengunjung `"tidak-diketahui"`.
+pub fn client_ip(headers: &HeaderMap, connection: Option<IpAddr>, trust_proxy: bool) -> String {
+    let forwarded = trust_proxy
+        .then(|| {
+            headers
+                .get_all("x-forwarded-for")
+                .iter()
+                .filter_map(|v| v.to_str().ok())
+                .flat_map(|v| v.split(','))
+                .next_back()
+                .and_then(|last| last.trim().parse::<IpAddr>().ok())
+        })
+        .flatten();
+    forwarded
+        .or(connection)
+        .map_or_else(|| "tidak-diketahui".to_owned(), |ip| ip.to_string())
 }
 
 /// Pakai `CurrentAdmin` sebagai parameter handler untuk mewajibkan login.
@@ -146,6 +173,15 @@ impl CurrentAdmin {
     pub fn require(&self, extra: &[AdminRole]) -> Result<(), AppError> {
         let full_access = matches!(self.role, AdminRole::SuperAdmin | AdminRole::Kominfo);
         if full_access || extra.contains(&self.role) {
+            Ok(())
+        } else {
+            Err(AppError::Forbidden)
+        }
+    }
+
+    /// Hanya super admin, misalnya untuk mengelola akun. KOMINFO pun ditolak.
+    pub fn require_super_admin(&self) -> Result<(), AppError> {
+        if self.role == AdminRole::SuperAdmin {
             Ok(())
         } else {
             Err(AppError::Forbidden)
@@ -177,6 +213,23 @@ mod tests {
     }
 
     #[test]
+    fn ip_dari_proxy_hanya_bila_dipercaya() {
+        let proxy: IpAddr = "172.18.0.5".parse().unwrap();
+        let mut h = HeaderMap::new();
+        h.insert(
+            "x-forwarded-for",
+            HeaderValue::from_static("1.2.3.4, 203.0.113.9"),
+        );
+        // Tanpa TRUST_PROXY header diabaikan: pengunjung bisa mengarangnya.
+        assert_eq!(client_ip(&h, Some(proxy), false), "172.18.0.5");
+        // Dengan TRUST_PROXY hanya alamat terakhir (yang dilihat Caddy) yang dipakai.
+        assert_eq!(client_ip(&h, Some(proxy), true), "203.0.113.9");
+        h.insert("x-forwarded-for", HeaderValue::from_static("bukan-ip"));
+        assert_eq!(client_ip(&h, Some(proxy), true), "172.18.0.5");
+        assert_eq!(client_ip(&HeaderMap::new(), None, true), "tidak-diketahui");
+    }
+
+    #[test]
     fn paging_dibatasi() {
         assert_eq!(paging(None, None), (1, 12, 0));
         assert_eq!(paging(Some(3), Some(10)), (3, 10, 20));
@@ -198,5 +251,7 @@ mod tests {
         assert!(admin(AdminRole::SuperAdmin).require(&[]).is_ok());
         assert!(admin(AdminRole::Pao).require(&[]).is_err());
         assert!(admin(AdminRole::Pao).require(&[AdminRole::Pao]).is_ok());
+        assert!(admin(AdminRole::SuperAdmin).require_super_admin().is_ok());
+        assert!(admin(AdminRole::Kominfo).require_super_admin().is_err());
     }
 }

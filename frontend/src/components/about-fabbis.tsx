@@ -1,11 +1,13 @@
+import type { ReactNode } from "react";
+
 const KEGIATAN = ["Latihan rutin", "Sparring", "Kejuaraan", "Tour and Exhibition", "Fun game"];
 
 /**
  * Kenalan sama FABBIS: tepat di bawah layar pertama.
- * Kiri: judul, arti nama, cerita singkat. Kanan: strip komik 3 panel (siapa, apa, visi).
- * Teks sejarah dan visi masih placeholder sampai teks Tentang dari pengurus ada.
+ * Kiri: judul, arti nama, cerita singkat (paragraf pertama halaman Tentang). Kanan: strip komik
+ * 3 panel (siapa, apa, visi). Cerita dan visi diisi pengurus lewat panel admin.
  */
-export function AboutFabbis() {
+export function AboutFabbis({ story, vision }: { story: ReactNode; vision: ReactNode }) {
   return (
     <section id="tentang" aria-labelledby="judul-tentang" className="relative scroll-mt-20 overflow-hidden border-y-[6px] border-arang bg-white">
       <div aria-hidden="true" className="halftone absolute inset-0 [--ht:rgb(209_7_0/0.12)] [mask-image:linear-gradient(200deg,#000,transparent_55%)]" />
@@ -26,9 +28,7 @@ export function AboutFabbis() {
             </p>
           </div>
 
-          <p className="mt-7 max-w-[34em] text-[18px] leading-relaxed">
-            [Sejarah singkat FABBIS: kapan dan oleh siapa didirikan, perjalanannya sampai sekarang. Tiga sampai empat kalimat, menunggu teks Tentang dari pengurus.]
-          </p>
+          <div className="mt-7 max-w-[34em] text-[18px] leading-relaxed">{story}</div>
         </div>
 
         <ol data-fx="stagger" className="grid gap-5 sm:grid-cols-2">
@@ -45,7 +45,7 @@ export function AboutFabbis() {
             </span>
           </Panel>
           <Panel no={3} title="Visi kami" className="bg-arang text-white" art={<ArtBintang />}>
-            [Visi FABBIS dari pengurus, satu kalimat.]
+            {vision}
           </Panel>
         </ol>
       </div>

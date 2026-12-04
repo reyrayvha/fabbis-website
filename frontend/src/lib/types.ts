@@ -171,25 +171,37 @@ export type ScheduleInput = {
   is_active: boolean;
 };
 
-export type BoardRank = "kepala" | "sekretaris" | "anggota";
-
-export type BoardMember = {
-  id: string;
-  name: string;
+/** Satu pengurus di halaman publik: hanya nama, foto, dan jabatan. */
+export type BoardPerson = {
+  full_name: string;
   photo_url: string | null;
-  position_title: string;
-  rank: BoardRank;
+  position: string;
 };
 
-/** GET /organization dan GET /organization/{code} */
+/** Satu unit di GET /organization dan GET /organization/{code}. */
 export type Unit = {
   code: string;
+  /** Nama pendek untuk judul, misalnya "PAO". */
+  short_name: string;
+  /** Kepanjangan, misalnya "Pengembangan Aparatur dan Organisasi". */
   name: string;
-  full_name: string;
   description: string;
   main_duty: string;
-  members: BoardMember[];
+  /** Pengurus periode aktif, urut jabatan lalu nama. */
+  board: BoardPerson[];
 };
+
+export type Organization = { period: string | null; units: Unit[] };
+export type UnitPage = { period: string | null; unit: Unit };
+
+/** GET /admin/units */
+export type AdminPosition = { id: number; unit_id: number; name: string; sort_order: number };
+export type AdminUnit = Omit<Unit, "board"> & { id: number; positions: AdminPosition[] };
+export type UnitInput = { short_name: string; name: string; description: string; main_duty: string };
+
+/** GET /admin/board */
+export type AdminBoardItem = { position_id: number; member_id: number; full_name: string; major: string; photo_url: string | null };
+export type AdminBoard = { period: { id: number; name: string } | null; data: AdminBoardItem[] };
 
 /** Satu foto galeri (Rilis 2: tabel galeri). Sementara dari data contoh. */
 export type GalleryPhoto = {
@@ -262,3 +274,17 @@ export type AdminRegistration = {
 export type RegistrationCounts = Record<RegistrationState, number>;
 
 export type AdminRegistrationList = Paged<AdminRegistration> & { counts: RegistrationCounts };
+
+/** Pengaturan situs (GET /settings). Yang belum diisi bernilai "". */
+export type SiteSettings = {
+  intro: string;
+  vision: string;
+  founded_year: string;
+  address: string;
+  instagram_url: string;
+  tiktok_url: string;
+  developer_name: string;
+};
+
+/** Halaman berisi teks berparagraf (GET /pages/tentang). */
+export type SitePage = { slug: string; title: string; body: string; updated_at: string | null };

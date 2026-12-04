@@ -32,7 +32,10 @@ frontend/src/
 migrations/     # hanya migrasi rilis aktif; dijalankan otomatis saat backend menyala
 docs/rencana-skema/  # rancangan skema rilis berikutnya, belum dijalankan
 docker-compose.yml   # PostgreSQL untuk pengembangan
-.env.example
+docker-compose.prod.yml  # produksi: db, backend, frontend, Caddy (docs/DEPLOY.md)
+backend/Dockerfile, frontend/Dockerfile  # image produksi, dibangun dari folder akar repo
+deploy/              # Caddyfile, backup.sh, restore.sh
+.env.example         # pengembangan; .env.production.example untuk VPS
 docs/
 ```
 
@@ -67,8 +70,8 @@ cargo run --manifest-path backend/Cargo.toml -- buat-super-admin --email kominfo
 ## Database
 
 - Perubahan skema hanya lewat file migrasi baru. File yang sudah pernah dijalankan tidak diedit.
-- `0001` untuk Rilis 1. `0002` sampai `0004` adalah rancangan rilis berikutnya.
-- Backend menjalankan semua file di `migrations/` saat menyala. Karena itu rancangan `0002`–`0004` dipindahkan ke `docs/rencana-skema/` (2026-12-03) dan dikembalikan ke `migrations/` saat rilisnya dikerjakan.
+- `0001` dan `0002` untuk Rilis 1 (`0002`: ringkasan dan tugas utama unit, kode unit huruf kecil, jabatan awal tiap bidang). `0003` sampai `0005` adalah rancangan rilis berikutnya.
+- Backend menjalankan semua file di `migrations/` saat menyala. Karena itu rancangan rilis berikutnya disimpan di `docs/rencana-skema/` (dipindah 2026-12-03, lalu digeser dari `0002`–`0004` menjadi `0003`–`0005`) dan dikembalikan ke `migrations/` saat rilisnya dikerjakan.
 - `0001`–`0004` lolos dijalankan berurutan di PostgreSQL 16 (2026-12-03): 32 tabel. Diuji dengan data palsu: NIM ganda per periode, dua periode aktif, anggota tanpa `member_id`, berita lomba tanpa status kegiatan, berita terbit tanpa tanggal, email admin ganda beda huruf besar (semua ditolak), dan total tarif wasit. Aturan lain belum diuji.
 
 ## Keamanan
@@ -79,8 +82,10 @@ cargo run --manifest-path backend/Cargo.toml -- buat-super-admin --email kominfo
 - Query selalu berparameter.
 - Role diperiksa di server, bukan hanya disembunyikan di UI.
 - API publik tidak pernah mengirim NIM, WhatsApp, atau berkas privat.
-- Form publik dibatasi lajunya. Pendaftaran anggota: 20 kiriman per alamat IP per 10 menit, dicatat di memori. Alamat IP diambil dari koneksi langsung; saat deploy di belakang reverse proxy, semua pengunjung tampak dari IP proxy, jadi batas ini perlu disesuaikan (baca header dari proxy yang dipercaya) sebelum rilis.
+- Form publik dibatasi lajunya. Pendaftaran anggota: 20 kiriman per alamat IP per 10 menit, dicatat di memori. Saat pengembangan IP diambil dari koneksi langsung. Di produksi backend hanya bisa dihubungi lewat Caddy dan `TRUST_PROXY=true`, jadi IP diambil dari alamat terakhir `X-Forwarded-For` (yang dilihat Caddy sendiri; alamat palsu dari pengunjung tidak dipakai).
 - Upload: hanya gambar (berkas tim ditentukan di Rilis 3), cek isi file, batasi ukuran, ganti nama file. Rilis 1: JPEG, PNG, WebP, maksimal 5 MB, disimpan di `UPLOAD_DIR` (bawaan `uploads/`, tidak di-commit) dengan nama `tahun/bulan/acak.ext`. File hanya dilayani bila tercatat di tabel `media` dan tidak privat.
 - Isi berita berupa teks biasa dan ditampilkan sebagai teks oleh React (otomatis di-escape), jadi tidak perlu pembersih HTML. Jangan pernah memakai `dangerouslySetInnerHTML` untuk isi berita.
 - Halaman publik di Next.js mengambil data dari backend di sisi server (`API_URL`), saat diminta, tidak saat build. Jadi build tidak butuh backend menyala, dan berita baru langsung tampil.
 - Rahasia hanya di `.env`, tidak di-commit.
+- Produksi: hanya Caddy yang membuka port (80, 443). Database dan backend tidak bisa dihubungi dari internet. Caddy memasang HSTS, `X-Frame-Options: DENY`, `nosniff`, dan membatasi isi permintaan 6 MB. Cookie sesi `Secure`. Container berjalan sebagai pengguna biasa, bukan root (kecuali Caddy dan PostgreSQL dari image resminya).
+- Backup harian database dan foto (`deploy/backup.sh`), 14 hari di VPS dan 60 hari di penyimpanan luar lewat rclone. Cara memulihkan: `docs/DEPLOY.md`.

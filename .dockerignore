@@ -1,0 +1,12 @@
+# Yang tidak ikut dikirim ke Docker saat build image.
+.git
+.env
+.env.*
+**/node_modules
+**/.next
+**/target
+**/uploads
+backend/tests
+design
+docs
+deploy

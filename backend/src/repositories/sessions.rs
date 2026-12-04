@@ -52,3 +52,22 @@ pub async fn delete_expired(db: &PgPool) -> sqlx::Result<()> {
         .await?;
     Ok(())
 }
+
+/// Hapus semua sesi satu akun, misalnya saat dinonaktifkan atau passwordnya diganti SA.
+pub async fn delete_for_admin(db: &PgPool, admin_id: i64) -> sqlx::Result<()> {
+    sqlx::query("DELETE FROM sessions WHERE admin_id = $1")
+        .bind(admin_id)
+        .execute(db)
+        .await?;
+    Ok(())
+}
+
+/// Hapus sesi lain milik akun itu; sesi `keep_hash` (yang sedang dipakai) tetap.
+pub async fn delete_others(db: &PgPool, admin_id: i64, keep_hash: &[u8]) -> sqlx::Result<()> {
+    sqlx::query("DELETE FROM sessions WHERE admin_id = $1 AND token_hash <> $2")
+        .bind(admin_id)
+        .bind(keep_hash)
+        .execute(db)
+        .await?;
+    Ok(())
+}

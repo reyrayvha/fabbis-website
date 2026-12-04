@@ -15,7 +15,8 @@ export function useAdmin(): Admin {
   return admin;
 }
 
-type NavItem = { href: string; label: string; roles?: AdminRole[] };
+/** `roles` kosong: SA dan KOMINFO. `superOnly`: hanya super admin. Tanpa keduanya: semua admin. */
+type NavItem = { href: string; label: string; roles?: AdminRole[]; superOnly?: boolean };
 
 const NAV: NavItem[] = [
   { href: "/admin", label: "Beranda" },
@@ -25,7 +26,15 @@ const NAV: NavItem[] = [
   { href: "/admin/periode", label: "Periode", roles: REGISTRATION_ROLES },
   { href: "/admin/anggota", label: "Anggota", roles: MEMBER_READ_ROLES },
   { href: "/admin/atlet", label: "Atlet", roles: ATHLETE_ROLES },
+  { href: "/admin/pengurus", label: "Pengurus", roles: [] },
+  { href: "/admin/situs", label: "Situs", roles: [] },
+  { href: "/admin/akun", label: "Akun", superOnly: true },
 ];
+
+function visible(item: NavItem, admin: Admin) {
+  if (item.superOnly) return admin.role === "super_admin";
+  return !item.roles || canAccess(admin.role, item.roles);
+}
 
 const navClass =
   "rounded-lg px-3 py-2 text-[15px] font-semibold text-[#cdbfbc] transition-colors hover:text-white aria-[current=page]:bg-arang-2 aria-[current=page]:text-white";
@@ -79,7 +88,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   }
 
   const admin = state.kind === "ready" ? state.admin : null;
-  const nav = admin ? NAV.filter((n) => !n.roles || canAccess(admin.role, n.roles)) : [];
+  const nav = admin ? NAV.filter((n) => visible(n, admin)) : [];
 
   return (
     <>
@@ -99,11 +108,18 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                 </Suspense>
               </nav>
               <div className="ml-auto flex items-center gap-3">
-                <span className="hidden text-right text-[13px] leading-tight text-[#cdbfbc] md:block">
-                  {admin.full_name}
-                  <br />
-                  {ROLE_LABEL[admin.role]}
-                </span>
+                <Link
+                  href="/admin/password"
+                  title="Ganti password"
+                  className="text-right text-[13px] leading-tight text-[#cdbfbc] underline-offset-2 hover:text-white hover:underline"
+                >
+                  <span className="hidden md:inline">
+                    {admin.full_name}
+                    <br />
+                    {ROLE_LABEL[admin.role]}
+                  </span>
+                  <span className="md:hidden">Password</span>
+                </Link>
                 <button
                   type="button"
                   onClick={logout}

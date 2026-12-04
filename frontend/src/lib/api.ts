@@ -2,6 +2,11 @@
 // saat pengembangan Next.js meneruskannya ke backend (next.config.ts).
 
 import type {
+  AdminBoard,
+  AdminBoardItem,
+  AdminPosition,
+  AdminUnit,
+  UnitInput,
   AdminAthlete,
   AdminAthleteList,
   AthleteInput,
@@ -21,6 +26,8 @@ import type {
   PublishStatus,
   RegistrationInput,
   RegistrationState,
+  SitePage,
+  SiteSettings,
 } from "./types";
 
 export class ApiError extends Error {
@@ -59,6 +66,10 @@ export type AdminRole = "super_admin" | "kominfo" | "pao" | "komper" | "manajeri
 
 export type Admin = { full_name: string; email: string; role: AdminRole };
 
+/** Akun di panel `/admin/akun` (hanya super admin). */
+export type AdminUser = Admin & { id: number; is_active: boolean };
+export type AdminUserInput = { full_name: string; email: string; role: AdminRole; password: string };
+
 export const ROLE_LABEL: Record<AdminRole, string> = {
   super_admin: "Super admin",
   kominfo: "KOMINFO",
@@ -83,6 +94,22 @@ export const auth = {
   login: (email: string, password: string) =>
     api<Admin>("/admin/auth/login", { method: "POST", body: JSON.stringify({ email, password }) }),
   logout: () => api<void>("/admin/auth/logout", { method: "POST" }),
+  changePassword: (currentPassword: string, newPassword: string) =>
+    api<void>("/admin/auth/password", {
+      method: "PATCH",
+      body: JSON.stringify({ current_password: currentPassword, new_password: newPassword }),
+    }),
+};
+
+/** Minimal panjang password, sama dengan backend. */
+export const MIN_PASSWORD = 10;
+
+export const adminUsers = {
+  list: () => api<{ data: AdminUser[] }>("/admin/users").then((r) => r.data),
+  create: (input: AdminUserInput) => api<AdminUser>("/admin/users", { method: "POST", body: JSON.stringify(input) }),
+  update: (id: number, input: Partial<AdminUserInput> & { is_active?: boolean }) =>
+    api<AdminUser>(`/admin/users/${id}`, { method: "PATCH", body: JSON.stringify(input) }),
+  deactivate: (id: number) => api<void>(`/admin/users/${id}`, { method: "DELETE" }),
 };
 
 export const adminNews = {
@@ -157,6 +184,30 @@ export const adminAthletes = {
   assign: (periodId: number, memberId: number, input: AthleteInput) =>
     api<AdminAthlete>(`/admin/athletes/${periodId}/${memberId}`, { method: "PUT", body: JSON.stringify(input) }),
   remove: (periodId: number, memberId: number) => api<void>(`/admin/athletes/${periodId}/${memberId}`, { method: "DELETE" }),
+};
+
+export const adminOrganization = {
+  units: () => api<AdminUnit[]>("/admin/units"),
+  updateUnit: (id: number, input: Partial<UnitInput>) =>
+    api<Omit<AdminUnit, "positions">>(`/admin/units/${id}`, { method: "PATCH", body: JSON.stringify(input) }),
+  createPosition: (unitId: number, name: string, sortOrder: number) =>
+    api<AdminPosition>("/admin/positions", { method: "POST", body: JSON.stringify({ unit_id: unitId, name, sort_order: sortOrder }) }),
+  updatePosition: (id: number, input: { name?: string; sort_order?: number }) =>
+    api<AdminPosition>(`/admin/positions/${id}`, { method: "PATCH", body: JSON.stringify(input) }),
+  removePosition: (id: number) => api<void>(`/admin/positions/${id}`, { method: "DELETE" }),
+  board: () => api<AdminBoard>("/admin/board"),
+  assign: (periodId: number, positionId: number, memberId: number) =>
+    api<AdminBoardItem>(`/admin/board/${periodId}`, { method: "POST", body: JSON.stringify({ position_id: positionId, member_id: memberId }) }),
+  unassign: (periodId: number, positionId: number, memberId: number) =>
+    api<void>(`/admin/board/${periodId}/${positionId}/${memberId}`, { method: "DELETE" }),
+};
+
+export const adminSite = {
+  settings: () => api<SiteSettings>("/admin/settings"),
+  saveSettings: (input: SiteSettings) => api<SiteSettings>("/admin/settings", { method: "PUT", body: JSON.stringify(input) }),
+  about: () => api<SitePage>("/admin/pages/tentang"),
+  saveAbout: (title: string, body: string) =>
+    api<SitePage>("/admin/pages/tentang", { method: "PUT", body: JSON.stringify({ title, body }) }),
 };
 
 export type UploadedMedia = { id: number; url: string; mime_type: string; size_bytes: number };

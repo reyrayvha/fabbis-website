@@ -14,12 +14,15 @@ export function AdminHome() {
       { href: "/admin/berita", title: "Berita", text: "Tulis, terbitkan, dan arsipkan berita beserta foto sampulnya.", dark: true },
       { href: "/admin/berita/baru", title: "Tulis berita", text: "Langsung buka formulir berita baru." },
       { href: "/admin/jadwal", title: "Jadwal latihan", text: "Atur hari, jam, dan tempat latihan yang tampil di Beranda.", dark: true },
+      { href: "/admin/pengurus", title: "Pengurus", text: "Tentang tiap bidang, jabatan, dan siapa pengurusnya periode ini." },
+      { href: "/admin/situs", title: "Profil situs", text: "Kenalan, visi, cerita Tentang, alamat, Instagram, dan TikTok.", dark: true },
     );
   }
   if (canAccess(admin.role, REGISTRATION_ROLES)) {
+    const dark = tiles.length % 2 === 0;
     tiles.push(
-      { href: "/admin/pendaftaran", title: "Pendaftaran", text: "Lihat pendaftar, tandai hadir Tour and Exhibition, jadikan anggota.", dark: true },
-      { href: "/admin/periode", title: "Periode", text: "Buat periode, atur tanggal buka dan tutup pendaftaran." },
+      { href: "/admin/pendaftaran", title: "Pendaftaran", text: "Lihat pendaftar, tandai hadir Tour and Exhibition, jadikan anggota.", dark },
+      { href: "/admin/periode", title: "Periode", text: "Buat periode, atur tanggal buka dan tutup pendaftaran.", dark: !dark },
     );
   }
   if (canAccess(admin.role, MEMBER_READ_ROLES)) {
@@ -28,6 +31,10 @@ export function AdminHome() {
   if (canAccess(admin.role, ATHLETE_ROLES)) {
     tiles.push({ href: "/admin/atlet", title: "Atlet", text: "Tetapkan atlet periode aktif: posisi, kelompok, nomor punggung.", dark: tiles.length % 2 === 0 });
   }
+  if (admin.role === "super_admin") {
+    tiles.push({ href: "/admin/akun", title: "Akun admin", text: "Buat akun pengurus, atur role, reset password, nonaktifkan.", dark: tiles.length % 2 === 0 });
+  }
+  tiles.push({ href: "/admin/password", title: "Ganti password", text: "Ganti password akunmu sendiri.", dark: tiles.length % 2 === 0 });
 
   return (
     <>
@@ -51,10 +58,6 @@ export function AdminHome() {
           ))}
         </ul>
       )}
-
-      <p className="mt-10 max-w-[60ch] rounded-[14px] border-2 border-garis p-5 text-[15px] text-abu">
-        Menu berikutnya: unit dan susunan pengurus.
-      </p>
     </>
   );
 }

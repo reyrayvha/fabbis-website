@@ -24,8 +24,8 @@ Status: disetujui pemilik (2026-12-03). Belum diimplementasikan.
 | Method | Path | Fungsi |
 |---|---|---|
 | GET | `/health` | Cek backend dan database: `200 { "status": "ok", "database": "ok" }`, atau `503` bila database tidak tersambung |
-| GET | `/pages/{slug}` | Isi halaman, misalnya `tentang` |
-| GET | `/settings` | Pengaturan publik saja: tautan Instagram dan TikTok |
+| GET | `/pages/{slug}` | Isi halaman; di Rilis 1 hanya `tentang` |
+| GET | `/settings` | Pengaturan publik: kenalan singkat, visi, tahun berdiri, alamat, Instagram, TikTok, nama pengembang |
 | GET | `/news?type=&activity_status=` | Berita terbit |
 | GET | `/news/{slug}` | Satu berita |
 | GET | `/schedules` | Jadwal latihan aktif |
@@ -106,10 +106,13 @@ SA = super admin, KI = KOMINFO. Keduanya boleh semua baris kecuali yang disebut 
 | PATCH, DELETE | `/admin/members/{id}` | Ubah atau hapus (soft delete) | PAO |
 | GET | `/admin/athletes?period_id=` | Atlet per periode | Manajerial |
 | PUT, DELETE | `/admin/athletes/{period_id}/{member_id}` | Tetapkan atau cabut atlet | Manajerial |
-| GET, POST | `/admin/positions` | Jabatan per unit | |
-| PATCH, DELETE | `/admin/positions/{id}` | Ubah jabatan | |
-| PATCH | `/admin/units/{id}` | Nama dan deskripsi unit | |
-| GET, PUT | `/admin/board/{period_id}` | Susunan pengurus satu periode | |
+| GET | `/admin/units` | Unit beserta jabatannya | |
+| PATCH | `/admin/units/{id}` | Nama, deskripsi, tugas utama unit | |
+| POST | `/admin/positions` | Tambah jabatan di satu unit | |
+| PATCH, DELETE | `/admin/positions/{id}` | Ubah atau hapus jabatan | |
+| GET | `/admin/board?period_id=` | Susunan pengurus satu periode | |
+| POST | `/admin/board/{period_id}` | Tempatkan anggota di satu jabatan | |
+| DELETE | `/admin/board/{period_id}/{position_id}/{member_id}` | Lepas dari jabatan | |
 | GET, POST | `/admin/schedules` | Jadwal latihan | |
 | PATCH, DELETE | `/admin/schedules/{id}` | Ubah jadwal | |
 
@@ -204,6 +207,76 @@ Jam ditulis `HH:MM` dan berarti WIB. `day_of_week`: 1 = Senin sampai 7 = Minggu.
 - `GET /admin/athletes?period_id=`: tanpa `period_id` dipakai periode aktif. → `{ "period": { "id", "name" } atau null, "data": [...] }`. Tiap item: `member_id`, `nim`, `full_name`, `major`, `photo_url`, `position`, `squad`, `jersey_number`. Urut kelompok (inti dulu), posisi, lalu nama.
 - `PUT /admin/athletes/{period_id}/{member_id}`: `{ "position", "squad", "jersey_number" }`. Menetapkan atau mengubah atlet. `squad` bawaan `pembinaan`; `jersey_number` 0–99 atau `null`. `404` bila periode atau anggota tidak ada (atau anggota sudah dihapus). `200` → satu item.
 - `DELETE /admin/athletes/{period_id}/{member_id}`: mencabut status atlet di periode itu, `204`. Data anggota tidak berubah.
+
+## Unit, jabatan, dan pengurus (diimplementasikan 2026-12-03)
+
+Unit punya `code` (huruf kecil, dipakai di alamat `/pengurus/{code}`, tidak bisa diubah), `short_name` (misalnya "PAO"), `name` (kepanjangan), `description`, dan `main_duty`. Urutan unit tetap (`sort_order` dari migrasi). Jabatan diurutkan `sort_order` lalu nama. Di halaman publik, pengurus berjabatan "Anggota" tampil di bagian anggota bidang; jabatan lain di bagian pimpinan.
+
+**Publik** (hanya nama, foto, dan jabatan; anggota yang dihapus tidak tampil)
+
+- `GET /organization` → `{ "period": "2027", "units": [{ "code", "short_name", "name", "description", "main_duty", "board": [{ "full_name", "photo_url", "position" }] }] }`. `board` berisi pengurus periode aktif, urut jabatan lalu nama. Tanpa periode aktif: `period` null dan semua `board` kosong.
+- `GET /organization/{code}` → `{ "period", "unit": { ...satu unit seperti di atas } }`. `404` bila kode tidak ada.
+
+**Admin** (SA dan KI; role lain `403 forbidden`)
+
+- `GET /admin/units` → daftar unit, tiap unit ditambah `id` dan `positions: [{ "id", "name", "sort_order" }]`.
+- `PATCH /admin/units/{id}`: `{ "short_name", "name", "description", "main_duty" }`, field mana saja. `200` → satu unit.
+- `POST /admin/positions`: `{ "unit_id", "name", "sort_order" }`; `sort_order` bawaan 0. `201` → `{ "id", "unit_id", "name", "sort_order" }`. `409 position_name_taken` bila nama sudah ada di unit itu.
+- `PATCH /admin/positions/{id}`: `{ "name", "sort_order" }`, field mana saja.
+- `DELETE /admin/positions/{id}`: `204`. `409 position_in_use` bila jabatan pernah dipakai di periode mana pun; lepas dulu pengurusnya.
+- `GET /admin/board?period_id=`: tanpa `period_id` dipakai periode aktif. → `{ "period": { "id", "name" } atau null, "data": [{ "position_id", "member_id", "full_name", "major", "photo_url" }] }`.
+- `POST /admin/board/{period_id}`: `{ "position_id", "member_id" }`. `201` → satu item. `404` bila periode, jabatan, atau anggota tidak ada. `409 already_assigned` bila anggota itu sudah di jabatan itu. Satu jabatan boleh diisi beberapa orang (misalnya Anggota), dan satu orang boleh memegang beberapa jabatan.
+- `DELETE /admin/board/{period_id}/{position_id}/{member_id}`: `204`.
+- Aturan isian (`422 invalid_input`): `short_name` 1–20 karakter; `name` 1–100; `description` paling banyak 1.000; `main_duty` paling banyak 200; nama jabatan 1–60; `sort_order` 0–99.
+
+## Halaman Tentang dan pengaturan situs (diimplementasikan 2026-12-03)
+
+Tanpa migrasi baru: memakai tabel `site_pages` dan `site_settings` dari `0001`. Satu-satunya halaman di Rilis 1 adalah `tentang`; slug lain memberi `404`. Isi halaman berupa teks biasa berparagraf (baris kosong memisahkan paragraf), sama seperti berita.
+
+Pengaturan situs terdiri dari kunci tetap berikut. Semuanya publik dan bernilai teks; yang belum diisi bernilai `""` dan situs menampilkan teks bawaan atau menyembunyikannya.
+
+| Kunci | Isi | Aturan |
+|---|---|---|
+| `intro` | Kenalan singkat di pembuka Beranda | Paling banyak 300 karakter |
+| `vision` | Visi FABBIS, satu kalimat | Paling banyak 300 karakter |
+| `founded_year` | Tahun berdiri | Kosong, atau tahun 1950 sampai tahun ini |
+| `address` | Alamat sekretariat | Paling banyak 200 karakter |
+| `instagram_url` | Profil Instagram | Kosong, atau `https://` ke `instagram.com` |
+| `tiktok_url` | Profil TikTok | Kosong, atau `https://` ke `tiktok.com` |
+| `developer_name` | Nama di "Dikembangkan oleh" | Paling banyak 100 karakter |
+
+Teks satu baris dirapikan: spasi di ujung dibuang, spasi ganda dan baris baru menjadi satu spasi.
+
+**Publik**
+
+- `GET /pages/tentang` → `{ "slug": "tentang", "title", "body", "updated_at" }`. Bila belum pernah diisi: `title` "Tentang FABBIS", `body` `""`, `updated_at` null.
+- `GET /settings` → objek berisi ketujuh kunci di atas.
+
+**Admin** (SA dan KI; role lain `403 forbidden`)
+
+- `GET /admin/pages/tentang`: sama seperti publik.
+- `PUT /admin/pages/tentang`: `{ "title", "body" }`, keduanya wajib dikirim. `title` 1–100 karakter, `body` paling banyak 20.000 karakter (boleh kosong). `200` → halaman.
+- `GET /admin/settings`: sama seperti publik.
+- `PUT /admin/settings`: objek berisi ketujuh kunci, semuanya wajib dikirim (kirim `""` untuk mengosongkan). Disimpan sekaligus dalam satu transaksi. `200` → pengaturan. Isian salah memberi `422 invalid_input` dan tidak ada yang tersimpan.
+
+## Akun admin (diimplementasikan 2026-12-04)
+
+Tanpa migrasi baru: memakai tabel `admin_users` dan `sessions` dari `0001`. Akun pertama tetap dibuat lewat perintah `buat-super-admin`; akun berikutnya lewat panel `/admin/akun`.
+
+Akun di balasan: `{ "id", "full_name", "email", "role", "is_active" }`. Hash password tidak pernah dikirim. `role` salah satu dari `super_admin`, `kominfo`, `pao`, `komper`, `manajerial`, `pembinaan`.
+
+**Hanya SA** (role lain, termasuk KOMINFO, `403 forbidden`)
+
+- `GET /admin/users` → `{ "data": [akun] }`, yang aktif dulu, lalu urut nama.
+- `POST /admin/users`: `{ "full_name", "email", "role", "password" }`. `201` → akun. `409 email_taken` bila email sudah dipakai akun lain (huruf besar dan kecil dianggap sama). Password awal diberikan SA ke pemilik akun di luar website.
+- `PATCH /admin/users/{id}`: `{ "full_name", "email", "role", "is_active", "password" }`, field mana saja. `password` dipakai bila pemilik akun lupa password. Mengganti password atau menonaktifkan akun menghapus semua sesi akun itu. `409 cannot_change_self` bila SA mengubah role atau status akunnya sendiri; `409 last_super_admin` bila perubahan membuat tidak ada SA aktif.
+- `DELETE /admin/users/{id}`: menonaktifkan (bukan menghapus), `204`. Aturan `409` sama dengan `PATCH`.
+
+**Semua admin**
+
+- `PATCH /admin/auth/password`: `{ "current_password", "new_password" }`. `204`. Sesi lain milik akun itu dihapus; sesi yang sedang dipakai tetap. `422 wrong_password` bila password sekarang salah. Lima kali salah dalam 15 menit memberi `429 too_many_attempts`.
+
+Aturan isian (`422 invalid_input`): `full_name` 1–100 karakter; `email` berisi `@`, paling banyak 254 karakter, disimpan huruf kecil; password 10–128 karakter.
 
 ## Aturan perilaku
 
