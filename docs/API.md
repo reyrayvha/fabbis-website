@@ -259,6 +259,25 @@ Teks satu baris dirapikan: spasi di ujung dibuang, spasi ganda dan baris baru me
 - `GET /admin/settings`: sama seperti publik.
 - `PUT /admin/settings`: objek berisi ketujuh kunci, semuanya wajib dikirim (kirim `""` untuk mengosongkan). Disimpan sekaligus dalam satu transaksi. `200` → pengaturan. Isian salah memberi `422 invalid_input` dan tidak ada yang tersimpan.
 
+## Akun admin (diimplementasikan 2026-12-04)
+
+Tanpa migrasi baru: memakai tabel `admin_users` dan `sessions` dari `0001`. Akun pertama tetap dibuat lewat perintah `buat-super-admin`; akun berikutnya lewat panel `/admin/akun`.
+
+Akun di balasan: `{ "id", "full_name", "email", "role", "is_active" }`. Hash password tidak pernah dikirim. `role` salah satu dari `super_admin`, `kominfo`, `pao`, `komper`, `manajerial`, `pembinaan`.
+
+**Hanya SA** (role lain, termasuk KOMINFO, `403 forbidden`)
+
+- `GET /admin/users` → `{ "data": [akun] }`, yang aktif dulu, lalu urut nama.
+- `POST /admin/users`: `{ "full_name", "email", "role", "password" }`. `201` → akun. `409 email_taken` bila email sudah dipakai akun lain (huruf besar dan kecil dianggap sama). Password awal diberikan SA ke pemilik akun di luar website.
+- `PATCH /admin/users/{id}`: `{ "full_name", "email", "role", "is_active", "password" }`, field mana saja. `password` dipakai bila pemilik akun lupa password. Mengganti password atau menonaktifkan akun menghapus semua sesi akun itu. `409 cannot_change_self` bila SA mengubah role atau status akunnya sendiri; `409 last_super_admin` bila perubahan membuat tidak ada SA aktif.
+- `DELETE /admin/users/{id}`: menonaktifkan (bukan menghapus), `204`. Aturan `409` sama dengan `PATCH`.
+
+**Semua admin**
+
+- `PATCH /admin/auth/password`: `{ "current_password", "new_password" }`. `204`. Sesi lain milik akun itu dihapus; sesi yang sedang dipakai tetap. `422 wrong_password` bila password sekarang salah. Lima kali salah dalam 15 menit memberi `429 too_many_attempts`.
+
+Aturan isian (`422 invalid_input`): `full_name` 1–100 karakter; `email` berisi `@`, paling banyak 254 karakter, disimpan huruf kecil; password 10–128 karakter.
+
 ## Aturan perilaku
 
 - Slug berita dibuat server dari judul saat berita dibuat (huruf kecil, angka, tanda hubung, maksimal 80 karakter); bila bentrok diberi akhiran angka (`-2`, `-3`). Slug tidak berubah saat judul diubah.

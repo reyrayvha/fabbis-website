@@ -31,6 +31,10 @@ export function AdminHome() {
   if (canAccess(admin.role, ATHLETE_ROLES)) {
     tiles.push({ href: "/admin/atlet", title: "Atlet", text: "Tetapkan atlet periode aktif: posisi, kelompok, nomor punggung.", dark: tiles.length % 2 === 0 });
   }
+  if (admin.role === "super_admin") {
+    tiles.push({ href: "/admin/akun", title: "Akun admin", text: "Buat akun pengurus, atur role, reset password, nonaktifkan.", dark: tiles.length % 2 === 0 });
+  }
+  tiles.push({ href: "/admin/password", title: "Ganti password", text: "Ganti password akunmu sendiri.", dark: tiles.length % 2 === 0 });
 
   return (
     <>

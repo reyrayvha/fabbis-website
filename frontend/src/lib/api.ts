@@ -66,6 +66,10 @@ export type AdminRole = "super_admin" | "kominfo" | "pao" | "komper" | "manajeri
 
 export type Admin = { full_name: string; email: string; role: AdminRole };
 
+/** Akun di panel `/admin/akun` (hanya super admin). */
+export type AdminUser = Admin & { id: number; is_active: boolean };
+export type AdminUserInput = { full_name: string; email: string; role: AdminRole; password: string };
+
 export const ROLE_LABEL: Record<AdminRole, string> = {
   super_admin: "Super admin",
   kominfo: "KOMINFO",
@@ -90,6 +94,22 @@ export const auth = {
   login: (email: string, password: string) =>
     api<Admin>("/admin/auth/login", { method: "POST", body: JSON.stringify({ email, password }) }),
   logout: () => api<void>("/admin/auth/logout", { method: "POST" }),
+  changePassword: (currentPassword: string, newPassword: string) =>
+    api<void>("/admin/auth/password", {
+      method: "PATCH",
+      body: JSON.stringify({ current_password: currentPassword, new_password: newPassword }),
+    }),
+};
+
+/** Minimal panjang password, sama dengan backend. */
+export const MIN_PASSWORD = 10;
+
+export const adminUsers = {
+  list: () => api<{ data: AdminUser[] }>("/admin/users").then((r) => r.data),
+  create: (input: AdminUserInput) => api<AdminUser>("/admin/users", { method: "POST", body: JSON.stringify(input) }),
+  update: (id: number, input: Partial<AdminUserInput> & { is_active?: boolean }) =>
+    api<AdminUser>(`/admin/users/${id}`, { method: "PATCH", body: JSON.stringify(input) }),
+  deactivate: (id: number) => api<void>(`/admin/users/${id}`, { method: "DELETE" }),
 };
 
 export const adminNews = {

@@ -109,7 +109,7 @@ Keluar dari log dengan Ctrl+C (container tetap jalan). Setelah Caddy menulis `ce
 docker compose -f docker-compose.prod.yml exec backend fabbis-backend buat-super-admin --email kominfo@contoh.id --nama "Nama Admin"
 ```
 
-Password diketik dua kali tanpa terlihat di layar (minimal 10 karakter). Lalu login di `https://contoh.id/admin`. Akun lain dibuat dari panel admin.
+Password diketik dua kali tanpa terlihat di layar (minimal 10 karakter). Lalu login di `https://contoh.id/admin`. Akun pengurus lain dibuat dari menu **Akun** di panel admin (`/admin/akun`); pemilik akun mengganti password awalnya lewat tautan **Password** di pojok atas.
 
 ### 8. Backup harian otomatis
 

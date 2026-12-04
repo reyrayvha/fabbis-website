@@ -1,5 +1,6 @@
 //! Aturan bisnis dan logika yang tidak bergantung pada HTTP.
 
+pub mod admin_user;
 pub mod media;
 pub mod member;
 pub mod news;

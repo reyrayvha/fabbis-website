@@ -178,6 +178,15 @@ impl CurrentAdmin {
             Err(AppError::Forbidden)
         }
     }
+
+    /// Hanya super admin, misalnya untuk mengelola akun. KOMINFO pun ditolak.
+    pub fn require_super_admin(&self) -> Result<(), AppError> {
+        if self.role == AdminRole::SuperAdmin {
+            Ok(())
+        } else {
+            Err(AppError::Forbidden)
+        }
+    }
 }
 
 #[cfg(test)]
@@ -242,5 +251,7 @@ mod tests {
         assert!(admin(AdminRole::SuperAdmin).require(&[]).is_ok());
         assert!(admin(AdminRole::Pao).require(&[]).is_err());
         assert!(admin(AdminRole::Pao).require(&[AdminRole::Pao]).is_ok());
+        assert!(admin(AdminRole::SuperAdmin).require_super_admin().is_ok());
+        assert!(admin(AdminRole::Kominfo).require_super_admin().is_err());
     }
 }

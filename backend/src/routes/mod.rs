@@ -11,6 +11,7 @@ mod periods;
 mod registrations;
 mod schedules;
 mod site;
+mod users;
 
 use axum::{
     Router,
@@ -28,6 +29,12 @@ pub fn router(state: AppState) -> Router<AppState> {
         .route("/auth/login", post(auth::login))
         .route("/auth/logout", post(auth::logout))
         .route("/auth/me", get(auth::me))
+        .route("/auth/password", patch(auth::change_password))
+        .route("/users", get(users::list).post(users::create))
+        .route(
+            "/users/{id}",
+            patch(users::update).delete(users::deactivate),
+        )
         .route(
             "/media",
             // Batas bawaan axum 2 MB; foto boleh 5 MB ditambah sedikit untuk pembungkus multipart.

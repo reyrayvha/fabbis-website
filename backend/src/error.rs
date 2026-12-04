@@ -28,6 +28,8 @@ pub enum AppError {
     NotFound,
     #[error("terlalu banyak percobaan login")]
     TooManyAttempts,
+    #[error("password sekarang salah")]
+    WrongPassword,
     #[error("terlalu sering")]
     TooManyRequests,
     /// Bentrok dengan keadaan data (409): kode untuk program dan pesan untuk orang.
@@ -86,6 +88,11 @@ impl AppError {
                 StatusCode::TOO_MANY_REQUESTS,
                 "too_many_attempts",
                 "Terlalu banyak percobaan login. Coba lagi 15 menit lagi.",
+            ),
+            Self::WrongPassword => (
+                StatusCode::UNPROCESSABLE_ENTITY,
+                "wrong_password",
+                "Password sekarang salah.",
             ),
             Self::TooManyRequests => (
                 StatusCode::TOO_MANY_REQUESTS,
