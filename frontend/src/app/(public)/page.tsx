@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense, cache } from "react";
 import { AboutFabbis } from "@/components/about-fabbis";
+import { AchievementCard } from "@/components/achievement-card";
 import { GalleryCoverflow } from "@/components/gallery-coverflow";
 import { Hero } from "@/components/hero";
 import { JoinMap } from "@/components/join-map";
@@ -15,7 +16,7 @@ import { paragraphs } from "@/lib/format";
 import { DEFAULT_INTRO, loadAbout, loadSettings } from "@/lib/site";
 import { dayName, nextSession, timeRange } from "@/lib/schedule";
 import { serverGet } from "@/lib/server-api";
-import type { GalleryHighlight, NewsItem, Paged, RegistrationStatus, Schedule } from "@/lib/types";
+import type { Achievement, GalleryHighlight, NewsItem, Paged, RegistrationStatus, Schedule } from "@/lib/types";
 
 // Satu permintaan jadwal dipakai bersama oleh kotak "Latihan berikutnya" dan daftar jadwal.
 const getSchedules = cache(() => serverGet<Schedule[]>("/schedules"));
@@ -124,6 +125,36 @@ async function LatestNews() {
   }
   if (!latest) return <p className="rounded-2xl border-2 border-dashed border-garis p-8 font-semibold">Belum ada berita. Nantikan kabar dari FABBIS.</p>;
   return <NewsFeature item={latest} />;
+}
+
+/** Tiga prestasi terbaru. Seluruh bagian disembunyikan bila belum ada prestasi atau gagal dimuat. */
+async function HomeAchievements() {
+  let items: Achievement[];
+  try {
+    items = (await serverGet<Paged<Achievement>>("/achievements?per_page=3"))?.data ?? [];
+  } catch {
+    return null;
+  }
+  if (items.length === 0) return null;
+  return (
+    <section aria-labelledby="judul-prestasi" className="overflow-hidden bg-blush py-28">
+      <div className="wrap">
+        <div className="mb-10 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+          <SectionTitle id="judul-prestasi">Prestasi</SectionTitle>
+          <Link href="/prestasi" className="py-2 font-semibold underline decoration-merah decoration-2 underline-offset-[6px] transition-[text-underline-offset] hover:underline-offset-[10px]">
+            Semua prestasi
+          </Link>
+        </div>
+        <ul data-fx="stagger" className="grid items-start gap-6 md:grid-cols-3">
+          {items.map((a) => (
+            <li key={a.id}>
+              <AchievementCard item={a} />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
 }
 
 /** Foto pilihan dari album terbaru (paling banyak 3 per album). */
@@ -436,6 +467,10 @@ export default function HomePage() {
           </Suspense>
         </div>
       </section>
+
+      <Suspense fallback={null}>
+        <HomeAchievements />
+      </Suspense>
 
       <section aria-labelledby="judul-galeri" className="flex min-h-svh flex-col justify-center overflow-hidden bg-arang-2 py-16 text-white">
         <div className="wrap">

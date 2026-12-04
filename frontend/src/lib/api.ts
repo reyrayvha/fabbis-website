@@ -14,6 +14,8 @@ import type {
   AdminAthlete,
   AdminAthleteList,
   AthleteInput,
+  AchievementInput,
+  AdminAchievement,
   AdminCommentPage,
   AdminComment,
   Alumnus,
@@ -190,6 +192,17 @@ export const adminMembers = {
   /** "Jadikan alumni": data anggota disalin ke alumni dan statusnya berubah. */
   toAlumni: (id: number, input: { cohort_year: number | null; graduation_year: number | null }) =>
     api<Alumnus>(`/admin/members/${id}/alumni`, { method: "POST", body: JSON.stringify(input) }),
+};
+
+/** Prestasi dikelola SA, KOMINFO, Manajerial. */
+export const ACHIEVEMENT_ROLES: AdminRole[] = ["manajerial"];
+
+export const adminAchievements = {
+  list: (page: number) => api<Paged<AdminAchievement>>(`/admin/achievements?page=${page}&per_page=20`),
+  create: (input: AchievementInput) => api<AdminAchievement>("/admin/achievements", { method: "POST", body: JSON.stringify(input) }),
+  update: (id: number, input: Partial<AchievementInput>) =>
+    api<AdminAchievement>(`/admin/achievements/${id}`, { method: "PATCH", body: JSON.stringify(input) }),
+  remove: (id: number) => api<void>(`/admin/achievements/${id}`, { method: "DELETE" }),
 };
 
 /** Kirim komentar berita dari situs publik. Tampil setelah disetujui admin. */

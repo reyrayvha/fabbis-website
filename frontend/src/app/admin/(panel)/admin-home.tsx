@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useAdmin } from "@/components/admin/admin-shell";
-import { ALUMNI_ROLES, ATHLETE_ROLES, MEMBER_READ_ROLES, REGISTRATION_ROLES, ROLE_LABEL, canAccess } from "@/lib/api";
+import { ACHIEVEMENT_ROLES, ALUMNI_ROLES, ATHLETE_ROLES, MEMBER_READ_ROLES, REGISTRATION_ROLES, ROLE_LABEL, canAccess } from "@/lib/api";
 
 type Tile = { href: string; title: string; text: string; dark?: boolean };
 
@@ -36,6 +36,9 @@ export function AdminHome() {
   }
   if (canAccess(admin.role, ATHLETE_ROLES)) {
     tiles.push({ href: "/admin/atlet", title: "Atlet", text: "Tetapkan atlet periode aktif: posisi, kelompok, nomor punggung.", dark: tiles.length % 2 === 0 });
+  }
+  if (canAccess(admin.role, ACHIEVEMENT_ROLES)) {
+    tiles.push({ href: "/admin/prestasi", title: "Prestasi", text: "Catat kejuaraan yang diraih FABBIS. Tiga terbaru tampil di Beranda.", dark: tiles.length % 2 === 0 });
   }
   if (admin.role === "super_admin") {
     tiles.push({ href: "/admin/akun", title: "Akun admin", text: "Buat akun pengurus, atur role, reset password, nonaktifkan.", dark: tiles.length % 2 === 0 });

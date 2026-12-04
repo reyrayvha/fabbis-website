@@ -1,5 +1,6 @@
 //! Satu file per fitur. Setiap fitur baru didaftarkan di sini.
 
+mod achievements;
 mod alumni;
 mod athletes;
 mod auth;
@@ -71,6 +72,16 @@ pub fn router(state: AppState) -> Router<AppState> {
             "/members/{id}",
             patch(members::update).delete(members::remove),
         )
+        .route(
+            "/achievements",
+            get(achievements::list_admin).post(achievements::create),
+        )
+        .route(
+            "/achievements/{id}",
+            get(achievements::get_admin)
+                .patch(achievements::update)
+                .delete(achievements::remove),
+        )
         .route("/comments", get(comments::list_admin))
         .route(
             "/comments/{id}",
@@ -137,6 +148,7 @@ pub fn router(state: AppState) -> Router<AppState> {
         .route("/albums/{slug}", get(gallery::get_public))
         .route("/gallery/highlights", get(gallery::highlights))
         .route("/alumni", get(alumni::list_public))
+        .route("/achievements", get(achievements::list_public))
         // Batas isi 16 KB: formulir pendaftaran kecil.
         .route(
             "/registrations",

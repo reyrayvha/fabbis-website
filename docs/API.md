@@ -39,6 +39,7 @@ Status: disetujui pemilik (2026-12-03). Belum diimplementasikan.
 | GET | `/albums/{slug}` | Satu album beserta fotonya (Rilis 2) |
 | GET | `/gallery/highlights` | Foto pilihan untuk coverflow Beranda (Rilis 2) |
 | GET | `/alumni` | Demisioner dan alumni: nama dan angkatan (Rilis 2) |
+| GET | `/achievements?level=` | Prestasi, terbaru dulu (Rilis 2) |
 | GET, POST | `/news/{slug}/comments` | Komentar yang disetujui; kirim komentar (dibatasi lajunya) (Rilis 2) |
 
 ### Contoh: daftar anggota
@@ -102,6 +103,8 @@ SA = super admin, KI = KOMINFO. Keduanya boleh semua baris kecuali yang disebut 
 | GET, PUT | `/admin/pages/{slug}` | Isi halaman | |
 | GET, PUT | `/admin/settings` | Pengaturan situs | |
 | GET | `/admin/comments?status=` | Komentar berita (Rilis 2) | Semua admin |
+| GET, POST | `/admin/achievements` | Prestasi (Rilis 2) | Manajerial |
+| GET, PATCH, DELETE | `/admin/achievements/{id}` | Ubah atau hapus prestasi | Manajerial |
 | PATCH, DELETE | `/admin/comments/{id}` | Setujui, tolak, atau hapus permanen | Semua admin |
 | GET, POST | `/admin/albums` | Album galeri (Rilis 2) | |
 | GET, PATCH, DELETE | `/admin/albums/{id}` | Ubah atau hapus album | |
@@ -291,6 +294,23 @@ Urutan status anggota: `aktif`, lalu `demisioner` (mantan pengurus yang baru sel
 - `PATCH /admin/alumni/{id}`: field mana saja dari `POST`; yang boleh kosong bisa dikosongkan dengan `null`. `200` → satu item.
 - `DELETE /admin/alumni/{id}`: hapus lunak, `204`. Bila alumni itu berasal dari anggota, status anggotanya kembali menjadi `demisioner` (bila pernah menjadi pengurus) atau `aktif`.
 - Aturan isian (`422 invalid_input`): `full_name` 2–100 karakter; `major` 2–100 karakter atau kosong; `cohort_year` dan `graduation_year` 1980 sampai tahun depan, tahun lulus tidak sebelum angkatan; `nim` dan `whatsapp` seperti anggota. NIM unik di antara alumni yang belum dihapus: `409 nim_taken`.
+
+## Kejuaraan dan prestasi (Rilis 2, diimplementasikan 2026-12-04)
+
+Tingkat (`level`): `kampus`, `kota`, `provinsi`, `nasional`, `internasional`. Tanggal berformat `YYYY-MM-DD`.
+
+**Publik**
+
+- `GET /achievements?level=&page=&per_page=`: tanggal terbaru dulu. Tiap item: `id`, `title`, `competition`, `level`, `achieved_on`, `description`, `photo_url`, `members` (daftar nama anggota yang ikut dan belum dihapus, urut nama), `news` (`{ "slug", "title" }` bila berita tertaut terbit, selain itu `null`), `album` (`{ "slug", "title" }` bila album tertaut berfoto, selain itu `null`). Beranda memakai `per_page=3`.
+
+**Admin** (SA, KI, Manajerial; role lain `403 forbidden`)
+
+- `GET /admin/achievements?page=&per_page=`: tanggal terbaru dulu. Tiap item: `id`, `title`, `competition`, `level`, `achieved_on`, `description`, `photo_id`, `photo_url`, `news_id`, `album_id`, `members` (`[{ "id", "full_name" }]`), `created_at`, `updated_at`.
+- `GET /admin/achievements/{id}`: satu item.
+- `POST /admin/achievements`: `{ "title", "competition", "level", "achieved_on", "description", "photo_id", "news_id", "album_id", "member_ids" }`. `description`, `photo_id`, `news_id`, `album_id` boleh kosong; `member_ids` boleh kosong (prestasi tim). `201` → satu item.
+- `PATCH /admin/achievements/{id}`: field mana saja dari `POST`; yang boleh kosong bisa dikosongkan dengan `null`. `member_ids` mengganti seluruh daftar. `200` → satu item.
+- `DELETE /admin/achievements/{id}`: hapus permanen, `204`. Foto tetap tersimpan di `media`.
+- Aturan isian (`422 invalid_input`): `title` 2–80 karakter; `competition` 2–120 karakter; `achieved_on` tanggal sah dari 1980 sampai hari ini (WIB); `description` paling banyak 1000 karakter, kosong menjadi `null`; `photo_id` foto publik yang ada; `news_id` berita yang belum dihapus; `album_id` album yang ada; `member_ids` paling banyak 30, anggota yang ada dan belum dihapus, ganda diabaikan.
 
 ## Komentar berita (Rilis 2, diimplementasikan 2026-12-04)
 

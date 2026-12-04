@@ -1,27 +1,8 @@
--- Rilis 2: kejuaraan, permintaan wasit, fun game. (Galeri, alumni, dan komentar sudah dipindah ke migrations/;
--- enum review_status dibuat di 0005_rilis2_komentar.)
+-- Rilis 2: permintaan wasit, fun game.
+-- Galeri, alumni, komentar, dan prestasi sudah dipindah ke migrations/ (0003 sampai 0006);
+-- enum review_status dibuat di 0005_rilis2_komentar.
 -- Rancangan; tiap fitur dipindah ke migrations/ dengan nomor berikutnya saat dikerjakan.
 
-CREATE TABLE achievements (
-    id          bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    title       text NOT NULL,                      -- contoh: 'Juara 1'
-    competition text NOT NULL,
-    level       text NOT NULL,
-    achieved_on date NOT NULL,
-    description text,
-    photo_id    bigint REFERENCES media (id) ON DELETE SET NULL
-);
-
-CREATE TABLE achievement_members (
-    achievement_id bigint NOT NULL REFERENCES achievements (id) ON DELETE CASCADE,
-    member_id      bigint NOT NULL REFERENCES members (id),
-    PRIMARY KEY (achievement_id, member_id)
-);
-
--- albums dan album_photos sudah dipindah ke migrations/0003_rilis2_galeri.sql (2026-12-04).
-
--- Alumni di tabel sendiri (keputusan 2026-12-04). Kolom masih Usulan.
--- Publik hanya full_name dan cohort_year; nim dan whatsapp hanya admin.
 CREATE TABLE referee_requests (
     id             bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     requester_name text NOT NULL,

@@ -11,6 +11,7 @@ const NAVIGASI = [
   { href: "/#jadwal", label: "Jadwal latihan" },
   { href: "/atlet", label: "Atlet" },
   { href: "/#pengurus", label: "Pengurus" },
+  { href: "/prestasi", label: "Prestasi" },
   { href: "/alumni", label: "Alumni" },
 ];
 

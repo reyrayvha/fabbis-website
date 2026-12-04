@@ -93,6 +93,10 @@ Admin yang boleh melihat pendaftar (SA, KOMINFO, PAO) bisa mengunduh daftar pend
 
 Album per kegiatan: judul, tanggal, foto berketerangan; bisa ditautkan ke berita (event di Rilis 3); publik. Album tampil begitu punya foto; foto pertama jadi sampul. Dikelola SA dan KOMINFO. Beranda menampilkan galeri coverflow (foto tengah besar, samping miring) berisi foto dari album terbaru. Selesai 2026-12-04, rincian di `docs/API.md`.
 
+### Kejuaraan dan prestasi (Rilis 2)
+
+Prestasi: gelar (misalnya Juara 1), nama kejuaraan, tingkat (kampus, kota, provinsi, nasional, internasional), tanggal, keterangan, foto, anggota yang ikut meraih (hanya nama yang tampil), serta tautan opsional ke berita dan album galeri. Halaman `/prestasi` berisi semua prestasi, terbaru dulu, bisa disaring per tingkat; Beranda menampilkan 3 terbaru. Dikelola SA, KOMINFO, Manajerial. Tanpa profil atlet. Selesai 2026-12-04, rincian di `docs/API.md`.
+
 ### Alumni (Rilis 2)
 
 Disimpan di tabel sendiri (`alumni`), terpisah dari anggota. Data publik hanya nama dan angkatan. Nomor WhatsApp dan NIM hanya terlihat admin.
