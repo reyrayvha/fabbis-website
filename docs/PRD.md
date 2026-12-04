@@ -97,6 +97,8 @@ Album per kegiatan: judul, tanggal, foto berketerangan; bisa ditautkan ke berita
 
 Disimpan di tabel sendiri (`alumni`), terpisah dari anggota. Data publik hanya nama dan angkatan. Nomor WhatsApp dan NIM hanya terlihat admin.
 
+Urutan status: anggota aktif, lalu **demisioner** (mantan pengurus yang baru selesai menjabat, sekitar 1 tahun), lalu **alumni**. Demisioner hanya untuk yang pernah menjadi pengurus. Admin mengubah status secara manual. Halaman Alumni menampilkan bagian Demisioner dan bagian Alumni, masing-masing hanya nama dan angkatan. Selesai 2026-12-04, rincian di `docs/API.md`.
+
 ### Event dan pendaftaran tim (Rilis 3)
 
 1. Admin membuat event: nama, tingkat (kampus atau SMA), kategori, tanggal, lokasi, poster, syarat, kuota, masa pendaftaran, info biaya dan cara bayar, dan dokumen persyaratan (berkas formulir yang dibuat panitia untuk event itu).

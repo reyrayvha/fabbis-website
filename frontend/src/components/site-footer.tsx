@@ -11,6 +11,7 @@ const NAVIGASI = [
   { href: "/#jadwal", label: "Jadwal latihan" },
   { href: "/atlet", label: "Atlet" },
   { href: "/#pengurus", label: "Pengurus" },
+  { href: "/alumni", label: "Alumni" },
 ];
 
 const linkClass = "inline-block py-1 text-[15px] text-[#cdbfbc] transition hover:text-white hover:underline hover:decoration-merah hover:decoration-2 hover:underline-offset-4";

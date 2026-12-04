@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useAdmin } from "@/components/admin/admin-shell";
-import { ATHLETE_ROLES, MEMBER_READ_ROLES, REGISTRATION_ROLES, ROLE_LABEL, canAccess } from "@/lib/api";
+import { ALUMNI_ROLES, ATHLETE_ROLES, MEMBER_READ_ROLES, REGISTRATION_ROLES, ROLE_LABEL, canAccess } from "@/lib/api";
 
 type Tile = { href: string; title: string; text: string; dark?: boolean };
 
@@ -27,7 +27,10 @@ export function AdminHome() {
     );
   }
   if (canAccess(admin.role, MEMBER_READ_ROLES)) {
-    tiles.push({ href: "/admin/anggota", title: "Anggota", text: "Data anggota dan alumni beserta fotonya.", dark: tiles.length % 2 === 0 });
+    tiles.push({ href: "/admin/anggota", title: "Anggota", text: "Data anggota beserta fotonya; ubah status ke demisioner atau jadikan alumni.", dark: tiles.length % 2 === 0 });
+  }
+  if (canAccess(admin.role, ALUMNI_ROLES)) {
+    tiles.push({ href: "/admin/alumni", title: "Alumni", text: "Daftar alumni, termasuk alumni lama. Situs hanya menampilkan nama dan angkatan.", dark: tiles.length % 2 === 0 });
   }
   if (canAccess(admin.role, ATHLETE_ROLES)) {
     tiles.push({ href: "/admin/atlet", title: "Atlet", text: "Tetapkan atlet periode aktif: posisi, kelompok, nomor punggung.", dark: tiles.length % 2 === 0 });

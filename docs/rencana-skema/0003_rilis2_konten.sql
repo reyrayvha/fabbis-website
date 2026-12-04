@@ -1,4 +1,4 @@
--- Rilis 2: komentar, kejuaraan, alumni, permintaan wasit, fun game.
+-- Rilis 2: komentar, kejuaraan, permintaan wasit, fun game. (Galeri dan alumni sudah dipindah ke migrations/.)
 -- Rancangan; tiap fitur dipindah ke migrations/ dengan nomor berikutnya saat dikerjakan.
 
 CREATE TYPE review_status AS ENUM ('menunggu', 'disetujui', 'ditolak');
@@ -33,21 +33,6 @@ CREATE TABLE achievement_members (
 
 -- Alumni di tabel sendiri (keputusan 2026-12-04). Kolom masih Usulan.
 -- Publik hanya full_name dan cohort_year; nim dan whatsapp hanya admin.
-CREATE TABLE alumni (
-    id              bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    full_name       text NOT NULL CHECK (char_length(full_name) BETWEEN 2 AND 100),
-    cohort_year     smallint NOT NULL,              -- angkatan
-    major           text,
-    graduation_year smallint,
-    nim             text UNIQUE,                    -- privat, boleh kosong
-    whatsapp        text,                           -- privat, boleh kosong
-    member_id       bigint UNIQUE REFERENCES members (id) ON DELETE SET NULL, -- bila berasal dari anggota
-    deleted_at      timestamptz,
-    created_at      timestamptz NOT NULL DEFAULT now(),
-    updated_at      timestamptz NOT NULL DEFAULT now()
-);
-CREATE INDEX alumni_per_angkatan ON alumni (cohort_year, full_name) WHERE deleted_at IS NULL;
-
 CREATE TABLE referee_requests (
     id             bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     requester_name text NOT NULL,

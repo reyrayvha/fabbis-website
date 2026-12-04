@@ -14,6 +14,8 @@ import type {
   AdminAthlete,
   AdminAthleteList,
   AthleteInput,
+  Alumnus,
+  AlumnusInput,
   Member,
   MemberInput,
   MemberStatus,
@@ -181,6 +183,24 @@ export const adminMembers = {
   update: (id: number, input: Partial<MemberInput>) =>
     api<Member>(`/admin/members/${id}`, { method: "PATCH", body: JSON.stringify(input) }),
   remove: (id: number) => api<void>(`/admin/members/${id}`, { method: "DELETE" }),
+  /** "Jadikan alumni": data anggota disalin ke alumni dan statusnya berubah. */
+  toAlumni: (id: number, input: { cohort_year: number | null; graduation_year: number | null }) =>
+    api<Alumnus>(`/admin/members/${id}/alumni`, { method: "POST", body: JSON.stringify(input) }),
+};
+
+/** Alumni dikelola pengelola anggota: SA, KOMINFO, PAO. */
+export const ALUMNI_ROLES: AdminRole[] = ["pao"];
+
+export const adminAlumni = {
+  list: (q: string, page: number, perPage = 25) => {
+    const p = new URLSearchParams({ page: String(page), per_page: String(perPage) });
+    if (q.trim()) p.set("q", q.trim());
+    return api<Paged<Alumnus>>(`/admin/alumni?${p}`);
+  },
+  create: (input: AlumnusInput) => api<Alumnus>("/admin/alumni", { method: "POST", body: JSON.stringify(input) }),
+  update: (id: number, input: Partial<AlumnusInput>) =>
+    api<Alumnus>(`/admin/alumni/${id}`, { method: "PATCH", body: JSON.stringify(input) }),
+  remove: (id: number) => api<void>(`/admin/alumni/${id}`, { method: "DELETE" }),
 };
 
 export const adminAthletes = {

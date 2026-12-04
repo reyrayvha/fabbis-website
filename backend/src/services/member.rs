@@ -28,11 +28,15 @@ pub struct CleanMember {
 }
 
 /// Teks kosong atau hanya spasi dianggap tidak diisi.
-fn optional(raw: Option<&str>) -> Option<&str> {
+pub(crate) fn optional(raw: Option<&str>) -> Option<&str> {
     raw.map(str::trim).filter(|s| !s.is_empty())
 }
 
-fn year(raw: Option<i32>, max: i32, error: &'static str) -> Result<Option<i16>, AppError> {
+pub(crate) fn year(
+    raw: Option<i32>,
+    max: i32,
+    error: &'static str,
+) -> Result<Option<i16>, AppError> {
     match raw {
         None => Ok(None),
         // Aman: sudah dibatasi MIN_YEAR..=max, jauh di bawah batas i16.
