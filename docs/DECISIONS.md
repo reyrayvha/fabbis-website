@@ -63,6 +63,7 @@ Status: **Disetujui** (dinyatakan pemilik), **Usulan** (belum dikonfirmasi), **T
   - Kelola alumni: SA, KOMINFO, PAO (sama dengan pengelola anggota).
 - Galeri (2026-12-04): album tanpa status draf, langsung tampil begitu punya foto; hanya SA dan KOMINFO yang mengelola; hapus album bersifat permanen (file foto tetap di server); maksimal 100 foto per album; coverflow Beranda 9 foto, paling banyak 3 per album; Galeri tidak ditambahkan ke navbar (tetap enam menu), dibuka dari Beranda dan footer.
 - Komentar berita (2026-12-04): semua admin boleh menyetujui atau menolak; anti-spam berupa batas laju 5 komentar per IP per 10 menit ditambah isian jebakan bot tersembunyi (tanpa library baru); komentar ditolak tetap tersimpan berstatus ditolak dan bisa dihapus permanen oleh admin; nama 2–60 karakter, isi 2–1000 karakter.
+- Kejuaraan dan prestasi (2026-12-04): halaman `/prestasi` (tautan di footer, navbar tetap enam menu) ditambah 3 prestasi terbaru di Beranda. Tingkat dari daftar tetap: kampus, kota, provinsi, nasional, internasional. Anggota yang ikut meraih dipilih admin dan tampil di situs hanya namanya (tanpa profil). Prestasi boleh ditautkan ke berita dan album galeri; tautan tampil hanya bila berita terbit atau album berfoto. Dikelola SA, KOMINFO, Manajerial.
 - Saat pengembangan, Docker Compose hanya menjalankan PostgreSQL; backend (`cargo run`) dan frontend (`npm run dev`) jalan langsung di komputer. Next.js meneruskan `/api` ke backend, supaya cookie sesi berada di domain yang sama seperti di produksi (2026-12-03).
 
 ## Usulan

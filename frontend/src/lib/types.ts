@@ -155,6 +155,65 @@ export type NewsItem = {
 /** GET /news/{slug} */
 export type NewsDetail = NewsItem & { body: string; updated_at: string };
 
+/** Tingkat kejuaraan. */
+export type AchievementLevel = "kampus" | "kota" | "provinsi" | "nasional" | "internasional";
+
+export const ACHIEVEMENT_LEVELS: AchievementLevel[] = ["kampus", "kota", "provinsi", "nasional", "internasional"];
+
+export const LEVEL_LABEL: Record<AchievementLevel, string> = {
+  kampus: "Kampus",
+  kota: "Kota",
+  provinsi: "Provinsi",
+  nasional: "Nasional",
+  internasional: "Internasional",
+};
+
+type LinkRef = { slug: string; title: string };
+
+/** GET /achievements. `members` hanya nama. */
+export type Achievement = {
+  id: number;
+  title: string;
+  competition: string;
+  level: AchievementLevel;
+  achieved_on: string;
+  description: string | null;
+  photo_url: string | null;
+  members: string[];
+  news: LinkRef | null;
+  album: LinkRef | null;
+};
+
+/** GET /admin/achievements */
+export type AdminAchievement = {
+  id: number;
+  title: string;
+  competition: string;
+  level: AchievementLevel;
+  achieved_on: string;
+  description: string | null;
+  photo_id: number | null;
+  photo_url: string | null;
+  news_id: number | null;
+  album_id: number | null;
+  members: { id: number; full_name: string }[];
+  created_at: string;
+  updated_at: string;
+};
+
+/** POST dan PATCH /admin/achievements */
+export type AchievementInput = {
+  title: string;
+  competition: string;
+  level: AchievementLevel;
+  achieved_on: string;
+  description: string | null;
+  photo_id: number | null;
+  news_id?: number | null;
+  album_id?: number | null;
+  member_ids: number[];
+};
+
 /** Status moderasi komentar. */
 export type ReviewStatus = "menunggu" | "disetujui" | "ditolak";
 
