@@ -44,6 +44,8 @@ Status: **Disetujui** (dinyatakan pemilik), **Usulan** (belum dikonfirmasi), **T
 - Tugas "Uji bersama KOMINFO, deploy, backup" dipecah tiga bagian: persiapan deploy dan backup (diuji di komputer pengembang), deploy ke VPS, lalu uji bersama KOMINFO beserta perbaikannya. VPS dan domain belum dibeli; file deploy disiapkan lebih dulu (2026-12-03).
 - Backup harian otomatis di VPS (database dan foto unggahan, disimpan 14 hari) ditambah salinan ke penyimpanan luar lewat rclone, misalnya Google Drive (2026-12-03).
 - Pengelolaan akun admin dikerjakan sebelum uji KOMINFO karena terlewat dari Rilis 1. Hanya super admin yang mengelola akun (KOMINFO tidak), sesuai PRD. Lupa password diatasi super admin dengan mengisi password baru, tanpa email reset. Super admin tidak bisa mengubah role atau menonaktifkan akunnya sendiri, supaya situs tidak terkunci tanpa super admin (2026-12-04).
+- Rilis 1 dituntaskan dulu sebelum deploy: perapian, lalu uji bersama KOMINFO di komputer pengembang, baru deploy ke VPS. Rilis 2–4 dikerjakan setelah situs online, supaya pendaftaran 2027 tidak terlambat (2026-12-04).
+- Navbar publik menjadi enam menu: Beranda, Berita, Jadwal, Atlet, Pengurus, Tentang (2026-12-04).
 - Saat pengembangan, Docker Compose hanya menjalankan PostgreSQL; backend (`cargo run`) dan frontend (`npm run dev`) jalan langsung di komputer. Next.js meneruskan `/api` ke backend, supaya cookie sesi berada di domain yang sama seperti di produksi (2026-12-03).
 
 ## Usulan

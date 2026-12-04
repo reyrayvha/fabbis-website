@@ -25,7 +25,7 @@ export default function LoginPage() {
             Kelola berita, pendaftaran, jadwal, atlet, dan pengurus.
           </p>
         </div>
-        <p className="text-[14px] text-[#a99c99]">Akun dibuat oleh super admin. Lupa password? Hubungi KOMINFO.</p>
+        <p className="text-[14px] text-[#a99c99]">Akun dibuat oleh super admin. Lupa password? Minta super admin menggantinya.</p>
       </div>
 
       <div className="flex items-center justify-center px-5 py-12 sm:px-10">
@@ -38,7 +38,7 @@ export default function LoginPage() {
           <p className="mt-2 text-abu">Pakai email dan password akun admin kamu.</p>
           <LoginForm />
           <p className="mt-8 text-[14px] text-abu md:hidden">
-            Lupa password? Hubungi KOMINFO. <Link href="/" className="underline">Kembali ke situs</Link>
+            Lupa password? Minta super admin menggantinya. <Link href="/" className="underline">Kembali ke situs</Link>
           </p>
         </div>
       </div>

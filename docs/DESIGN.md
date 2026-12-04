@@ -14,7 +14,7 @@ Menggantikan Opsi B. Acuan visual: kanvas https://claude.ai/artifact/WsRNsd1VYp7
 - Logo FABBIS besar di pembuka, miring 3D mengikuti arah mouse dengan kilau yang ikut bergerak. Di layar sentuh, logo bergoyang pelan.
 - Atlet di Beranda: deret kartu komik yang bisa digeser (seret atau swipe, dengan inersia dan berhenti tepat di kartu), plus tombol panah. Menggantikan kartu bertali.
 - Pendaftaran: panel komik merah bertitik halftone, balon kata, dan stempel "2027", disusul peta perjalanan.
-- Navbar: Beranda, Berita, Jadwal, Atlet, Pengurus. Tanpa tombol daftar; ajakan daftar hanya di bagian pendaftaran (dan tombol "Gabung 2027" di pembuka yang mengarah ke sana).
+- Navbar: Beranda, Berita, Jadwal, Atlet, Pengurus, Tentang. Tanpa tombol daftar; ajakan daftar hanya di bagian pendaftaran (dan tombol "Gabung 2027" di pembuka yang mengarah ke sana).
 - Footer: gelap (arang) dan ringkas, berkolom. Kiri: logo, nama, satu paragraf tentang FABBIS, alamat sekretariat, ikon Instagram dan TikTok. Kolom "Navigasi": halaman utama. Kolom "Tautan": daftar anggota, Instagram, TikTok, situs UIN. Baris bawah: hak cipta dan "Dikembangkan oleh". Referensi susunan: footer ikapmibandung.site.
 - Pembuka Beranda = pengenalan FABBIS: logo besar, nama FABBIS, "Family of Basketball", kenalan 2 kalimat, kegiatan (chip), fakta singkat (berdiri, anggota, 7 bidang), foto tim, tombol ke Pengurus dan Daftar.
 - Urutan Beranda: pengenalan FABBIS, Kenalan sama FABBIS (strip komik 3 panel), blok info (merah, arang, emas), atlet (deret geser), Gabung 2027 (peta level), satu berita, galeri coverflow (gelap), jadwal (gelap), pengurus Ex-officio dan ubin 7 bidang, footer.

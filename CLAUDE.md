@@ -12,6 +12,7 @@ Website resmi FABBIS (UIN Sunan Gunung Djati Bandung): informasi publik, pendaft
 | `docs/DECISIONS.md` | Keputusan yang sudah diambil dan yang belum | Saat ragu |
 | `docs/PROGRESS.md` | Posisi sekarang dan tugas berikutnya | Awal tiap sesi |
 | `docs/DEPLOY.md` | Pasang di VPS, perbarui, backup, pulihkan | Saat menyentuh deploy atau backup |
+| `docs/UJI-KOMINFO.md` | Daftar uji Rilis 1 bersama KOMINFO dan tabel temuan | Saat uji bersama atau memperbaiki temuannya |
 | `migrations/` | Skema database | Saat menyentuh data |
 
 Folder ini adalah sumber kebenaran. Dokumen online di claude.ai hanya untuk dibagikan ke pengurus.
