@@ -2,6 +2,7 @@
 
 mod athletes;
 mod auth;
+mod gallery;
 mod health;
 mod media;
 mod members;
@@ -91,6 +92,19 @@ pub fn router(state: AppState) -> Router<AppState> {
             "/settings",
             get(site::settings_admin).put(site::save_settings),
         )
+        .route("/albums", get(gallery::list_admin).post(gallery::create))
+        .route(
+            "/albums/{id}",
+            get(gallery::get_admin)
+                .patch(gallery::update)
+                .delete(gallery::remove),
+        )
+        .route("/albums/{id}/photos", post(gallery::add_photo))
+        .route(
+            "/albums/{id}/photos/{media_id}",
+            patch(gallery::update_photo).delete(gallery::remove_photo),
+        )
+        .route("/albums/{id}/photo-order", put(gallery::set_order))
         .layer(middleware::from_fn_with_state(state, check_origin));
 
     Router::new()
@@ -105,6 +119,9 @@ pub fn router(state: AppState) -> Router<AppState> {
         .route("/organization/{code}", get(organization::unit))
         .route("/pages/{slug}", get(site::page_public))
         .route("/settings", get(site::settings_public))
+        .route("/albums", get(gallery::list_public))
+        .route("/albums/{slug}", get(gallery::get_public))
+        .route("/gallery/highlights", get(gallery::highlights))
         // Batas isi 16 KB: formulir pendaftaran kecil.
         .route(
             "/registrations",

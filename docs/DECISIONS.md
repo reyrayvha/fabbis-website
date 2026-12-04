@@ -10,7 +10,7 @@ Status: **Disetujui** (dinyatakan pemilik), **Usulan** (belum dikonfirmasi), **T
 - Target 1 minggu.
 - Event menerima pendaftaran tim online, kampus dan SMA.
 - Role admin per bidang; KOMINFO berakses penuh.
-- Tambahan fitur: absensi latihan, galeri per kegiatan, statistik pemain.
+- Tambahan fitur: absensi latihan, galeri per kegiatan. Statistik pemain semula ikut, lalu ditiadakan (2026-12-04).
 - Tarif wasit Rp35.000 per match.
 - Fun game: daftar dulu, lalu masuk grup.
 - Pembagian Rilis 1 sampai 4 (2026-12-03).
@@ -44,23 +44,32 @@ Status: **Disetujui** (dinyatakan pemilik), **Usulan** (belum dikonfirmasi), **T
 - Tugas "Uji bersama KOMINFO, deploy, backup" dipecah tiga bagian: persiapan deploy dan backup (diuji di komputer pengembang), deploy ke VPS, lalu uji bersama KOMINFO beserta perbaikannya. VPS dan domain belum dibeli; file deploy disiapkan lebih dulu (2026-12-03).
 - Backup harian otomatis di VPS (database dan foto unggahan, disimpan 14 hari) ditambah salinan ke penyimpanan luar lewat rclone, misalnya Google Drive (2026-12-03).
 - Pengelolaan akun admin dikerjakan sebelum uji KOMINFO karena terlewat dari Rilis 1. Hanya super admin yang mengelola akun (KOMINFO tidak), sesuai PRD. Lupa password diatasi super admin dengan mengisi password baru, tanpa email reset. Super admin tidak bisa mengubah role atau menonaktifkan akunnya sendiri, supaya situs tidak terkunci tanpa super admin (2026-12-04).
+- Deploy dan uji bersama KOMINFO ditunda sampai Rilis 1–4 selesai dan situs siap seluruhnya; urutannya Rilis 2, 3, 4, lalu uji bersama KOMINFO, lalu deploy. Menggantikan keputusan sebelumnya (Rilis 1 di-deploy dulu, Rilis 2–4 setelah online). Risiko yang diterima: bila pendaftaran 2027 dibuka sebelum semua rilis selesai, situs belum online untuk menerimanya; saat itu Rilis 1 masih bisa di-deploy lebih dulu karena berkas deploy sudah siap (2026-12-04).
+- Navbar publik menjadi enam menu: Beranda, Berita, Jadwal, Atlet, Pengurus, Tentang (2026-12-04).
+- Tarif wasit Rp35.000 per wasit untuk satu match. Pemohon mengisi jumlah match dan jumlah wasit per match; total = match × wasit × tarif (2026-12-04).
+- Profil atlet per orang ditiadakan, termasuk `GET /athletes/{id}`. Kejuaraan dan prestasi tetap Rilis 2 tanpa profil atlet (2026-12-04).
+- Nomor punggung atlet tampil di publik. Kelompok (inti atau pembinaan) tetap hanya untuk admin (2026-12-04).
+- Statistik pemain ditiadakan; Rilis 4 hanya absensi latihan. Tabel `matches` dan `player_stats` dibuang dari rancangan skema (2026-12-04).
+- Alumni disimpan di tabel sendiri (`alumni`), terpisah dari `members` (2026-12-04).
+- Event: info biaya dan cara bayar diisi admin per event sebagai teks dan bisa diubah kapan saja; pembayaran tetap di luar website. Persyaratan berupa dokumen yang dibuat panitia per event: tim mengunduh, mengisi, lalu mengunggah kembali sebagai soft file; berkas wajib mengikuti dokumen event itu (2026-12-04).
+- Tanggal pendaftaran 2027 dan Tour and Exhibition diisi PAO lewat panel Periode begitu ditetapkan; tidak perlu menunggu pengembang (2026-12-04).
+- Ekspor pendaftar berupa file Excel asli (`.xlsx`), bukan CSV (2026-12-04).
+- Satu tautan grup untuk semua fun game, diisi admin di pengaturan situs (`fun_game_group_url`) (2026-12-04).
 - Saat pengembangan, Docker Compose hanya menjalankan PostgreSQL; backend (`cargo run`) dan frontend (`npm run dev`) jalan langsung di komputer. Next.js meneruskan `/api` ke backend, supaya cookie sesi berada di domain yang sama seperti di produksi (2026-12-03).
 
 ## Usulan
 
 - Super admin dipegang ketua KOMINFO.
 - Satu akun satu role.
-- Satu tautan grup untuk semua fun game.
 - Merah tua `#D10700` untuk tombol dan teks.
-- Profil atlet masuk Rilis 2 bersama prestasi. Draf desainnya sudah dihapus dari kanvas; dirancang ulang saat Rilis 2. Perlu diputuskan saat itu: nomor punggung dan kelompok boleh publik, serta endpoint `GET /athletes/{id}`.
+- Kolom tabel `alumni` (rancangan di `docs/rencana-skema/0003_rilis2_konten.sql`): nama, angkatan, jurusan, tahun lulus, NIM dan WhatsApp boleh kosong, tautan opsional ke anggota asal. Dikonfirmasi saat tugas alumni dimulai, termasuk apakah status anggota `alumni` dipindahkan otomatis.
+- Galeri (dipakai saat membangun, 2026-12-04; mohon konfirmasi): album tanpa status draf, langsung tampil begitu punya foto; hanya SA dan KOMINFO yang mengelola; hapus album bersifat permanen (file foto tetap di server); maksimal 100 foto per album; coverflow Beranda 9 foto, paling banyak 3 per album; Galeri tidak ditambahkan ke navbar (tetap enam menu), dibuka dari Beranda dan footer.
+- Ekspor Excel dibuat di backend dengan library Rust `rust_xlsxwriter`, supaya data pendaftar hanya keluar lewat endpoint admin yang sudah memeriksa login dan role. Dikonfirmasi saat tugas ekspor dimulai.
 
 ## Terbuka
 
-- Kapan pendaftaran 2027 dibuka dan kapan Tour and Exhibition?
 - Kapan event berikutnya?
-- Apakah event berbayar? Cukup unggah bukti transfer?
-- Data pemain dan berkas wajib tim?
+- Event: apakah tim mengunggah bukti transfer di website, atau cukup konfirmasi di luar website?
+- Event: data pemain apa saja yang wajib (selain nama dan nomor punggung)? Format soft file yang diterima (PDF saja, atau juga Word dan gambar)?
 - Jumlah akun admin per bidang?
-- Statistik pemain boleh publik?
-- Rp35.000 untuk satu wasit atau satu tim wasit?
 - Teks Tentang, jadwal latihan, nama pengurus, foto.

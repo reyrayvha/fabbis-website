@@ -137,7 +137,7 @@ export function AthleteCarousel({ athletes, period }: { athletes: Athlete[]; per
         <ul className="car-track flex w-max gap-6 select-none">
           {athletes.map((a, i) => (
             <li key={a.id} className="car-card w-[clamp(220px,24vw,270px)] shrink-0">
-              <HeroCard name={a.full_name} role={POSITION_LABEL[a.position]} badge={a.position} sub={a.major} photo={a.photo_url} index={i} period={period} sizes="270px" />
+              <HeroCard name={a.full_name} role={POSITION_LABEL[a.position]} badge={a.position} sub={a.major} photo={a.photo_url} number={a.jersey_number} index={i} period={period} sizes="270px" />
             </li>
           ))}
         </ul>

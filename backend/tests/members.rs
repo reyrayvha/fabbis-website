@@ -250,7 +250,7 @@ async fn atlet_per_periode(db: PgPool) {
     let res = put(ani, json!({ "position": "SG", "jersey_number": 0 })).await;
     assert_eq!(res.body["position"], "SG");
 
-    // Publik: urut posisi, tanpa data admin.
+    // Publik: urut posisi, tanpa data admin, dengan nomor punggung.
     let res = app.get("/api/athletes", None).await;
     assert_eq!(res.body["period"], "2027");
     let names: Vec<&str> = res.body["data"]
@@ -261,11 +261,18 @@ async fn atlet_per_periode(db: PgPool) {
         .collect();
     assert_eq!(names, ["Ani Contoh", "Cici Contoh", "Budi Contoh"]);
     let first = res.body["data"][0].as_object().unwrap();
-    for hidden in ["nim", "squad", "jersey_number", "whatsapp"] {
+    for hidden in ["nim", "squad", "whatsapp"] {
         assert!(!first.contains_key(hidden), "{hidden} tidak boleh publik");
     }
     assert_eq!(first["id"], ani);
     assert_eq!(first["major"], "Jurusan Contoh");
+    assert_eq!(first["jersey_number"], 0, "nomor 0 tetap tampil");
+    assert_eq!(
+        res.body["data"][1]["jersey_number"],
+        Value::Null,
+        "Cici belum bernomor"
+    );
+    assert_eq!(res.body["data"][2]["jersey_number"], 7);
 
     // Admin: inti dulu.
     let res = app.get("/api/admin/athletes", Some(&man)).await;

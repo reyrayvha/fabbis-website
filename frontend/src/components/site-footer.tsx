@@ -7,6 +7,7 @@ const NAVIGASI = [
   { href: "/", label: "Beranda" },
   { href: "/tentang", label: "Tentang FABBIS" },
   { href: "/berita", label: "Berita" },
+  { href: "/galeri", label: "Galeri" },
   { href: "/#jadwal", label: "Jadwal latihan" },
   { href: "/atlet", label: "Atlet" },
   { href: "/#pengurus", label: "Pengurus" },

@@ -12,6 +12,7 @@ const NAV = [
   { href: "/#jadwal", label: "Jadwal" },
   { href: "/atlet", label: "Atlet" },
   { href: "/#pengurus", label: "Pengurus" },
+  { href: "/tentang", label: "Tentang" },
 ];
 
 const linkClass =

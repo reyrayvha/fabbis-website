@@ -2,6 +2,7 @@
 
 pub mod admin_users;
 pub mod athletes;
+pub mod gallery;
 pub mod media;
 pub mod members;
 pub mod news;

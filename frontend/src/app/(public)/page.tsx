@@ -11,12 +11,11 @@ import { ScrollFx } from "@/components/scroll-fx";
 import { describeRegistration, getRegistrationStatus } from "@/lib/registration-status";
 import { loadAthletes } from "@/lib/athletes";
 import { EX_OFFICIO, badgeOf, loadOrganization } from "@/lib/organization";
-import { gallery } from "@/lib/sample-data";
 import { paragraphs } from "@/lib/format";
 import { DEFAULT_INTRO, loadAbout, loadSettings } from "@/lib/site";
 import { dayName, nextSession, timeRange } from "@/lib/schedule";
 import { serverGet } from "@/lib/server-api";
-import type { NewsItem, Paged, RegistrationStatus, Schedule } from "@/lib/types";
+import type { GalleryHighlight, NewsItem, Paged, RegistrationStatus, Schedule } from "@/lib/types";
 
 // Satu permintaan jadwal dipakai bersama oleh kotak "Latihan berikutnya" dan daftar jadwal.
 const getSchedules = cache(() => serverGet<Schedule[]>("/schedules"));
@@ -125,6 +124,20 @@ async function LatestNews() {
   }
   if (!latest) return <p className="rounded-2xl border-2 border-dashed border-garis p-8 font-semibold">Belum ada berita. Nantikan kabar dari FABBIS.</p>;
   return <NewsFeature item={latest} />;
+}
+
+/** Foto pilihan dari album terbaru (paling banyak 3 per album). */
+async function GalleryHighlights() {
+  let items: GalleryHighlight[];
+  try {
+    items = (await serverGet<GalleryHighlight[]>("/gallery/highlights")) ?? [];
+  } catch {
+    return <p className="rounded-2xl border-2 border-dashed border-arang-3 p-8 text-[#e9dcda]">Galeri sedang tidak bisa dimuat.</p>;
+  }
+  if (items.length === 0) {
+    return <p className="rounded-2xl border-2 border-dashed border-arang-3 p-8 font-semibold text-[#e9dcda]">Foto kegiatan FABBIS segera hadir.</p>;
+  }
+  return <GalleryCoverflow items={items} />;
 }
 
 /** Jadwal aktif, atau null bila backend sedang tidak bisa dihubungi. */
@@ -426,10 +439,15 @@ export default function HomePage() {
 
       <section aria-labelledby="judul-galeri" className="flex min-h-svh flex-col justify-center overflow-hidden bg-arang-2 py-16 text-white">
         <div className="wrap">
-          <div className="mb-10">
+          <div className="mb-10 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
             <SectionTitle id="judul-galeri" light dir={-1}>Galeri</SectionTitle>
+            <Link href="/galeri" className="py-2 font-semibold text-white underline decoration-merah decoration-2 underline-offset-[6px] transition-[text-underline-offset] hover:underline-offset-[10px]">
+              Semua album
+            </Link>
           </div>
-          <GalleryCoverflow items={gallery} />
+          <Suspense fallback={<div aria-busy="true" aria-label="Memuat galeri" className="aspect-[16/7] animate-pulse rounded-[20px] bg-arang motion-reduce:animate-none" />}>
+            <GalleryHighlights />
+          </Suspense>
         </div>
       </section>
 

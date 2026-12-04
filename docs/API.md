@@ -29,12 +29,15 @@ Status: disetujui pemilik (2026-12-03). Belum diimplementasikan.
 | GET | `/news?type=&activity_status=` | Berita terbit |
 | GET | `/news/{slug}` | Satu berita |
 | GET | `/schedules` | Jadwal latihan aktif |
-| GET | `/athletes` | Atlet periode aktif: nama, foto, posisi, jurusan |
+| GET | `/athletes` | Atlet periode aktif: nama, foto, posisi, jurusan, nomor punggung |
 | GET | `/organization` | Unit, jabatan, dan pengurus periode aktif |
 | GET | `/organization/{code}` | Satu unit: nama, deskripsi, jabatan, dan pengurusnya (nama, foto, jabatan) periode aktif. 404 bila kode tidak ada |
 | GET | `/registration-status` | Apakah pendaftaran buka, periode, dan batas waktunya |
 | POST | `/registrations` | Daftar anggota (dibatasi lajunya) |
 | GET | `/media/{path}` | File publik. File privat tidak dilayani |
+| GET | `/albums` | Album galeri yang sudah berfoto (Rilis 2) |
+| GET | `/albums/{slug}` | Satu album beserta fotonya (Rilis 2) |
+| GET | `/gallery/highlights` | Foto pilihan untuk coverflow Beranda (Rilis 2) |
 
 ### Contoh: daftar anggota
 
@@ -96,6 +99,11 @@ SA = super admin, KI = KOMINFO. Keduanya boleh semua baris kecuali yang disebut 
 | GET, PATCH, DELETE | `/admin/news/{id}` | Ubah, terbitkan, arsipkan, hapus | |
 | GET, PUT | `/admin/pages/{slug}` | Isi halaman | |
 | GET, PUT | `/admin/settings` | Pengaturan situs | |
+| GET, POST | `/admin/albums` | Album galeri (Rilis 2) | |
+| GET, PATCH, DELETE | `/admin/albums/{id}` | Ubah atau hapus album | |
+| POST | `/admin/albums/{id}/photos` | Tambah foto ke album | |
+| PATCH, DELETE | `/admin/albums/{id}/photos/{media_id}` | Ubah keterangan atau lepas foto | |
+| PUT | `/admin/albums/{id}/photo-order` | Atur urutan foto | |
 | GET, POST | `/admin/periods` | Periode | PAO |
 | PATCH | `/admin/periods/{id}` | Jadwal pendaftaran, aktifkan periode | PAO |
 | GET | `/admin/registrations?period_id=&status=` | Daftar pendaftar | PAO |
@@ -187,7 +195,7 @@ Jam ditulis `HH:MM` dan berarti WIB. `day_of_week`: 1 = Senin sampai 7 = Minggu.
 
 **Publik**
 
-- `GET /athletes` → `{ "period": "2027", "data": [{ "id", "full_name", "photo_url", "position", "major" }] }`. Atlet periode aktif yang anggotanya belum dihapus, urut posisi (PG sampai C) lalu nama. `id` adalah id anggota. Tanpa periode aktif: `{ "period": null, "data": [] }`. Kelompok dan nomor punggung tidak ditampilkan.
+- `GET /athletes` → `{ "period": "2027", "data": [{ "id", "full_name", "photo_url", "position", "major", "jersey_number" }] }`. Atlet periode aktif yang anggotanya belum dihapus, urut posisi (PG sampai C) lalu nama. `id` adalah id anggota. `jersey_number` 0–99 atau `null` bila belum ditetapkan (publik sejak 2026-12-04). Tanpa periode aktif: `{ "period": null, "data": [] }`. Kelompok tidak ditampilkan.
 
 **Anggota** (baca: SA, KI, PAO, Manajerial; ubah: SA, KI, PAO; role lain `403 forbidden`)
 
@@ -258,6 +266,37 @@ Teks satu baris dirapikan: spasi di ujung dibuang, spasi ganda dan baris baru me
 - `PUT /admin/pages/tentang`: `{ "title", "body" }`, keduanya wajib dikirim. `title` 1–100 karakter, `body` paling banyak 20.000 karakter (boleh kosong). `200` → halaman.
 - `GET /admin/settings`: sama seperti publik.
 - `PUT /admin/settings`: objek berisi ketujuh kunci, semuanya wajib dikirim (kirim `""` untuk mengosongkan). Disimpan sekaligus dalam satu transaksi. `200` → pengaturan. Isian salah memberi `422 invalid_input` dan tidak ada yang tersimpan.
+
+## Galeri per kegiatan (Rilis 2, diimplementasikan 2026-12-04)
+
+Album berisi foto satu kegiatan. Foto diunggah dulu lewat `POST /admin/media`, lalu ditambahkan ke album. Foto pertama (urutan terkecil) menjadi sampul. Tanggal kegiatan berformat `YYYY-MM-DD`.
+
+**Publik**
+
+- `GET /albums?page=&per_page=`: hanya album yang punya minimal satu foto, tanggal kegiatan terbaru dulu. Tiap item: `slug`, `title`, `activity_date`, `photo_count`, `cover_url`.
+- `GET /albums/{slug}`: `slug`, `title`, `activity_date`, `news` (`{ "slug", "title" }` bila berita tertaut sudah terbit, selain itu `null`), `photos` (`[{ "url", "caption" }]` urut). `404` bila tidak ada atau belum berfoto.
+- `GET /gallery/highlights`: sampai 9 foto untuk coverflow Beranda, dari album terbaru, paling banyak 3 foto per album. Tiap item: `id` (id foto), `url`, `caption`, `album_slug`, `album_title`, `activity_date`. Kosong bila belum ada foto.
+
+**Admin** (SA dan KI)
+
+- `GET /admin/albums?page=&per_page=`: semua album, termasuk yang belum berfoto, tanggal kegiatan terbaru dulu. Tiap item: `id`, `slug`, `title`, `activity_date`, `news_id`, `photo_count`, `cover_url`.
+- `POST /admin/albums`: `{ "title", "activity_date", "news_id" }`; `news_id` boleh kosong. `201` → isi lengkap seperti `GET /admin/albums/{id}`.
+- `GET /admin/albums/{id}`: field daftar ditambah `news_title` dan `photos` (`[{ "media_id", "url", "caption", "sort_order" }]` urut).
+- `PATCH /admin/albums/{id}`: field mana saja dari `POST`; `news_id: null` melepas tautan berita. `200` → isi lengkap.
+- `DELETE /admin/albums/{id}`: hapus album beserta daftar fotonya, `204`. File foto tetap tersimpan di `media`.
+- `POST /admin/albums/{id}/photos`: `{ "media_id", "caption" }`; `caption` boleh kosong. Foto ditaruh di urutan terakhir. `201` → satu foto. `409 photo_in_album` bila foto itu sudah ada di album.
+- `PATCH /admin/albums/{id}/photos/{media_id}`: `{ "caption" }`, `null` mengosongkan. `200` → satu foto.
+- `DELETE /admin/albums/{id}/photos/{media_id}`: lepas foto dari album, `204`.
+- `PUT /admin/albums/{id}/photo-order`: `{ "media_ids": [...] }` berisi semua foto album tepat sekali, dalam urutan baru. `200` → isi lengkap.
+
+Aturan isian (`422 invalid_input`):
+- `title`: 1–120 karakter.
+- `activity_date`: tanggal sah, tidak lebih dari satu tahun ke depan.
+- `news_id`: berita yang ada dan belum dihapus (status apa saja).
+- `media_id`: foto publik yang ada.
+- `caption`: paling banyak 200 karakter; kosong disimpan `null`.
+- Satu album paling banyak 100 foto.
+- Slug album dibuat dari judul seperti slug berita (cadangan `album`), tetap walau judul diubah.
 
 ## Akun admin (diimplementasikan 2026-12-04)
 

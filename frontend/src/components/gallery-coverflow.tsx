@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, useState } from "react";
+import { formatDate } from "@/lib/format";
 import { gsap, MOTION_OK, ScrollTrigger, useGSAP } from "@/lib/gsap";
-import type { GalleryPhoto } from "@/lib/types";
+import type { GalleryHighlight } from "@/lib/types";
 import { Photo } from "./photo";
 
 /** Jarak scroll (px) untuk menggeser satu foto ke tengah. */
@@ -11,9 +13,9 @@ const STEP = 300;
 /**
  * Galeri coverflow: foto tengah besar, foto samping mengecil dan miring 3D.
  * Bagiannya dipaku (pin) selama scroll memutar foto satu per satu.
- * Tanpa JS atau bila gerak dikurangi: deretan foto biasa yang bisa digeser (scroll-snap).
+ * Tanpa JS, bila gerak dikurangi, atau bila hanya ada satu foto: deretan foto biasa yang bisa digeser (scroll-snap).
  */
-export function GalleryCoverflow({ items }: { items: GalleryPhoto[] }) {
+export function GalleryCoverflow({ items }: { items: GalleryHighlight[] }) {
   const root = useRef<HTMLDivElement>(null);
   const goToRef = useRef<((i: number) => void) | null>(null);
   const [active, setActive] = useState(0);
@@ -28,6 +30,8 @@ export function GalleryCoverflow({ items }: { items: GalleryPhoto[] }) {
         if (!stage || !section) return;
         const cards = gsap.utils.toArray<HTMLElement>(".cf-card", stage);
         const last = cards.length - 1;
+        // Satu foto tidak perlu diputar (dan jarak scroll-nya akan nol).
+        if (last < 1) return;
 
         stage.dataset.mode = "cover";
         setCover(true);
@@ -104,15 +108,15 @@ export function GalleryCoverflow({ items }: { items: GalleryPhoto[] }) {
             key={p.id}
             type="button"
             className="cf-card group text-left"
-            aria-label={`Foto ${i + 1} dari ${items.length}: ${p.album_title}`}
+            aria-label={`Foto ${i + 1} dari ${items.length}: ${p.caption ?? p.album_title}`}
             aria-current={cover && i === active ? "true" : undefined}
             onClick={() => goTo(i)}
           >
             <span className="relative block overflow-hidden rounded-[18px] border-[5px] border-white shadow-[0_40px_70px_-30px_rgb(0_0_0/0.8)]">
               <Photo
-                src={p.photo_url}
-                alt={`${p.album_title}, ${p.taken_at}`}
-                label="[Foto kegiatan, 4:3]"
+                src={p.url}
+                alt={p.caption ?? `${p.album_title}, ${formatDate(p.activity_date)}`}
+                label=""
                 tone={i % 2 ? "terang" : "gelap"}
                 className="aspect-[4/3]"
                 sizes="(max-width: 768px) 60vw, 560px"
@@ -130,7 +134,13 @@ export function GalleryCoverflow({ items }: { items: GalleryPhoto[] }) {
             {String(active + 1).padStart(2, "0")}
             <span className="text-arang-3"> / {String(items.length).padStart(2, "0")}</span>
           </span>
-          {cover && current ? `${current.album_title}, ${current.taken_at}` : "Geser untuk melihat foto lainnya"}
+          {cover && current ? (
+            <Link href={`/galeri/${current.album_slug}`} className="font-semibold text-white underline decoration-merah decoration-2 underline-offset-4 hover:decoration-white">
+              {current.album_title}, {formatDate(current.activity_date)}
+            </Link>
+          ) : items.length > 1 ? (
+            "Geser untuk melihat foto lainnya"
+          ) : null}
         </p>
         {cover && (
           <div className="flex gap-2">

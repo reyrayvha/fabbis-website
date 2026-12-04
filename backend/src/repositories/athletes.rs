@@ -13,7 +13,8 @@ pub enum Squad {
     Pembinaan,
 }
 
-/// Data atlet yang boleh dilihat publik: tanpa NIM, WhatsApp, kelompok, dan nomor punggung.
+/// Data atlet yang boleh dilihat publik: tanpa NIM, WhatsApp, dan kelompok.
+/// Nomor punggung publik sejak 2026-12-04 (lihat `DECISIONS.md`).
 #[derive(Debug, Serialize, sqlx::FromRow)]
 pub struct PublicAthlete {
     /// Id anggota.
@@ -22,6 +23,7 @@ pub struct PublicAthlete {
     pub photo_url: Option<String>,
     pub position: BasketPosition,
     pub major: String,
+    pub jersey_number: Option<i16>,
 }
 
 #[derive(Debug, Serialize, sqlx::FromRow)]
@@ -64,7 +66,7 @@ pub async fn list_public(db: &PgPool, period_id: i64) -> sqlx::Result<Vec<Public
     sqlx::query_as(concat!(
         "SELECT mb.id, mb.full_name,",
         photo_url!(),
-        ", a.position, mb.major",
+        ", a.position, mb.major, a.jersey_number",
         athlete_from!(),
         "WHERE a.period_id = $1 ORDER BY a.position, lower(mb.full_name), mb.id"
     ))

@@ -13,9 +13,10 @@ export function AdminHome() {
     tiles.push(
       { href: "/admin/berita", title: "Berita", text: "Tulis, terbitkan, dan arsipkan berita beserta foto sampulnya.", dark: true },
       { href: "/admin/berita/baru", title: "Tulis berita", text: "Langsung buka formulir berita baru." },
+      { href: "/admin/galeri", title: "Galeri", text: "Album foto per kegiatan. Foto terbaru tampil di coverflow Beranda.", dark: true },
+      { href: "/admin/situs", title: "Profil situs", text: "Kenalan, visi, cerita Tentang, alamat, Instagram, dan TikTok." },
       { href: "/admin/jadwal", title: "Jadwal latihan", text: "Atur hari, jam, dan tempat latihan yang tampil di Beranda.", dark: true },
       { href: "/admin/pengurus", title: "Pengurus", text: "Tentang tiap bidang, jabatan, dan siapa pengurusnya periode ini." },
-      { href: "/admin/situs", title: "Profil situs", text: "Kenalan, visi, cerita Tentang, alamat, Instagram, dan TikTok.", dark: true },
     );
   }
   if (canAccess(admin.role, REGISTRATION_ROLES)) {

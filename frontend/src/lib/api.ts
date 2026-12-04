@@ -2,6 +2,10 @@
 // saat pengembangan Next.js meneruskannya ke backend (next.config.ts).
 
 import type {
+  AdminAlbum,
+  AdminAlbumItem,
+  AdminAlbumPhoto,
+  AlbumInput,
   AdminBoard,
   AdminBoardItem,
   AdminPosition,
@@ -210,7 +214,24 @@ export const adminSite = {
     api<SitePage>("/admin/pages/tentang", { method: "PUT", body: JSON.stringify({ title, body }) }),
 };
 
-export type UploadedMedia = { id: number; url: string; mime_type: string; size_bytes: number };
+/** Galeri: SA dan KOMINFO saja. */
+export const adminAlbums = {
+  list: (page: number) => api<Paged<AdminAlbumItem>>(`/admin/albums?page=${page}&per_page=24`),
+  get: (id: number) => api<AdminAlbum>(`/admin/albums/${id}`),
+  create: (input: AlbumInput) => api<AdminAlbum>("/admin/albums", { method: "POST", body: JSON.stringify(input) }),
+  update: (id: number, input: Partial<AlbumInput>) =>
+    api<AdminAlbum>(`/admin/albums/${id}`, { method: "PATCH", body: JSON.stringify(input) }),
+  remove: (id: number) => api<void>(`/admin/albums/${id}`, { method: "DELETE" }),
+  addPhoto: (id: number, mediaId: number) =>
+    api<AdminAlbumPhoto>(`/admin/albums/${id}/photos`, { method: "POST", body: JSON.stringify({ media_id: mediaId }) }),
+  setCaption: (id: number, mediaId: number, caption: string | null) =>
+    api<AdminAlbumPhoto>(`/admin/albums/${id}/photos/${mediaId}`, { method: "PATCH", body: JSON.stringify({ caption }) }),
+  removePhoto: (id: number, mediaId: number) => api<void>(`/admin/albums/${id}/photos/${mediaId}`, { method: "DELETE" }),
+  setOrder: (id: number, mediaIds: number[]) =>
+    api<AdminAlbum>(`/admin/albums/${id}/photo-order`, { method: "PUT", body: JSON.stringify({ media_ids: mediaIds }) }),
+};
+
+export type UploadedMedia ={ id: number; url: string; mime_type: string; size_bytes: number };
 
 export function uploadMedia(file: File): Promise<UploadedMedia> {
   const form = new FormData();
