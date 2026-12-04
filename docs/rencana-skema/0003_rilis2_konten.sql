@@ -1,4 +1,4 @@
--- Rilis 2: komentar, kejuaraan, galeri, permintaan wasit, fun game.
+-- Rilis 2: komentar, kejuaraan, galeri, alumni, permintaan wasit, fun game.
 
 CREATE TYPE review_status AS ENUM ('menunggu', 'disetujui', 'ditolak');
 
@@ -45,6 +45,23 @@ CREATE TABLE album_photos (
     PRIMARY KEY (album_id, media_id)
 );
 
+-- Alumni di tabel sendiri (keputusan 2026-12-04). Kolom masih Usulan.
+-- Publik hanya full_name dan cohort_year; nim dan whatsapp hanya admin.
+CREATE TABLE alumni (
+    id              bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    full_name       text NOT NULL CHECK (char_length(full_name) BETWEEN 2 AND 100),
+    cohort_year     smallint NOT NULL,              -- angkatan
+    major           text,
+    graduation_year smallint,
+    nim             text UNIQUE,                    -- privat, boleh kosong
+    whatsapp        text,                           -- privat, boleh kosong
+    member_id       bigint UNIQUE REFERENCES members (id) ON DELETE SET NULL, -- bila berasal dari anggota
+    deleted_at      timestamptz,
+    created_at      timestamptz NOT NULL DEFAULT now(),
+    updated_at      timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX alumni_per_angkatan ON alumni (cohort_year, full_name) WHERE deleted_at IS NULL;
+
 CREATE TABLE referee_requests (
     id             bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     requester_name text NOT NULL,
@@ -54,9 +71,10 @@ CREATE TABLE referee_requests (
     event_date     date NOT NULL,
     location       text NOT NULL,
     match_count    smallint NOT NULL CHECK (match_count > 0),
-    -- Tarif disalin saat pengajuan, agar perubahan tarif tidak mengubah data lama.
-    fee_per_match  integer NOT NULL CHECK (fee_per_match >= 0),
-    total_fee      integer GENERATED ALWAYS AS (match_count * fee_per_match) STORED,
+    referees_per_match smallint NOT NULL CHECK (referees_per_match > 0),
+    -- Tarif per wasit untuk satu match, disalin saat pengajuan agar perubahan tarif tidak mengubah data lama.
+    fee_per_referee integer NOT NULL CHECK (fee_per_referee >= 0),
+    total_fee      integer GENERATED ALWAYS AS (match_count * referees_per_match * fee_per_referee) STORED,
     status         review_status NOT NULL DEFAULT 'menunggu',
     created_at     timestamptz NOT NULL DEFAULT now()
 );
@@ -78,5 +96,7 @@ CREATE TABLE fun_game_participants (
     UNIQUE (fun_game_id, whatsapp)
 );
 
--- Tarif wasit dalam rupiah. Tautan grup fun game diisi admin: key 'fun_game_group_url'.
-INSERT INTO site_settings (key, value) VALUES ('referee_fee_per_match', '35000');
+-- Tarif per wasit untuk satu match, dalam rupiah.
+-- Tautan grup fun game masih Terbuka: satu key 'fun_game_group_url' untuk semua,
+-- atau kolom group_url di fun_games untuk tiap fun game.
+INSERT INTO site_settings (key, value) VALUES ('referee_fee_per_referee', '35000');

@@ -37,12 +37,13 @@ Rilis aktif: **2**. Fase: pengembangan. Rilis 1 selesai dikerjakan; deploy dan u
   - [ ] Bagian 3, uji bersama KOMINFO di komputer pengembang: daftar uji per fitur, catat temuan, perbaiki. Daftar uji sudah ada (2026-12-04): `docs/UJI-KOMINFO.md` (persiapan database uji terpisah, sembilan bagian A–I, tabel temuan); teks langkah dicocokkan dengan label dan pesan di kode, belum dijalankan. Berikutnya: jadwalkan sesi dengan KOMINFO, jalankan, catat temuan, perbaiki yang "wajib".
   - [ ] Bagian 2, deploy ke VPS: beli VPS dan domain, ikuti `docs/DEPLOY.md`, buat super admin, pasang backup harian dan rclone, uji restore.
 - [ ] Rilis 2 (urutan usulan, belum dikonfirmasi pemilik; rancangan skema di `docs/rencana-skema/0003_rilis2_konten.sql`):
+  - [ ] Nomor punggung tampil di publik (`/atlet` dan deret atlet Beranda; keputusan 2026-12-04, perubahan kecil pada fitur Rilis 1)
   - [ ] Galeri per kegiatan (Beranda sudah punya coverflow dengan data contoh)
-  - [ ] Alumni (publik hanya nama dan angkatan)
+  - [ ] Alumni (tabel sendiri `alumni`; publik hanya nama dan angkatan; kolom masih Usulan)
   - [ ] Komentar berita bermoderasi
-  - [ ] Kejuaraan dan prestasi (bersama profil atlet, masih Usulan)
-  - [ ] Ekspor pendaftar ke Excel
-  - [ ] Permintaan wasit (Terbuka: Rp35.000 per wasit atau per tim wasit)
-  - [ ] Fun game (Usulan: satu tautan grup untuk semua fun game)
-- [ ] Rilis 3: event KOMPER dan pendaftaran tim online
-- [ ] Rilis 4: absensi latihan dan statistik pemain
+  - [ ] Kejuaraan dan prestasi (tanpa profil atlet)
+  - [ ] Permintaan wasit (Rp35.000 per wasit per match)
+  - [ ] Fun game (Terbuka: satu tautan grup untuk semua, atau per fun game)
+  - [ ] Ekspor pendaftar (Terbuka: Excel, CSV, atau ditiadakan)
+- [ ] Rilis 3: event KOMPER dan pendaftaran tim online (biaya per event berupa teks; dokumen persyaratan diunduh, diisi, diunggah kembali)
+- [ ] Rilis 4: absensi latihan (statistik pemain ditiadakan 2026-12-04)

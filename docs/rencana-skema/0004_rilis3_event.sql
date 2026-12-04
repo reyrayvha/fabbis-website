@@ -11,6 +11,7 @@ CREATE TABLE events (
     level                  event_level NOT NULL,
     description            text NOT NULL DEFAULT '',
     requirements           text NOT NULL DEFAULT '',
+    payment_info           text NOT NULL DEFAULT '', -- biaya dan cara bayar, bisa diubah kapan saja
     location               text NOT NULL,
     starts_on              date NOT NULL,
     ends_on                date NOT NULL,
@@ -56,11 +57,24 @@ CREATE TABLE team_members (
     jersey_number smallint CHECK (jersey_number BETWEEN 0 AND 99)
 );
 
+-- Dokumen persyaratan yang dibuat panitia per event; publik, diunduh tim.
+-- Format file (PDF, Word) masih Terbuka; upload Rilis 1 baru menerima gambar.
+CREATE TABLE event_forms (
+    id         bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    event_id   bigint NOT NULL REFERENCES events (id) ON DELETE CASCADE,
+    media_id   bigint NOT NULL REFERENCES media (id),
+    label      text NOT NULL,                       -- contoh: 'Formulir data pemain'
+    sort_order smallint NOT NULL DEFAULT 0,
+    UNIQUE (event_id, label)
+);
+
+-- Soft file yang diisi tim, satu per dokumen persyaratan.
 CREATE TABLE team_documents (
     id       bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     team_id  bigint NOT NULL REFERENCES teams (id) ON DELETE CASCADE,
+    form_id  bigint NOT NULL REFERENCES event_forms (id),
     media_id bigint NOT NULL REFERENCES media (id),  -- media.is_private harus true
-    label    text NOT NULL
+    UNIQUE (team_id, form_id)
 );
 
 CREATE TABLE event_results (
