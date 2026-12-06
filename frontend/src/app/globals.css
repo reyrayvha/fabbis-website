@@ -194,6 +194,35 @@ body {
   .pesan-balik { animation-direction: reverse; }
   .pesan-baris:hover .pesan-jalan, .pesan-baris:focus-within .pesan-jalan { animation-play-state: paused; }
 }
+/* Kartu yang dibalik untuk media sosial (FlipCard). Gerak dikurangi: langsung berganti sisi tanpa putar. */
+.kartu-balik { perspective: 1400px; }
+.kartu-balik-isi { transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.kartu-balik[data-balik="true"] .kartu-balik-isi { transform: rotateY(180deg); }
+.kartu-depan, .kartu-belakang { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.kartu-belakang { transform: rotateY(180deg); }
+@media (prefers-reduced-motion: reduce) {
+  .kartu-balik-isi { transition: none; }
+}
+
+/* Titik "mengetik" di judul "Mereka bilang, FABBIS itu...". */
+.titik-ketik > span {
+  display: inline-block;
+  width: 0.15em;
+  height: 0.15em;
+  border: 0.03em solid var(--color-arang);
+  border-radius: 50%;
+  background: var(--color-merah);
+  box-shadow: 0.035em 0.035em 0 var(--color-arang);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .titik-ketik > span { animation: titik-ketik 1.4s ease-in-out infinite; }
+  .titik-ketik > span:nth-child(2) { animation-delay: 0.2s; }
+  .titik-ketik > span:nth-child(3) { animation-delay: 0.4s; }
+}
+@keyframes titik-ketik {
+  0%, 70%, 100% { opacity: 0.5; transform: translateY(0); }
+  35% { opacity: 1; transform: translateY(-0.12em); }
+}
 @keyframes pesan-jalan {
   to { transform: translateX(-50%); }
 }

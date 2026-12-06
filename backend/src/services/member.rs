@@ -15,6 +15,8 @@ pub struct RawMember<'a> {
     pub cohort_year: Option<i32>,
     pub whatsapp: Option<&'a str>,
     pub graduation_year: Option<i32>,
+    pub instagram: Option<&'a str>,
+    pub tiktok: Option<&'a str>,
 }
 
 #[derive(Debug)]
@@ -25,6 +27,8 @@ pub struct CleanMember {
     pub cohort_year: Option<i16>,
     pub whatsapp: Option<String>,
     pub graduation_year: Option<i16>,
+    pub instagram: Option<String>,
+    pub tiktok: Option<String>,
 }
 
 /// Teks kosong atau hanya spasi dianggap tidak diisi.
@@ -61,6 +65,28 @@ pub fn validate(raw: &RawMember<'_>, current_year: i32) -> Result<CleanMember, A
             "Tahun lulus tidak boleh sebelum angkatan.",
         ));
     }
+    let instagram = optional(raw.instagram)
+        .map(|v| {
+            clean_handle(
+                v,
+                "instagram.com/",
+                1,
+                30,
+                "Username Instagram 1–30 karakter: huruf, angka, titik, atau garis bawah.",
+            )
+        })
+        .transpose()?;
+    let tiktok = optional(raw.tiktok)
+        .map(|v| {
+            clean_handle(
+                v,
+                "tiktok.com/",
+                2,
+                24,
+                "Username TikTok 2–24 karakter: huruf, angka, titik, atau garis bawah.",
+            )
+        })
+        .transpose()?;
     Ok(CleanMember {
         nim,
         full_name,
@@ -68,7 +94,35 @@ pub fn validate(raw: &RawMember<'_>, current_year: i32) -> Result<CleanMember, A
         cohort_year,
         whatsapp,
         graduation_year,
+        instagram,
+        tiktok,
     })
+}
+
+/// Username media sosial dari isian pengurus: boleh username, `@username`, atau tautan profil
+/// (`https://www.instagram.com/username/?hl=id`). Hasilnya huruf kecil tanpa `@`.
+pub fn clean_handle(
+    raw: &str,
+    domain: &str,
+    min: usize,
+    max: usize,
+    error: &'static str,
+) -> Result<String, AppError> {
+    let mut v = raw.trim().to_lowercase();
+    if let Some(at) = v.find(domain) {
+        v = v[at + domain.len()..].to_string();
+    }
+    // Buang query, fragmen, dan sisa path ("username/reels").
+    let v = v.split(['?', '#', '/']).next().unwrap_or("");
+    let v = v.trim_start_matches('@');
+    let valid = (min..=max).contains(&v.chars().count())
+        && v.chars()
+            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '.' || c == '_');
+    if valid {
+        Ok(v.to_string())
+    } else {
+        Err(AppError::InvalidInput(error))
+    }
 }
 
 /// Nomor punggung 0–99 atau kosong.
@@ -91,6 +145,8 @@ mod tests {
             cohort_year: Some(2024),
             whatsapp: Some(""),
             graduation_year: None,
+            instagram: Some(" "),
+            tiktok: None,
         }
     }
 
@@ -128,6 +184,45 @@ mod tests {
         r.cohort_year = None;
         r.graduation_year = Some(1995);
         assert!(validate(&r, 2026).is_ok());
+    }
+
+    #[test]
+    fn media_sosial_dirapikan() {
+        let mut r = raw();
+        r.instagram = Some("https://www.instagram.com/Atlet.Contoh/?hl=id");
+        r.tiktok = Some("@Atlet_Contoh");
+        let clean = validate(&r, 2026).unwrap();
+        assert_eq!(clean.instagram.as_deref(), Some("atlet.contoh"));
+        assert_eq!(clean.tiktok.as_deref(), Some("atlet_contoh"));
+
+        r.instagram = Some("@atlet.contoh");
+        r.tiktok = Some("https://www.tiktok.com/@atlet.contoh?lang=id");
+        let clean = validate(&r, 2026).unwrap();
+        assert_eq!(clean.instagram.as_deref(), Some("atlet.contoh"));
+        assert_eq!(clean.tiktok.as_deref(), Some("atlet.contoh"));
+
+        let clean = validate(&raw(), 2026).unwrap();
+        assert_eq!(clean.instagram, None, "spasi saja berarti kosong");
+    }
+
+    #[test]
+    fn media_sosial_ditolak() {
+        for bad in [
+            "atlet contoh",
+            "atlet-contoh",
+            "<script>",
+            "@",
+            "a".repeat(31).as_str(),
+        ] {
+            let mut r = raw();
+            r.instagram = Some(bad);
+            assert!(validate(&r, 2026).is_err(), "instagram {bad}");
+        }
+        for bad in ["a", "a".repeat(25).as_str(), "tiktok.com/@"] {
+            let mut r = raw();
+            r.tiktok = Some(bad);
+            assert!(validate(&r, 2026).is_err(), "tiktok {bad}");
+        }
     }
 
     #[test]

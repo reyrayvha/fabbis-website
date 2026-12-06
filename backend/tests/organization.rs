@@ -275,7 +275,17 @@ async fn susunan_pengurus_per_periode(db: PgPool) {
         ]
     );
     let keys: Vec<&String> = board_pao[0].as_object().unwrap().keys().collect();
-    assert_eq!(keys, ["full_name", "member_id", "photo_url", "position"]);
+    assert_eq!(
+        keys,
+        [
+            "full_name",
+            "instagram",
+            "member_id",
+            "photo_url",
+            "position",
+            "tiktok"
+        ]
+    );
     assert_eq!(board_pao[1]["member_id"], ani);
     let all = app.get("/api/organization", None).await.body;
     assert_eq!(all["units"][0]["board"][0]["position"], "Ketua Umum");

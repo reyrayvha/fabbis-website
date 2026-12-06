@@ -18,6 +18,9 @@ pub struct RawAlumnus<'a> {
     pub graduation_year: Option<i32>,
     pub nim: Option<&'a str>,
     pub whatsapp: Option<&'a str>,
+    pub domicile: Option<&'a str>,
+    pub occupation: Option<&'a str>,
+    pub show_details: bool,
 }
 
 #[derive(Debug)]
@@ -28,6 +31,9 @@ pub struct CleanAlumnus {
     pub graduation_year: Option<i16>,
     pub nim: Option<String>,
     pub whatsapp: Option<String>,
+    pub domicile: Option<String>,
+    pub occupation: Option<String>,
+    pub show_details: bool,
 }
 
 /// `current_year` dipakai untuk batas atas tahun (tahun depan).
@@ -38,6 +44,12 @@ pub fn validate(raw: &RawAlumnus<'_>, current_year: i32) -> Result<CleanAlumnus,
         .transpose()?;
     let nim = optional(raw.nim).map(clean_nim).transpose()?;
     let whatsapp = optional(raw.whatsapp).map(clean_whatsapp).transpose()?;
+    let domicile = optional(raw.domicile)
+        .map(|d| clean_text(d, 2, 60, "Kota 2–60 karakter."))
+        .transpose()?;
+    let occupation = optional(raw.occupation)
+        .map(|o| clean_text(o, 2, 80, "Pekerjaan 2–80 karakter."))
+        .transpose()?;
     let max = current_year + 1;
     let cohort_year = year(raw.cohort_year, max, "Angkatan tidak valid.")?;
     let graduation_year = year(raw.graduation_year, max, "Tahun lulus tidak valid.")?;
@@ -55,7 +67,25 @@ pub fn validate(raw: &RawAlumnus<'_>, current_year: i32) -> Result<CleanAlumnus,
         graduation_year,
         nim,
         whatsapp,
+        domicile,
+        occupation,
+        show_details: raw.show_details,
     })
+}
+
+/// Kiriman dari formulir publik: angkatan dan WhatsApp wajib, supaya pengurus bisa menghubungi.
+pub fn validate_self(raw: &RawAlumnus<'_>, current_year: i32) -> Result<CleanAlumnus, AppError> {
+    let clean = validate(raw, current_year)?;
+    if clean.cohort_year.is_none() {
+        return Err(AppError::InvalidInput("Angkatan wajib diisi."));
+    }
+    if clean.whatsapp.is_none() {
+        return Err(AppError::InvalidInput("Nomor WhatsApp wajib diisi."));
+    }
+    if clean.nim.is_some() {
+        return Err(AppError::BadRequest);
+    }
+    Ok(clean)
 }
 
 #[cfg(test)]
@@ -70,6 +100,9 @@ mod tests {
             graduation_year: Some(2019),
             nim: None,
             whatsapp: Some(""),
+            domicile: Some(" Bandung "),
+            occupation: None,
+            show_details: true,
         }
     }
 
@@ -86,6 +119,9 @@ mod tests {
             graduation_year: None,
             nim: None,
             whatsapp: None,
+            domicile: None,
+            occupation: None,
+            show_details: false,
         };
         assert!(validate(&r, 2026).is_ok());
     }
@@ -107,5 +143,24 @@ mod tests {
         let mut r = raw();
         r.nim = Some("12ab");
         assert!(validate(&r, 2026).is_err());
+        let mut r = raw();
+        r.domicile = Some("X");
+        assert!(validate(&r, 2026).is_err());
+        let long = "a".repeat(81);
+        let mut r = raw();
+        r.occupation = Some(&long);
+        assert!(validate(&r, 2026).is_err());
+    }
+
+    #[test]
+    fn kiriman_sendiri_wajib_angkatan_dan_whatsapp() {
+        let mut r = raw();
+        r.whatsapp = Some("0812 0000 0001");
+        let clean = validate_self(&r, 2026).unwrap();
+        assert_eq!(clean.whatsapp.as_deref(), Some("6281200000001"));
+        assert_eq!(clean.domicile.as_deref(), Some("Bandung"));
+        assert!(validate_self(&raw(), 2026).is_err(), "tanpa WhatsApp");
+        r.cohort_year = None;
+        assert!(validate_self(&r, 2026).is_err(), "tanpa angkatan");
     }
 }

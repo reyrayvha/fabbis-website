@@ -156,13 +156,21 @@ async function HomeMessages() {
   return (
     <>
       {messages.length > 0 && (
-        <div className="mt-10">
+        <div className="mt-12">
           <MessageMarquee messages={messages.slice(0, 24)} />
         </div>
       )}
-      <div className="wrap mt-10">
-        <Link href="/alumni#pesan" className="komik blok inline-flex min-h-12 items-center px-5 font-bold transition hover:-translate-y-0.5 hover:bg-emas">
-          {messages.length > 0 ? "Tulis pesanmu" : "Jadi yang pertama menulis pesan"}
+      <div className="wrap mt-12">
+        {/* Ajakan berupa balon kosong bergaris putus-putus: giliran pengunjung melanjutkan kalimatnya. */}
+        <Link
+          href="/alumni#pesan"
+          className="group relative inline-flex min-h-14 items-center gap-3 rounded-[22px] border-[3px] border-dashed border-arang bg-white/70 px-6 py-3 font-bold transition hover:-translate-y-0.5 hover:border-solid hover:bg-white hover:shadow-[4px_4px_0_var(--color-arang)]"
+        >
+          <span className="display text-[24px] leading-none">{messages.length > 0 ? "Kalau kata kamu?" : "Jadi yang pertama bilang"}</span>
+          <span aria-hidden="true" className="grid size-8 place-items-center rounded-full bg-merah text-white transition group-hover:translate-x-1">
+            →
+          </span>
+          <span aria-hidden="true" className="absolute -bottom-[19px] left-8 h-0 w-0 border-x-[11px] border-t-[18px] border-x-transparent border-t-arang" />
         </Link>
       </div>
     </>
@@ -496,11 +504,29 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="kata-mereka" aria-labelledby="judul-kata-mereka" className="relative overflow-hidden bg-blush py-24">
+      <section id="kata-mereka" aria-labelledby="judul-kata-mereka" data-mouse className="relative isolate overflow-hidden bg-blush py-24">
+        <ComicSticker jenis="pow" kata="SETUJU!" className="top-10 right-[4%] rotate-6" depth={22} />
+        <ComicSticker jenis="titik" className="bottom-6 -left-8" depth={-18} />
+        <div aria-hidden="true" className="halftone absolute inset-0 -z-10 [--ht:rgb(209_7_0/0.12)] [mask-image:linear-gradient(160deg,#000,transparent_45%)]" />
         <div className="wrap">
-          <SectionTitle id="judul-kata-mereka">Kata mereka</SectionTitle>
+          {/* Judul yang menggantung: balon-balon di bawahnya adalah lanjutan kalimatnya. */}
+          <h2 id="judul-kata-mereka" data-fx="reveal" className="display leading-[0.85]">
+            <span className="mb-4 inline-block -rotate-2 border-[3px] border-arang bg-emas px-3 py-1 text-[clamp(20px,2.4vw,28px)] shadow-[5px_5px_0_var(--color-arang)]">Mereka bilang,</span>
+            <span className="block -skew-x-6 text-[clamp(60px,9.5vw,136px)]">
+              FABBIS{" "}
+              <span className="text-merah [text-shadow:5px_5px_0_var(--color-arang)]">
+                itu
+                <span aria-hidden="true" className="titik-ketik ml-[0.08em] inline-flex gap-[0.07em] [text-shadow:none]">
+                  <span />
+                  <span />
+                  <span />
+                </span>
+                <span className="sr-only">…</span>
+              </span>
+            </span>
+          </h2>
         </div>
-        <Suspense fallback={<div aria-busy="true" aria-label="Memuat pesan" className="mt-10 h-48 animate-pulse bg-white/60 motion-reduce:animate-none" />}>
+        <Suspense fallback={<div aria-busy="true" aria-label="Memuat pesan" className="mt-12 h-48 animate-pulse bg-white/60 motion-reduce:animate-none" />}>
           <HomeMessages />
         </Suspense>
       </section>

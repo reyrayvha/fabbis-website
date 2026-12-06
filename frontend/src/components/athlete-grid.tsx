@@ -3,6 +3,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { Flip, gsap } from "@/lib/gsap";
 import { POSITION_LABEL, type Athlete, type Position } from "@/lib/types";
+import { FlipCard } from "./flip-card";
 import { HeroCard } from "./hero-card";
 
 type Filter = "semua" | Position;
@@ -61,7 +62,9 @@ export function AthleteGrid({ athletes, period }: { athletes: Athlete[]; period:
           return (
             <li key={a.id} data-atlet hidden={hidden}>
               <div data-tilt className="h-full text-arang [transform-style:preserve-3d]">
-                <HeroCard name={a.full_name} role={POSITION_LABEL[a.position]} badge={a.position} sub={a.major} photo={a.photo_url} number={a.jersey_number} index={i} period={period} sizes="(max-width: 768px) 50vw, 25vw" />
+                <FlipCard name={a.full_name} socials={{ instagram: a.instagram, tiktok: a.tiktok }} period={period}>
+                  <HeroCard name={a.full_name} role={POSITION_LABEL[a.position]} badge={a.position} sub={a.major} photo={a.photo_url} number={a.jersey_number} index={i} period={period} sizes="(max-width: 768px) 50vw, 25vw" />
+                </FlipCard>
               </div>
             </li>
           );

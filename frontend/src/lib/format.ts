@@ -77,3 +77,13 @@ export function excerpt(body: string, max = 160): string {
   const text = body.replace(/\s+/g, " ").trim();
   return text.length <= max ? text : `${text.slice(0, max - 1).trimEnd()}…`;
 }
+
+/** Inisial dari dua kata pertama nama, untuk avatar tanpa foto. */
+export function initials(name: string): string {
+  return name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() ?? "")
+    .join("");
+}

@@ -25,6 +25,8 @@ pub struct BoardPerson {
     full_name: String,
     photo_url: Option<String>,
     position: String,
+    instagram: Option<String>,
+    tiktok: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -54,6 +56,8 @@ fn public_unit(unit: Unit, rows: &mut Vec<PublicBoardRow>) -> PublicUnit {
                 full_name: r.full_name,
                 photo_url: r.photo_url,
                 position: r.position,
+                instagram: r.instagram,
+                tiktok: r.tiktok,
             })
             .collect(),
     }

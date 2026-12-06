@@ -66,7 +66,7 @@ export function Hero() {
   return (
     <section ref={root} aria-labelledby="judul-hero" className="relative">
       {/* Lantai lapangan. */}
-      <div className="kayu relative isolate h-[max(620px,calc(100svh-160px))] overflow-hidden sm:h-[clamp(620px,calc(100svh-70px),940px)]">
+      <div className="kayu relative isolate h-[max(620px,calc(100svh-160px))] overflow-hidden sm:h-[clamp(520px,calc(100svh-110px),940px)]">
         <CourtLines vertical glow className="absolute inset-0 h-full w-full sm:hidden" />
         <CourtLines glow className="absolute inset-0 hidden h-full w-full sm:block" />
         <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgb(255_250_242/0.35),rgb(255_250_242/0.1))]" />

@@ -108,6 +108,7 @@ Bisa dikerjakan sebagai KOMINFO atau PAO. Sebaiknya sebagian dicoba sebagai PAO.
 - [ ] F2. Klik **Jadikan alumni** pada satu anggota. Harapan: label berubah menjadi Alumni, tombolnya hilang, dan orang itu muncul di menu **Alumni** (lihat bagian K).
 - [ ] F3. Login sebagai **Manajerial**, menu **Atlet**: tetapkan satu anggota aktif sebagai atlet (posisi, kelompok, nomor punggung). Harapan: tampil di `/atlet` dan deret atlet Beranda, tanpa NIM, kelompok, atau nomor punggung.
 - [ ] F4. Coba nomor punggung 120. Harapan: ditolak.
+- [ ] F4a. Menu **Anggota**, **Ubah** atlet tadi: isi **Instagram** dengan tautan profil contoh (`https://www.instagram.com/akun.contoh/`) dan **TikTok** dengan `@akun.contoh`, simpan; lalu coba TikTok berisi spasi. Harapan: tersimpan sebagai `akun.contoh`; yang berspasi ditolak dengan pesan. Di `/atlet` kartunya berlencana ikon di pojok foto; klik kartu membuatnya berbalik dan menampilkan tombol Instagram dan TikTok (membuka tab baru), **Balik** mengembalikannya. Kartu tanpa media sosial tidak berbalik.
 - [ ] F5. **Cabut** atlet itu. Harapan: hilang dari `/atlet`.
 
 ## G. Pengurus dan halaman bidang
@@ -156,7 +157,9 @@ Login sebagai PAO.
 - [ ] K2. Menu **Alumni**: **Tambah alumni** lama (nama, angkatan, tahun lulus). Coba tahun lulus sebelum angkatan. Harapan: yang salah ditolak, yang benar masuk daftar.
 - [ ] K3. Buka `/alumni`. Harapan: bagian Demisioner dan alumni per angkatan tampil, hanya nama dan angkatan (tanpa NIM).
 - [ ] K4. Hapus data alumni dari F2. Harapan: anggotanya kembali berstatus aktif atau demisioner.
-- [ ] K5. Tanpa login, di `/alumni` bagian **Pesan dan kesan**: kirim pesan pendek (kurang dari 10 karakter), lalu pesan contoh dengan nama, angkatan, dan foto dari **+ Foto**. Harapan: yang pendek ditolak; yang benar langsung tampil sebagai balon dengan foto, dan berjalan di bagian **Kata mereka** paling bawah Beranda.
+- [ ] K5a. Tanpa login, di `/alumni` klik **Gabung jaringan alumni**, kirim kosong, lalu isi data contoh (nama alumni yang sudah ada di daftar, angkatan, WhatsApp contoh, kota, pekerjaan) dengan centang **Tampilkan kota dan pekerjaanku**. Harapan: kosong ditolak; terkirim, belum tampil di daftar; tombol **Tulis pesan dan kesan** mengisi nama dan angkatan di formulir pesan.
+- [ ] K5b. Login sebagai PAO: beranda admin menampilkan **Alumni menunggu dicek**; di menu **Alumni** tab **Menunggu**, klik **Gabungkan ke …** untuk kiriman tadi, lalu kirim satu data lagi dan **Terima**, satu lagi **Tolak**. Unduh **Unduh Excel**. Harapan: data gabungan memuat kota dan WhatsApp; yang diterima tampil di `/alumni` (kota dan pekerjaan hanya bila dicentang, WhatsApp tidak pernah); yang ditolak hilang; file Excel berisi daftar alumni.
+- [ ] K5. Tanpa login, di `/alumni` bagian **Pesan dan kesan**: kirim pesan pendek (kurang dari 10 karakter), lalu pesan contoh dengan nama, angkatan, dan foto dari **+ Foto**. Harapan: yang pendek ditolak; yang benar langsung tampil sebagai balon dengan foto, dan berjalan di bagian **Mereka bilang, FABBIS itu...** paling bawah Beranda.
 - [ ] K6. Login sebagai PAO, menu **Pesan dan kesan**: **Sembunyikan** pesan tadi, lalu di tab Disembunyikan **Hapus permanen**. Harapan: hilang dari `/alumni` dan Beranda, lalu hilang dari semua tab.
 
 ## L. Komentar berita
@@ -164,7 +167,8 @@ Login sebagai PAO.
 - [ ] L1. Tanpa login, buka **Berita**. Harapan: berita terbaru tampil sebagai panel besar (foto dan kotak emas berisi jenis, tanggal, judul, cuplikan, **Baca berita**, jumlah komentar), berita lain sebagai panel komik di bawah tombol saring; klik panel membuka beritanya.
 - [ ] L2. Di berita terbit dari bagian C, tulis nama dan komentar contoh di balon **Tulis komentarmu…**, klik **Kirim**. Harapan: tombol mati saat komentar kosong; komentar contoh langsung tampil sebagai balon kata dan jumlah komentar di daftar berita bertambah.
 - [ ] L3. Login sebagai admin mana pun, menu **Komentar**: **Sembunyikan** komentar tadi. Harapan: hilang dari berita; tampil di tab Disembunyikan.
-- [ ] L4. Di tab Disembunyikan: **Tampilkan** lalu sembunyikan lagi dan **Hapus permanen**. Harapan: tampil lagi di berita, lalu hilang dari semua tab.
+- [ ] L4. Di tab Disembunyikan: **Tampilkan**. Harapan: tampil lagi di berita.
+- [ ] L4a. Di tab Tampil, klik **Hapus** pada komentar tadi dan setujui konfirmasinya. Harapan: komentar hilang dari berita dan dari semua tab.
 
 ## M. Prestasi
 

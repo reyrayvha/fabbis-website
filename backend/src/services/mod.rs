@@ -3,6 +3,7 @@
 pub mod achievement;
 pub mod admin_user;
 pub mod alumni;
+pub mod alumni_export;
 pub mod comment;
 pub mod fun_game;
 pub mod gallery;

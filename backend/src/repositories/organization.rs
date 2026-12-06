@@ -137,6 +137,8 @@ pub struct PublicBoardRow {
     pub full_name: String,
     pub photo_url: Option<String>,
     pub position: String,
+    pub instagram: Option<String>,
+    pub tiktok: Option<String>,
 }
 
 #[derive(Debug, Serialize, sqlx::FromRow)]
@@ -171,7 +173,7 @@ pub async fn public_board(
     sqlx::query_as(concat!(
         "SELECT p.unit_id, mb.id AS member_id, mb.full_name,",
         photo_url!(),
-        ", p.name AS position",
+        ", p.name AS position, mb.instagram, mb.tiktok",
         board_from!(),
         "WHERE b.period_id = $1 AND ($2::bigint IS NULL OR p.unit_id = $2)
          ORDER BY p.sort_order, p.name, lower(mb.full_name), mb.id"

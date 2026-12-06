@@ -262,6 +262,8 @@ function MemberForm({ member, onSaved, onCancel }: { member?: Member; onSaved: (
   const [whatsapp, setWhatsapp] = useState(member?.whatsapp ? `+${member.whatsapp}` : "");
   const [status, setStatus] = useState<MemberStatus>(member?.status ?? "aktif");
   const [graduation, setGraduation] = useState(member?.graduation_year?.toString() ?? "");
+  const [instagram, setInstagram] = useState(member?.instagram ?? "");
+  const [tiktok, setTiktok] = useState(member?.tiktok ?? "");
   const [photo, setPhoto] = useState<PickedPhoto>(member?.photo_id && member.photo_url ? { id: member.photo_id, url: member.photo_url } : null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -281,6 +283,8 @@ function MemberForm({ member, onSaved, onCancel }: { member?: Member; onSaved: (
       photo_id: photo?.id ?? null,
       status,
       graduation_year: status === "alumni" ? toYear(graduation) : null,
+      instagram: instagram.trim() || null,
+      tiktok: tiktok.trim() || null,
     };
     setBusy(true);
     setError(null);
@@ -320,6 +324,24 @@ function MemberForm({ member, onSaved, onCancel }: { member?: Member; onSaved: (
             WhatsApp <span className="font-normal text-abu">(boleh kosong)</span>
           </label>
           <input id={`${id}-wa`} type="tel" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} maxLength={20} autoComplete="off" className={fieldClass} />
+        </div>
+        <div className="sm:col-span-2">
+          <p className="font-semibold">Media sosial di kartu situs</p>
+          <p className="text-[14px] text-abu">Tampil di balik kartu atlet dan pengurus. Isi hanya bila orangnya setuju. Boleh username, @username, atau tautan profil.</p>
+          <div className="mt-2 grid gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor={`${id}-ig`} className="font-semibold">
+                Instagram <span className="font-normal text-abu">(boleh kosong)</span>
+              </label>
+              <input id={`${id}-ig`} value={instagram} onChange={(e) => setInstagram(e.target.value)} maxLength={120} autoComplete="off" placeholder="username" className={fieldClass} />
+            </div>
+            <div>
+              <label htmlFor={`${id}-tt`} className="font-semibold">
+                TikTok <span className="font-normal text-abu">(boleh kosong)</span>
+              </label>
+              <input id={`${id}-tt`} value={tiktok} onChange={(e) => setTiktok(e.target.value)} maxLength={120} autoComplete="off" placeholder="username" className={fieldClass} />
+            </div>
+          </div>
         </div>
         {member && member.status !== "alumni" && (
           <fieldset>

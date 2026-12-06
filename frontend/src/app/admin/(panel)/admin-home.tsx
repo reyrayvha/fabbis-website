@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useAdmin } from "@/components/admin/admin-shell";
-import { type Admin, ACHIEVEMENT_ROLES, REFEREE_ROLES, REGISTRATION_ROLES, ROLE_LABEL, api, canAccess } from "@/lib/api";
-import type { AdminCommentPage, AdminNewsItem, AdminRefereePage, AdminRegistrationList, Paged } from "@/lib/types";
+import { type Admin, ACHIEVEMENT_ROLES, ALUMNI_ROLES, REFEREE_ROLES, REGISTRATION_ROLES, ROLE_LABEL, api, canAccess } from "@/lib/api";
+import type { AdminAlumniPage, AdminCommentPage, AdminNewsItem, AdminRefereePage, AdminRegistrationList, Paged } from "@/lib/types";
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 const RECENT_LIMIT = 50;
@@ -21,6 +21,9 @@ function checksFor(admin: Admin): Check[] {
       { key: "daftar", label: "Pendaftar baru", href: "/admin/pendaftaran", load: async () => ({ n: (await reg()).counts.terdaftar }) },
       { key: "hadir", label: "Hadir TE, siap jadi anggota", href: "/admin/pendaftaran", load: async () => ({ n: (await reg()).counts.hadir_te }) },
     );
+  }
+  if (canAccess(admin.role, ALUMNI_ROLES)) {
+    list.push({ key: "alumni", label: "Alumni menunggu dicek", href: "/admin/alumni?tab=menunggu", load: async () => ({ n: (await api<AdminAlumniPage>("/admin/alumni?status=menunggu&per_page=1")).pending }) });
   }
   if (canAccess(admin.role, REFEREE_ROLES)) {
     list.push({ key: "wasit", label: "Permintaan wasit menunggu", href: "/admin/wasit", load: async () => ({ n: (await api<AdminRefereePage>("/admin/referee-requests?per_page=1")).counts.menunggu }) });

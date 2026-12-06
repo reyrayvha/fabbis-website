@@ -1,6 +1,6 @@
 // Keluarga FABBIS: atlet dan pengurus digabung, satu orang satu kartu (dicocokkan lewat id anggota).
 import { EX_OFFICIO, badgeOf, isLead } from "./organization";
-import { POSITION_LABEL, type Athlete, type Unit } from "./types";
+import { POSITION_LABEL, type Athlete, type Socials, type Unit } from "./types";
 
 /** Kelompok saringan: "atlet" atau kode unit. */
 export type FamilyCard = {
@@ -13,9 +13,11 @@ export type FamilyCard = {
   badge?: string;
   sub?: string;
   number: number | null;
+  /** Media sosial untuk sisi belakang kartu. */
+  socials: Socials;
 };
 
-type Draft = { id: number; name: string; photo: string | null; roles: string[]; leadBadge?: string; athlete?: Athlete };
+type Draft = { id: number; name: string; photo: string | null; roles: string[]; leadBadge?: string; athlete?: Athlete; socials: Socials };
 
 /**
  * Urutan: Ex-officio, lalu bidang menurut urutan unit (pimpinan dulu, sesuai urutan API), lalu atlet lainnya.
@@ -30,7 +32,7 @@ export function buildFamily(athletes: Athlete[], units: Unit[], withUnit = true)
     for (const p of unit.board) {
       let d = byId.get(p.member_id);
       if (!d) {
-        d = { id: p.member_id, name: p.full_name, photo: p.photo_url, roles: [] };
+        d = { id: p.member_id, name: p.full_name, photo: p.photo_url, roles: [], socials: { instagram: p.instagram, tiktok: p.tiktok } };
         byId.set(p.member_id, d);
         order.push(d);
       }
@@ -43,7 +45,7 @@ export function buildFamily(athletes: Athlete[], units: Unit[], withUnit = true)
   for (const a of athletes) {
     let d = byId.get(a.id);
     if (!d) {
-      d = { id: a.id, name: a.full_name, photo: a.photo_url, roles: [] };
+      d = { id: a.id, name: a.full_name, photo: a.photo_url, roles: [], socials: { instagram: a.instagram, tiktok: a.tiktok } };
       byId.set(a.id, d);
       order.push(d);
     }
@@ -60,5 +62,6 @@ export function buildFamily(athletes: Athlete[], units: Unit[], withUnit = true)
     badge: d.leadBadge ?? d.athlete?.position,
     sub: d.athlete?.major,
     number: d.athlete?.jersey_number ?? null,
+    socials: d.socials,
   }));
 }

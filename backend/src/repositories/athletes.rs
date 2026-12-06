@@ -24,6 +24,9 @@ pub struct PublicAthlete {
     pub position: BasketPosition,
     pub major: String,
     pub jersey_number: Option<i16>,
+    /// Username tanpa @, untuk sisi belakang kartu (sejak 2026-12-06).
+    pub instagram: Option<String>,
+    pub tiktok: Option<String>,
 }
 
 #[derive(Debug, Serialize, sqlx::FromRow)]
@@ -66,7 +69,7 @@ pub async fn list_public(db: &PgPool, period_id: i64) -> sqlx::Result<Vec<Public
     sqlx::query_as(concat!(
         "SELECT mb.id, mb.full_name,",
         photo_url!(),
-        ", a.position, mb.major, a.jersey_number",
+        ", a.position, mb.major, a.jersey_number, mb.instagram, mb.tiktok",
         athlete_from!(),
         "WHERE a.period_id = $1 ORDER BY a.position, lower(mb.full_name), mb.id"
     ))

@@ -81,7 +81,7 @@ export function CommentAdmin() {
     <div className="max-w-[960px]">
       <h1 className="display text-[48px]">Komentar</h1>
       <p className="max-w-[62ch] text-abu">
-        Komentar pengunjung di berita langsung tampil di situs. Sembunyikan komentar yang tidak pantas; yang disembunyikan tetap tersimpan di sini, bisa ditampilkan lagi atau dihapus permanen.
+        Komentar pengunjung di berita langsung tampil di situs. Komentar yang tidak pantas bisa langsung dihapus, atau disembunyikan dulu supaya tetap tersimpan di sini dan bisa ditampilkan lagi.
       </p>
 
       <div role="group" aria-label="Saring status" className="mt-6 flex flex-wrap gap-2">
@@ -149,11 +149,9 @@ export function CommentAdmin() {
                         Sembunyikan
                       </button>
                     )}
-                    {c.status === "ditolak" && (
-                      <button type="button" disabled={busy !== null} onClick={() => remove(c)} className="rounded-lg px-3 py-1.5 text-[15px] font-semibold text-abu hover:text-merah disabled:opacity-60">
-                        {busy === c.id ? "Menghapus…" : "Hapus permanen"}
-                      </button>
-                    )}
+                    <button type="button" disabled={busy !== null} onClick={() => remove(c)} className="rounded-lg px-3 py-1.5 text-[15px] font-semibold text-abu hover:text-merah disabled:opacity-60">
+                      {busy === c.id ? "Menghapus…" : "Hapus"}
+                    </button>
                   </div>
                 </li>
               ))}

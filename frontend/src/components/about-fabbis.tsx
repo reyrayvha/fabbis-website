@@ -14,27 +14,30 @@ export function AboutFabbis({ intro, story, vision }: { intro: ReactNode; story:
       <ComicSticker jenis="pow" kata="WOW!" className="top-6 right-[3%] rotate-6" depth={22} />
       <ComicSticker jenis="titik" className="bottom-8 -left-8" depth={-18} />
       <div aria-hidden="true" className="halftone absolute inset-0 [--ht:rgb(209_7_0/0.12)] [mask-image:linear-gradient(200deg,#000,transparent_55%)]" />
-      <div className="wrap relative grid items-start gap-x-14 gap-y-14 py-24 lg:grid-cols-[0.9fr_1.1fr]">
-        <div data-fx="reveal">
+      <div className="wrap relative grid items-start gap-x-14 gap-y-14 pt-10 pb-24 lg:grid-cols-[0.9fr_1.1fr]">
+        <div>
+          {/* Tanpa efek muncul: label ini yang mengintip di bawah lapangan pembuka, tanda masih ada isi di bawah. */}
           <p className="display mb-4 inline-block -rotate-2 border-[3px] border-arang bg-emas px-3 py-1 text-[20px] shadow-[5px_5px_0_var(--color-arang)]">Kenalan dulu!</p>
-          <h2 id="judul-tentang" className="display -skew-x-6 text-[clamp(56px,8vw,112px)] leading-[0.85]">
-            Apa itu
-            <br />
-            <span className="text-merah [text-shadow:5px_5px_0_var(--color-arang)]">FABBIS?</span>
-          </h2>
+          <div data-fx="reveal">
+            <h2 id="judul-tentang" className="display -skew-x-6 text-[clamp(56px,8vw,112px)] leading-[0.85]">
+              Apa itu
+              <br />
+              <span className="text-merah [text-shadow:5px_5px_0_var(--color-arang)]">FABBIS?</span>
+            </h2>
 
-          <div className="mt-8 flex items-center gap-4 rounded-2xl border-4 border-arang bg-blush p-4 shadow-[6px_6px_0_var(--color-arang)]">
-            <span className="display grid size-16 shrink-0 place-items-center rounded-xl bg-merah text-[26px] text-white">FB</span>
-            <p className="text-[17px] leading-snug">
-              <strong className="display block text-[26px] leading-none">Family of Basketball</strong>
-              Nama kami artinya keluarga, bukan sekadar tim.
-            </p>
+            <div className="mt-8 flex items-center gap-4 rounded-2xl border-4 border-arang bg-blush p-4 shadow-[6px_6px_0_var(--color-arang)]">
+              <span className="display grid size-16 shrink-0 place-items-center rounded-xl bg-merah text-[26px] text-white">FB</span>
+              <p className="text-[17px] leading-snug">
+                <strong className="display block text-[26px] leading-none">Family of Basketball</strong>
+                Nama kami artinya keluarga, bukan sekadar tim.
+              </p>
+            </div>
+
+            <div className="mt-7 max-w-[34em] text-[18px] leading-relaxed">{story}</div>
           </div>
-
-          <div className="mt-7 max-w-[34em] text-[18px] leading-relaxed">{story}</div>
         </div>
 
-        <ol data-fx="stagger" className="grid gap-5 sm:grid-cols-2">
+        <ol data-fx="stagger" className="grid gap-5 sm:grid-cols-2 lg:mt-14">
           <Panel no={1} title="Siapa kami" className="bg-merah text-white sm:col-span-2" art={<ArtTim />}>
             {intro}
           </Panel>
@@ -58,7 +61,7 @@ export function AboutFabbis({ intro, story, vision }: { intro: ReactNode; story:
 
 function Panel({ no, title, art, className, children }: { no: number; title: string; art: React.ReactNode; className: string; children: React.ReactNode }) {
   return (
-    <li className={`relative flex min-h-[220px] flex-col overflow-hidden rounded-[14px] border-4 border-arang shadow-[8px_8px_0_var(--color-arang)] transition duration-300 hover:-translate-y-1 hover:-rotate-1 ${className}`}>
+    <li className={`relative flex min-h-[220px] flex-col overflow-hidden rounded-[14px] border-4 border-arang shadow-[8px_8px_0_var(--color-arang)] transition-[translate,rotate] duration-300 hover:-translate-y-1 hover:-rotate-1 ${className}`}>
       <div aria-hidden="true" className="halftone absolute inset-0 [--ht:rgb(0_0_0/0.14)] [mask-image:radial-gradient(circle_at_85%_30%,#000,transparent_60%)]" />
       {/* Kotak keterangan komik di pojok */}
       <p className="relative self-start border-r-4 border-b-4 border-arang bg-white px-3 py-1 text-arang">

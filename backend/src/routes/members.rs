@@ -86,6 +86,10 @@ pub struct CreateInput {
     status: Option<MemberStatus>,
     #[serde(default)]
     graduation_year: Option<i32>,
+    #[serde(default)]
+    instagram: Option<String>,
+    #[serde(default)]
+    tiktok: Option<String>,
 }
 
 pub async fn create(
@@ -107,6 +111,8 @@ pub async fn create(
             cohort_year: input.cohort_year,
             whatsapp: input.whatsapp.as_deref(),
             graduation_year: input.graduation_year,
+            instagram: input.instagram.as_deref(),
+            tiktok: input.tiktok.as_deref(),
         },
         OffsetDateTime::now_utc().year(),
     )?;
@@ -137,6 +143,10 @@ pub struct UpdateInput {
     status: Option<MemberStatus>,
     #[serde(default, deserialize_with = "double_option")]
     graduation_year: Option<Option<i32>>,
+    #[serde(default, deserialize_with = "double_option")]
+    instagram: Option<Option<String>>,
+    #[serde(default, deserialize_with = "double_option")]
+    tiktok: Option<Option<String>>,
 }
 
 pub async fn update(
@@ -151,6 +161,8 @@ pub async fn update(
     check_status_change(&current, status)?;
     let nim = input.nim.unwrap_or(current.nim);
     let whatsapp = input.whatsapp.unwrap_or(current.whatsapp);
+    let instagram = input.instagram.unwrap_or(current.instagram);
+    let tiktok = input.tiktok.unwrap_or(current.tiktok);
     let clean = validate(
         &RawMember {
             nim: nim.as_deref(),
@@ -163,6 +175,8 @@ pub async fn update(
             graduation_year: input
                 .graduation_year
                 .unwrap_or(current.graduation_year.map(i32::from)),
+            instagram: instagram.as_deref(),
+            tiktok: tiktok.as_deref(),
         },
         OffsetDateTime::now_utc().year(),
     )?;
