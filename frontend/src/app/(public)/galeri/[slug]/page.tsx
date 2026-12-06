@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense, cache } from "react";
-import { Photo } from "@/components/photo";
+import { AlbumPhotos } from "@/components/album-photos";
 import { ShareButtons } from "@/components/share-buttons";
 import { formatDate } from "@/lib/format";
 import { serverGet } from "@/lib/server-api";
@@ -74,25 +74,7 @@ async function Album({ params }: { params: PageProps<"/galeri/[slug]">["params"]
 
       <div className="rounded-t-[32px] bg-white">
         <div className="wrap pt-10 pb-28">
-          <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(280px,100%),1fr))] gap-5">
-            {album.photos.map((p, i) => (
-              <li key={p.url}>
-                <figure>
-                  <a href={p.url} target="_blank" rel="noopener" className="group block overflow-hidden rounded-[14px] border-4 border-arang">
-                    <Photo
-                      src={p.url}
-                      alt={p.caption ?? `Foto ${i + 1} dari ${album.photos.length}, ${album.title}`}
-                      label=""
-                      className="aspect-[4/3] transition-transform duration-500 group-hover:scale-[1.03]"
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    />
-                    <span className="sr-only"> (buka ukuran penuh di tab baru)</span>
-                  </a>
-                  {p.caption && <figcaption className="mt-2 text-[15px]">{p.caption}</figcaption>}
-                </figure>
-              </li>
-            ))}
-          </ul>
+          <AlbumPhotos title={album.title} photos={album.photos} />
           <div className="mt-12 border-t-2 border-garis pt-8">
             <ShareButtons title={album.title} heading="Bagikan album ini" />
           </div>

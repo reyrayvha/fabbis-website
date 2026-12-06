@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { FlipCard } from "@/components/flip-card";
 import { HeroCard } from "@/components/hero-card";
 import { ScrollFx } from "@/components/scroll-fx";
+import { UnitTiles } from "@/components/unit-tiles";
 import { loadAthletes } from "@/lib/athletes";
 import { buildFamily } from "@/lib/family";
 import { UNIT_CODES, loadOrganization, loadUnit } from "@/lib/organization";
@@ -71,8 +72,19 @@ async function BidangContent({ params }: { params: PageProps<"/pengurus/[kode]">
 
   return (
     <>
-      <section aria-labelledby="judul-bidang" className="overflow-hidden bg-merah text-white">
-        <div className="wrap pt-12 pb-18">
+      <section aria-labelledby="judul-bidang" className="relative isolate overflow-hidden bg-merah text-white">
+        <div aria-hidden="true" className="halftone absolute inset-0 -z-10 [--ht:rgb(255_255_255/0.16)] [--ht-mask:linear-gradient(240deg,#000,transparent_55%)]" />
+        <div className="wrap relative pt-12 pb-18">
+          {cards.length > 0 && (
+            <p className="absolute top-14 right-[max(20px,4vw)] hidden rotate-6 lg:block">
+              <span className="grid size-44 place-items-center rounded-full border-[6px] border-arang bg-emas text-center text-arang shadow-[8px_8px_0_var(--color-arang)]">
+                <span>
+                  <span className="display block text-[76px] leading-[0.8]">{cards.length}</span>
+                  <span className="display block text-[20px] leading-none">orang di tim</span>
+                </span>
+              </span>
+            </p>
+          )}
           <Link href="/#keluarga" className="inline-block py-2.5 font-semibold underline decoration-emas decoration-2 underline-offset-[6px]">
             Keluarga FABBIS
           </Link>
@@ -106,8 +118,8 @@ async function BidangContent({ params }: { params: PageProps<"/pengurus/[kode]">
 
       {cards.length > 0 && (
         <section aria-labelledby="judul-orang" className="wrap pt-24">
-          <h2 id="judul-orang" className="display mb-8 inline-block rounded-lg bg-white px-3 py-1 text-[clamp(48px,6vw,88px)] leading-[0.9]">
-            Tim {unit.short_name}
+          <h2 id="judul-orang" className="display mb-10 inline-block -skew-x-6 border-4 border-arang bg-merah px-4 py-1.5 text-[clamp(44px,6vw,80px)] leading-[0.9] text-white shadow-[6px_6px_0_var(--color-arang)]">
+            <span className="block skew-x-6">Tim {unit.short_name}</span>
           </h2>
           <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(230px,100%),1fr))] gap-6">
             {cards.map((c, i) => (
@@ -124,18 +136,13 @@ async function BidangContent({ params }: { params: PageProps<"/pengurus/[kode]">
       <div className="pt-24" />
 
       {others.length > 0 && (
-        <section aria-labelledby="judul-lain" className="bg-blush">
-          <div className="wrap py-18">
-            <h2 id="judul-lain" className="display mb-6 text-[clamp(40px,5vw,64px)] leading-[0.9]">
+        <section aria-labelledby="judul-lain" className="relative isolate overflow-hidden bg-blush">
+          <div aria-hidden="true" className="halftone absolute inset-0 -z-10 [--ht:rgb(209_7_0/0.14)] [--ht-mask:linear-gradient(200deg,#000,transparent_50%)]" />
+          <div className="wrap py-20">
+            <h2 id="judul-lain" className="display mb-8 text-[clamp(40px,5vw,64px)] leading-[0.9]">
               Bidang lainnya
             </h2>
-            <nav aria-label="Bidang lainnya" data-fx="stagger" className="flex flex-wrap gap-2.5">
-              {others.map((u) => (
-                <Link key={u.code} href={`/pengurus/${u.code}`} className="inline-flex min-h-12 items-center rounded-full border-[1.5px] border-garis bg-white px-5.5 font-semibold transition-colors hover:border-arang hover:bg-arang hover:text-white">
-                  {u.short_name}
-                </Link>
-              ))}
-            </nav>
+            <UnitTiles units={others} label="Bidang lainnya" />
           </div>
         </section>
       )}

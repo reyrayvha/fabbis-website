@@ -98,9 +98,38 @@ body {
   inherits: false;
   initial-value: 1.6px;
 }
+/*
+ * Titik halftone. Elemennya hanya wadah (dipotong oleh --ht-mask bila diisi) yang memegang cahaya mouse;
+ * titiknya digambar di ::before, dan ::after berisi titik yang "terdorong" ke tepi lingkaran mouse.
+ * Saat mouse di atasnya, ScrollFx mengisi --mx/--my dan data-ht="on": --ht-hole membesar, titik di tengah
+ * lingkaran hilang, titik di tepinya membesar, dan cahaya lembut muncul (lihat scroll-fx.tsx).
+ */
+@property --ht-hole {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
 @utility halftone {
-  background-image: radial-gradient(circle at center, var(--ht, rgb(209 7 0 / 0.55)) var(--ht-r), transparent calc(var(--ht-r) + 0.6px));
+  mask-image: var(--ht-mask, none);
+  background-image: radial-gradient(circle at var(--mx, -999px) var(--my, -999px), var(--ht-glow, rgb(255 250 232 / 0.85)), rgb(255 250 232 / 0.3) calc(var(--ht-hole) * 0.6), transparent calc(var(--ht-hole) * 1.6));
+  transition: --ht-hole 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.halftone[data-ht="on"] { --ht-hole: 110px; }
+.halftone::before,
+.halftone::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
   background-size: 9px 9px;
+}
+.halftone::before {
+  background-image: radial-gradient(circle at center, var(--ht, rgb(209 7 0 / 0.55)) var(--ht-r), transparent calc(var(--ht-r) + 0.6px));
+  mask-image: radial-gradient(circle at var(--mx, -999px) var(--my, -999px), transparent calc(var(--ht-hole) * 0.55), #000 var(--ht-hole));
+}
+.halftone::after {
+  background-image: radial-gradient(circle at center, var(--ht, rgb(209 7 0 / 0.55)) calc(var(--ht-r) + 1.6px), transparent calc(var(--ht-r) + 2.2px));
+  mask-image: radial-gradient(circle at var(--mx, -999px) var(--my, -999px), transparent calc(var(--ht-hole) * 0.55), #000 calc(var(--ht-hole) * 0.9), #000 calc(var(--ht-hole) * 1.05), transparent calc(var(--ht-hole) * 1.45));
 }
 /* Titik bergerak terus tanpa scroll: bergeser satu petak (mulus berulang) dan membesar-mengecil. */
 @keyframes halftone-geser {
@@ -111,7 +140,8 @@ body {
   to { --ht-r: 2.2px; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .halftone { animation: halftone-geser 2.4s linear infinite, halftone-napas 2.2s ease-in-out infinite alternate; }
+  .halftone::before,
+  .halftone::after { animation: halftone-geser 2.4s linear infinite, halftone-napas 2.2s ease-in-out infinite alternate; }
 }
 /* Sinar komik di latar Jejak prestasi, berputar sangat pelan. */
 @keyframes sinar-putar {
@@ -225,4 +255,12 @@ body {
 }
 @keyframes pesan-jalan {
   to { transform: translateX(-50%); }
+}
+
+/* Foto di penampil layar penuh muncul membesar sedikit saat dibuka atau diganti. */
+@keyframes foto-muncul {
+  from { opacity: 0; scale: 0.96; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .foto-muncul { animation: foto-muncul 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
 }

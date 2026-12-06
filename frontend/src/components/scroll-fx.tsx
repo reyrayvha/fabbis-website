@@ -14,6 +14,7 @@ import { gsap, MOTION_OK, ScrollTrigger, useGSAP } from "@/lib/gsap";
  * Efek mouse (hanya perangkat bermouse), lewat satu pendengar di document supaya isi yang dimuat belakangan ikut:
  *  data-tilt          elemen miring sedikit ke arah mouse (tilt 3D)
  *  data-mouse         area (section); stiker di dalamnya bergeser sejauh data-depth px mengikuti mouse
+ *  .halftone          latar titik; di bawah mouse muncul cahaya dan titiknya tersingkir ke tepi (globals.css)
  *
  * Pasang <ScrollFx /> di akhir tiap halaman (bukan di layout). Halaman di-hydrate terpisah dari layout,
  * jadi efek ini harus menunggu halamannya hidup dulu; kalau tidak, React melihat gaya GSAP dan protes (hydration mismatch).
@@ -80,7 +81,7 @@ function hydrated(el: Element) {
   return Object.keys(el).some((k) => k.startsWith("__reactFiber$"));
 }
 
-/** Tilt 3D untuk [data-tilt] dan parallax mouse untuk stiker di [data-mouse]. Mengembalikan pembersih. */
+/** Tilt 3D untuk [data-tilt], parallax mouse untuk stiker di [data-mouse], dan cahaya di latar .halftone. Mengembalikan pembersih. */
 function mouseFx() {
   type Move = { x: (v: number) => void; y: (v: number) => void; depth: number };
   const tilts = new WeakMap<HTMLElement, { rx: (v: number) => void; ry: (v: number) => void }>();
@@ -112,10 +113,28 @@ function mouseFx() {
     return m;
   };
 
+  /** Latar titik di bawah mouse mendapat posisi mouse (--mx/--my) dan data-ht="on"; yang lain dilepas. */
+  const halftones = (x: number | null, y: number | null) => {
+    document.querySelectorAll<HTMLElement>(".halftone").forEach((el) => {
+      if (!hydrated(el)) return;
+      const r = el.getBoundingClientRect();
+      const inside = x !== null && y !== null && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+      if (inside) {
+        el.style.setProperty("--mx", `${x - r.left}px`);
+        el.style.setProperty("--my", `${y - r.top}px`);
+        el.dataset.ht = "on";
+      } else if (el.dataset.ht) {
+        // Posisi terakhir dibiarkan supaya lingkaran mengecil di tempatnya.
+        delete el.dataset.ht;
+      }
+    });
+  };
+
   const update = () => {
     frame = 0;
     const e = last;
     if (!e) return;
+    halftones(e.clientX, e.clientY);
     const target = e.target instanceof Element ? e.target : null;
 
     const found = target?.closest<HTMLElement>("[data-tilt]") ?? null;
@@ -152,6 +171,7 @@ function mouseFx() {
   };
   const leave = () => {
     last = null;
+    halftones(null, null);
     if (tilted) {
       const t = tiltOf(tilted);
       t.rx(0);
@@ -162,11 +182,17 @@ function mouseFx() {
     area = null;
   };
 
+  // Saat halaman di-scroll tanpa menggerakkan mouse, latar di bawah mouse berganti: hitung ulang.
+  const scroll = () => {
+    if (last && !frame) frame = requestAnimationFrame(update);
+  };
   document.addEventListener("pointermove", move, { passive: true });
+  window.addEventListener("scroll", scroll, { passive: true });
   document.documentElement.addEventListener("pointerleave", leave);
   return () => {
     cancelAnimationFrame(frame);
     document.removeEventListener("pointermove", move);
+    window.removeEventListener("scroll", scroll);
     document.documentElement.removeEventListener("pointerleave", leave);
   };
 }

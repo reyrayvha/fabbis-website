@@ -146,7 +146,8 @@ Login sebagai KOMINFO. Siapkan 3–4 gambar contoh (bukan foto orang asli).
 - [ ] J1. Menu **Galeri**: buat album baru (judul, tanggal kegiatan), boleh ditautkan ke berita dari bagian C. Harapan: album masuk daftar, tetapi belum tampil di `/galeri` karena belum berfoto.
 - [ ] J2. **Tambah foto**: pilih beberapa gambar sekaligus, ditambah satu file bukan gambar. Harapan: gambar masuk, file lain dilewati dengan pesan.
 - [ ] J3. Isi keterangan satu foto, **Jadikan sampul** foto lain, lalu **Lepas foto** satu foto. Harapan: perubahan tersimpan.
-- [ ] J4. Buka `/galeri`, album tadi, dan galeri di Beranda (geser, klik, panah keyboard). Harapan: sampul sesuai pilihan, keterangan tampil, tautan berita bisa diklik.
+- [ ] J4. Buka `/galeri`, album tadi, dan galeri di Beranda (scroll, tombol panah bulat, panah keyboard). Harapan: sampul sesuai pilihan, keterangan tampil, tautan berita bisa diklik.
+- [ ] J4a. Klik satu foto di galeri Beranda dan di halaman album. Harapan: foto terbuka layar penuh; panah bulat, panah keyboard, dan geser jari (ponsel) pindah foto; Escape, tombol ×, atau klik latar gelap menutup.
 - [ ] J5. **Hapus album**. Harapan: hilang dari situs.
 
 ## K. Alumni dan demisioner

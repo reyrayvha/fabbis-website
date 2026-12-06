@@ -13,7 +13,7 @@ export function AboutFabbis({ intro, story, vision }: { intro: ReactNode; story:
     <section id="tentang" aria-labelledby="judul-tentang" data-mouse className="relative isolate scroll-mt-20 overflow-hidden border-y-[6px] border-arang bg-white">
       <ComicSticker jenis="pow" kata="WOW!" className="top-6 right-[3%] rotate-6" depth={22} />
       <ComicSticker jenis="titik" className="bottom-8 -left-8" depth={-18} />
-      <div aria-hidden="true" className="halftone absolute inset-0 [--ht:rgb(209_7_0/0.12)] [mask-image:linear-gradient(200deg,#000,transparent_55%)]" />
+      <div aria-hidden="true" className="halftone absolute inset-0 [--ht:rgb(209_7_0/0.12)] [--ht-mask:linear-gradient(200deg,#000,transparent_55%)]" />
       <div className="wrap relative grid items-start gap-x-14 gap-y-14 pt-10 pb-24 lg:grid-cols-[0.9fr_1.1fr]">
         <div>
           {/* Tanpa efek muncul: label ini yang mengintip di bawah lapangan pembuka, tanda masih ada isi di bawah. */}
@@ -62,7 +62,7 @@ export function AboutFabbis({ intro, story, vision }: { intro: ReactNode; story:
 function Panel({ no, title, art, className, children }: { no: number; title: string; art: React.ReactNode; className: string; children: React.ReactNode }) {
   return (
     <li className={`relative flex min-h-[220px] flex-col overflow-hidden rounded-[14px] border-4 border-arang shadow-[8px_8px_0_var(--color-arang)] transition-[translate,rotate] duration-300 hover:-translate-y-1 hover:-rotate-1 ${className}`}>
-      <div aria-hidden="true" className="halftone absolute inset-0 [--ht:rgb(0_0_0/0.14)] [mask-image:radial-gradient(circle_at_85%_30%,#000,transparent_60%)]" />
+      <div aria-hidden="true" className="halftone absolute inset-0 [--ht:rgb(0_0_0/0.14)] [--ht-mask:radial-gradient(circle_at_85%_30%,#000,transparent_60%)]" />
       {/* Kotak keterangan komik di pojok */}
       <p className="relative self-start border-r-4 border-b-4 border-arang bg-white px-3 py-1 text-arang">
         <span className="display text-[20px] leading-none">
