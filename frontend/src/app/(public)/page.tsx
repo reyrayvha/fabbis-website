@@ -7,18 +7,19 @@ import { GalleryCoverflow } from "@/components/gallery-coverflow";
 import { Hero } from "@/components/hero";
 import { JoinCard } from "@/components/join-card";
 import { ComicSticker } from "@/components/comic-sticker";
-import { FamilySection } from "@/components/family-section";
+import { CardCarousel } from "@/components/card-carousel";
+import { MessageMarquee } from "@/components/message-marquee";
 import { NewsLead, NewsPanel } from "@/components/news-card";
 import { ScrollFx } from "@/components/scroll-fx";
 import { describeRegistration, getRegistrationStatus } from "@/lib/registration-status";
 import { loadAthletes } from "@/lib/athletes";
-import { buildFamily, familyFilters } from "@/lib/family";
+import { buildFamily } from "@/lib/family";
 import { loadOrganization } from "@/lib/organization";
 import { paragraphs } from "@/lib/format";
 import { DEFAULT_INTRO, loadAbout, loadSettings } from "@/lib/site";
 import { dayName, nextSession, timeRange } from "@/lib/schedule";
 import { serverGet } from "@/lib/server-api";
-import type { Achievement, FunGame, GalleryHighlight, NewsItem, Paged, RegistrationStatus, Schedule } from "@/lib/types";
+import type { Achievement, FunGame, GalleryHighlight, NewsItem, Paged, PublicMessage, RegistrationStatus, Schedule } from "@/lib/types";
 
 // Satu permintaan jadwal dipakai bersama oleh kartu "Latihan berikutnya" dan daftar jadwal.
 const getSchedules = cache(() => serverGet<Schedule[]>("/schedules"));
@@ -144,6 +145,30 @@ async function HomeFunGames() {
   );
 }
 
+/** Pesan dan kesan berjalan di paling bawah Beranda (paling banyak 24 terbaru). */
+async function HomeMessages() {
+  let messages: PublicMessage[];
+  try {
+    messages = (await serverGet<{ data: PublicMessage[] }>("/alumni-messages"))?.data ?? [];
+  } catch {
+    return <p className="wrap mt-10 text-abu">Pesan sedang tidak bisa dimuat.</p>;
+  }
+  return (
+    <>
+      {messages.length > 0 && (
+        <div className="mt-10">
+          <MessageMarquee messages={messages.slice(0, 24)} />
+        </div>
+      )}
+      <div className="wrap mt-10">
+        <Link href="/alumni#pesan" className="komik blok inline-flex min-h-12 items-center px-5 font-bold transition hover:-translate-y-0.5 hover:bg-emas">
+          {messages.length > 0 ? "Tulis pesanmu" : "Jadi yang pertama menulis pesan"}
+        </Link>
+      </div>
+    </>
+  );
+}
+
 /** Foto pilihan dari album terbaru (paling banyak 3 per album). */
 async function GalleryHighlights() {
   let items: GalleryHighlight[];
@@ -211,14 +236,14 @@ async function FamilyPeriod() {
   return period ? ` ${period}` : null;
 }
 
-/** Atlet dan pengurus dalam satu deret kartu bersaring; satu orang satu kartu. */
+/** Atlet dan pengurus dalam satu deret kartu tanpa saringan; satu orang satu kartu. */
 async function HomeFamily() {
   const [athletes, org] = await Promise.all([loadAthletes(), loadOrganization()]);
   if (!athletes && !org) return <p className="rounded-2xl border-2 border-dashed border-garis bg-white/80 p-8 text-abu">Keluarga FABBIS sedang tidak bisa dimuat.</p>;
   const units = org?.units ?? [];
   const cards = buildFamily(athletes?.data ?? [], units);
   if (cards.length === 0) return <p className="rounded-2xl border-2 border-dashed border-garis bg-white/80 p-8 font-semibold">Atlet dan pengurus periode ini segera diumumkan.</p>;
-  return <FamilySection cards={cards} filters={familyFilters(cards, units)} period={athletes?.period ?? org?.period ?? ""} />;
+  return <CardCarousel cards={cards} period={athletes?.period ?? org?.period ?? ""} more={{ href: "/tentang#bidang", label: "Kenali tiap bidang" }} />;
 }
 
 /** Status pendaftaran, atau null bila backend sedang tidak bisa dihubungi. */
@@ -237,7 +262,7 @@ async function RegistrationRibbon() {
   const info = describeRegistration(status);
   if (info.phase !== "buka") return null;
   return (
-    <aside aria-label="Pendaftaran anggota" className="border-b-4 border-arang bg-merah text-white">
+    <aside aria-label="Pendaftaran anggota" className="border-b-4 border-arang bg-merah pt-[84px] text-white">
       <div className="wrap flex flex-wrap items-center justify-between gap-x-8 gap-y-3 py-3">
         <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
           <strong className="display text-[clamp(24px,3vw,32px)] leading-none">Pendaftaran {status.period} dibuka!</strong>
@@ -300,10 +325,13 @@ async function JoinStamp() {
 export default function HomePage() {
   return (
     <>
-      <Suspense fallback={null}>
-        <RegistrationRibbon />
-      </Suspense>
-      <Hero />
+      {/* Ditarik setinggi ruang navbar (84 px, lihat SiteHeader) supaya pil navbar melayang di atas pembuka. */}
+      <div className="-mt-[84px]">
+        <Suspense fallback={null}>
+          <RegistrationRibbon />
+        </Suspense>
+        <Hero />
+      </div>
       <AboutFabbis
         intro={
           <Suspense fallback={DEFAULT_INTRO}>
@@ -466,6 +494,15 @@ export default function HomePage() {
             </Suspense>
           </div>
         </div>
+      </section>
+
+      <section id="kata-mereka" aria-labelledby="judul-kata-mereka" className="relative overflow-hidden bg-blush py-24">
+        <div className="wrap">
+          <SectionTitle id="judul-kata-mereka">Kata mereka</SectionTitle>
+        </div>
+        <Suspense fallback={<div aria-busy="true" aria-label="Memuat pesan" className="mt-10 h-48 animate-pulse bg-white/60 motion-reduce:animate-none" />}>
+          <HomeMessages />
+        </Suspense>
       </section>
 
       <ScrollFx />

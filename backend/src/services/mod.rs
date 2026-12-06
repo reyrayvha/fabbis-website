@@ -8,6 +8,7 @@ pub mod fun_game;
 pub mod gallery;
 pub mod media;
 pub mod member;
+pub mod message;
 pub mod news;
 pub mod organization;
 pub mod password;

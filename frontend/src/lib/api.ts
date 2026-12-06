@@ -17,6 +17,8 @@ import type {
   AchievementInput,
   AdminAchievement,
   AdminCommentPage,
+  AdminMessage,
+  AdminMessagePage,
   AdminRefereePage,
   AdminFunGame,
   FunGameInput,
@@ -375,3 +377,20 @@ export function uploadMedia(file: File): Promise<UploadedMedia> {
   form.append("file", file);
   return api<UploadedMedia>("/admin/media", { method: "POST", body: form });
 }
+
+/** Kirim pesan dan kesan dari situs publik (multipart: full_name, cohort_year, message, website, photo). Langsung tampil. */
+export function sendMessage(form: FormData) {
+  return api<{ status: ReviewStatus }>("/alumni-messages", { method: "POST", body: form });
+}
+
+/** Pesan dan kesan dikelola pengelola alumni: SA, KOMINFO, PAO. */
+export const adminMessages = {
+  list: (status: ReviewStatus | null, page: number, perPage = 25) => {
+    const p = new URLSearchParams({ page: String(page), per_page: String(perPage) });
+    if (status) p.set("status", status);
+    return api<AdminMessagePage>(`/admin/alumni-messages?${p}`);
+  },
+  setStatus: (id: number, status: ReviewStatus) =>
+    api<AdminMessage>(`/admin/alumni-messages/${id}`, { method: "PATCH", body: JSON.stringify({ status }) }),
+  remove: (id: number) => api<void>(`/admin/alumni-messages/${id}`, { method: "DELETE" }),
+};

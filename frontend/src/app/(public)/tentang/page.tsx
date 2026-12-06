@@ -46,7 +46,7 @@ export default function TentangPage() {
         <Vision />
       </Suspense>
 
-      <section aria-labelledby="judul-bidang" className="bg-blush">
+      <section id="bidang" aria-labelledby="judul-bidang" className="scroll-mt-20 bg-blush">
         <div className="wrap py-18">
           <h2 id="judul-bidang" className="display text-[clamp(40px,5vw,64px)] leading-[0.9]">
             Kenali pengurusnya
@@ -131,7 +131,8 @@ async function Vision() {
   if (!vision) return null;
   return (
     <section aria-labelledby="judul-visi" className="border-y-[6px] border-arang bg-arang text-white">
-      <div data-fx="reveal" className="wrap py-20">
+      {/* Tanpa data-fx: isi ini dimuat belakangan, efek scroll yang mengubah gaya sebelum hydration memicu galat. */}
+      <div className="wrap py-20">
         <h2 id="judul-visi" className="display text-[28px] text-emas">
           Visi kami
         </h2>

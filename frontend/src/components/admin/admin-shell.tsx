@@ -37,6 +37,7 @@ const NAV: NavGroup[] = [
       { href: "/admin/atlet", label: "Atlet", roles: ATHLETE_ROLES },
       { href: "/admin/pengurus", label: "Pengurus", roles: [] },
       { href: "/admin/alumni", label: "Alumni", roles: ALUMNI_ROLES },
+      { href: "/admin/pesan", label: "Pesan dan kesan", roles: ALUMNI_ROLES },
     ],
   },
   {

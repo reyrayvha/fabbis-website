@@ -6,6 +6,9 @@ import { Draggable, gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
 import type { FamilyCard } from "@/lib/family";
 import { HeroCard } from "./hero-card";
 
+/** Ruang untuk bayangan komik kartu (8 px) ditambah sedikit jarak di ujung deretan. */
+const SHADOW_ROOM = 12;
+
 /**
  * Deret kartu komik (atlet dan pengurus) yang bisa digeser: seret (mouse) atau swipe (sentuh), dengan inersia,
  * berhenti tepat di kartu. Kartu miring mengikuti kecepatan geser. Tombol panah dan keyboard juga bisa.
@@ -34,7 +37,10 @@ export function CardCarousel({ cards: people, period, more }: { cards: FamilyCar
 
       let snaps: number[] = [];
       const measure = () => {
-        const minX = Math.min(0, viewport.clientWidth - track.scrollWidth);
+        // Batas paling kiri: kartu terakhir berhenti di dalam padding kanan, bayangan kartunya (8 px) ikut terlihat.
+        const pad = getComputedStyle(viewport);
+        const room = viewport.clientWidth - parseFloat(pad.paddingLeft) - parseFloat(pad.paddingRight) - SHADOW_ROOM;
+        const minX = Math.min(0, room - track.scrollWidth);
         // offsetLeft diukur dari pembungkus halaman, jadi dikurangi posisi kartu pertama agar relatif ke deretan.
         const base = cards[0]?.offsetLeft ?? 0;
         snaps = [...new Set(cards.map((c) => Math.max(minX, -(c.offsetLeft - base))))];
@@ -119,6 +125,8 @@ export function CardCarousel({ cards: people, period, more }: { cards: FamilyCar
     <div ref={root}>
       <div
         className={`car-viewport -mx-4 px-4 pt-4 pb-6 outline-none ${ready ? "overflow-hidden" : "overflow-x-auto"}`}
+        data-kiri={active > 0}
+        data-kanan={active < count - 1}
         tabIndex={0}
         role="region"
         aria-roledescription="deret geser"

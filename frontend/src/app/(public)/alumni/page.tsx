@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { MessageBalloon } from "@/components/message-balloon";
+import { MessageForm } from "@/components/message-form";
 import { ScrollFx } from "@/components/scroll-fx";
 import { serverGet } from "@/lib/server-api";
-import type { AlumniList, AlumniPerson } from "@/lib/types";
+import type { AlumniList, AlumniPerson, PublicMessage } from "@/lib/types";
 
 export const metadata: Metadata = {
   title: "Alumni",
@@ -24,6 +26,19 @@ export default function AlumniPage() {
         <div className="wrap pt-10 pb-28">
           <Suspense fallback={<ListSkeleton />}>
             <AlumniResults />
+          </Suspense>
+        </div>
+      </section>
+      <section id="pesan" aria-labelledby="judul-pesan" className="scroll-mt-20 border-t-[6px] border-arang bg-blush">
+        <div className="wrap pt-20 pb-28">
+          <h2 id="judul-pesan" data-fx="slide" className="display text-[clamp(48px,8vw,104px)] leading-[0.9]">
+            Pesan dan kesan
+          </h2>
+          <div className="mt-8">
+            <MessageForm />
+          </div>
+          <Suspense fallback={<ListSkeleton />}>
+            <MessageWall />
           </Suspense>
         </div>
       </section>
@@ -105,6 +120,26 @@ async function AlumniResults() {
         </section>
       )}
     </div>
+  );
+}
+
+/** Semua pesan yang tampil, terbaru dulu, sebagai dinding balon kata. */
+async function MessageWall() {
+  let messages: PublicMessage[];
+  try {
+    messages = (await serverGet<{ data: PublicMessage[] }>("/alumni-messages"))?.data ?? [];
+  } catch {
+    return <p className="mt-12 text-abu">Pesan sedang tidak bisa dimuat.</p>;
+  }
+  if (messages.length === 0) return null;
+  return (
+    <ul className="mt-16 columns-[300px] gap-8">
+      {messages.map((m, i) => (
+        <li key={m.id} className="mb-10 break-inside-avoid">
+          <MessageBalloon m={m} index={i} />
+        </li>
+      ))}
+    </ul>
   );
 }
 
