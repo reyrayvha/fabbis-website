@@ -18,6 +18,11 @@ import type {
   AdminAchievement,
   AdminCommentPage,
   AdminRefereePage,
+  AdminFunGame,
+  FunGameInput,
+  FunGameJoinInput,
+  FunGameJoined,
+  FunGameParticipant,
   AdminRefereeRequest,
   RefereeAccepted,
   RefereeFee,
@@ -246,6 +251,27 @@ export const adminReferees = {
   remove: (id: number) => api<void>(`/admin/referee-requests/${id}`, { method: "DELETE" }),
   fee: () => api<RefereeFee>("/admin/referee-fee"),
   saveFee: (fee: number) => api<RefereeFee>("/admin/referee-fee", { method: "PUT", body: JSON.stringify({ fee_per_referee: fee }) }),
+};
+
+/** Daftar fun game dari situs publik. */
+export function joinFunGame(id: number, input: FunGameJoinInput) {
+  return api<FunGameJoined>(`/fun-games/${id}/participants`, { method: "POST", body: JSON.stringify(input) });
+}
+
+/** Fun game dikelola SA, KOMINFO, Pembinaan. */
+export const FUN_GAME_ROLES: AdminRole[] = ["pembinaan"];
+
+export const adminFunGames = {
+  list: (page: number) => api<Paged<AdminFunGame>>(`/admin/fun-games?page=${page}&per_page=20`),
+  create: (input: FunGameInput) => api<AdminFunGame>("/admin/fun-games", { method: "POST", body: JSON.stringify(input) }),
+  update: (id: number, input: Partial<FunGameInput>) =>
+    api<AdminFunGame>(`/admin/fun-games/${id}`, { method: "PATCH", body: JSON.stringify(input) }),
+  remove: (id: number) => api<void>(`/admin/fun-games/${id}`, { method: "DELETE" }),
+  participants: (id: number) => api<{ data: FunGameParticipant[] }>(`/admin/fun-games/${id}/participants`),
+  removeParticipant: (id: number, participantId: number) =>
+    api<void>(`/admin/fun-games/${id}/participants/${participantId}`, { method: "DELETE" }),
+  link: () => api<{ group_url: string }>("/admin/fun-game-link"),
+  saveLink: (url: string) => api<{ group_url: string }>("/admin/fun-game-link", { method: "PUT", body: JSON.stringify({ group_url: url }) }),
 };
 
 /** Alumni dikelola pengelola anggota: SA, KOMINFO, PAO. */

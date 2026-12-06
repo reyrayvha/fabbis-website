@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense, cache } from "react";
 import { AboutFabbis } from "@/components/about-fabbis";
 import { AchievementCard } from "@/components/achievement-card";
+import { FunGameCard } from "@/components/fun-game-card";
 import { GalleryCoverflow } from "@/components/gallery-coverflow";
 import { Hero } from "@/components/hero";
 import { JoinMap } from "@/components/join-map";
@@ -16,7 +17,7 @@ import { paragraphs } from "@/lib/format";
 import { DEFAULT_INTRO, loadAbout, loadSettings } from "@/lib/site";
 import { dayName, nextSession, timeRange } from "@/lib/schedule";
 import { serverGet } from "@/lib/server-api";
-import type { Achievement, GalleryHighlight, NewsItem, Paged, RegistrationStatus, Schedule } from "@/lib/types";
+import type { Achievement, FunGame, GalleryHighlight, NewsItem, Paged, RegistrationStatus, Schedule } from "@/lib/types";
 
 // Satu permintaan jadwal dipakai bersama oleh kotak "Latihan berikutnya" dan daftar jadwal.
 const getSchedules = cache(() => serverGet<Schedule[]>("/schedules"));
@@ -149,6 +150,37 @@ async function HomeAchievements() {
           {items.map((a) => (
             <li key={a.id}>
               <AchievementCard item={a} />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+/** Dua fun game terdekat. Seluruh bagian disembunyikan bila tidak ada acara atau gagal dimuat. */
+async function HomeFunGames() {
+  let games: FunGame[];
+  try {
+    games = (await serverGet<{ data: FunGame[] }>("/fun-games"))?.data ?? [];
+  } catch {
+    return null;
+  }
+  if (games.length === 0) return null;
+  return (
+    <section aria-labelledby="judul-fun-game" className="overflow-hidden bg-white py-28">
+      <div className="wrap">
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+          <SectionTitle id="judul-fun-game" dir={-1}>Fun game</SectionTitle>
+          <Link href="/fun-game" className="py-2 font-semibold underline decoration-merah decoration-2 underline-offset-[6px] transition-[text-underline-offset] hover:underline-offset-[10px]">
+            Semua fun game
+          </Link>
+        </div>
+        <p className="mb-10 max-w-[62ch] text-[18px]">Main basket santai bareng FABBIS. Terbuka untuk siapa saja, tidak harus anggota.</p>
+        <ul data-fx="stagger" className="grid items-start gap-8 md:grid-cols-2">
+          {games.slice(0, 2).map((g) => (
+            <li key={g.id}>
+              <FunGameCard game={g} />
             </li>
           ))}
         </ul>
@@ -470,6 +502,10 @@ export default function HomePage() {
 
       <Suspense fallback={null}>
         <HomeAchievements />
+      </Suspense>
+
+      <Suspense fallback={null}>
+        <HomeFunGames />
       </Suspense>
 
       <section aria-labelledby="judul-galeri" className="flex min-h-svh flex-col justify-center overflow-hidden bg-arang-2 py-16 text-white">

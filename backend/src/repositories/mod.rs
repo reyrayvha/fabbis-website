@@ -5,6 +5,7 @@ pub mod admin_users;
 pub mod alumni;
 pub mod athletes;
 pub mod comments;
+pub mod fun_games;
 pub mod gallery;
 pub mod media;
 pub mod members;

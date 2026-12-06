@@ -5,6 +5,7 @@ mod alumni;
 mod athletes;
 mod auth;
 mod comments;
+mod fun_games;
 mod gallery;
 mod health;
 mod media;
@@ -86,6 +87,23 @@ pub fn router(state: AppState) -> Router<AppState> {
         .route("/comments", get(comments::list_admin))
         .route("/referee-requests", get(referees::list_admin))
         .route(
+            "/fun-games",
+            get(fun_games::list_admin).post(fun_games::create),
+        )
+        .route(
+            "/fun-games/{id}",
+            patch(fun_games::update).delete(fun_games::remove),
+        )
+        .route("/fun-games/{id}/participants", get(fun_games::participants))
+        .route(
+            "/fun-games/{id}/participants/{participant_id}",
+            delete(fun_games::remove_participant),
+        )
+        .route(
+            "/fun-game-link",
+            get(fun_games::link).put(fun_games::save_link),
+        )
+        .route(
             "/referee-requests/{id}",
             patch(referees::update).delete(referees::remove),
         )
@@ -160,6 +178,11 @@ pub fn router(state: AppState) -> Router<AppState> {
         .route("/alumni", get(alumni::list_public))
         .route("/achievements", get(achievements::list_public))
         .route("/referee-fee", get(referees::fee_public))
+        .route("/fun-games", get(fun_games::list_public))
+        .route(
+            "/fun-games/{id}/participants",
+            post(fun_games::register).layer(DefaultBodyLimit::max(16 * 1024)),
+        )
         .route(
             "/referee-requests",
             post(referees::create).layer(DefaultBodyLimit::max(16 * 1024)),

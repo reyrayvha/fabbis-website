@@ -12,6 +12,21 @@ export function formatDate(iso: string): string {
   return tanggal.format(new Date(iso));
 }
 
+const hariTanggalJam = new Intl.DateTimeFormat("id-ID", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  timeZone: "Asia/Jakarta",
+});
+
+/** "Sabtu, 12 Desember 2026 pukul 15.00 WIB" */
+export function formatEventTime(iso: string): string {
+  return `${hariTanggalJam.format(new Date(iso))} WIB`;
+}
+
 /** "Rp35.000" */
 export function formatRupiah(n: number): string {
   return `Rp${n.toLocaleString("id-ID")}`;
