@@ -17,6 +17,11 @@ import type {
   AchievementInput,
   AdminAchievement,
   AdminCommentPage,
+  AdminRefereePage,
+  AdminRefereeRequest,
+  RefereeAccepted,
+  RefereeFee,
+  RefereeRequestInput,
   AdminComment,
   Alumnus,
   CommentInput,
@@ -220,6 +225,27 @@ export const adminComments = {
   setStatus: (id: number, status: ReviewStatus) =>
     api<AdminComment>(`/admin/comments/${id}`, { method: "PATCH", body: JSON.stringify({ status }) }),
   remove: (id: number) => api<void>(`/admin/comments/${id}`, { method: "DELETE" }),
+};
+
+/** Ajukan permintaan wasit dari situs publik. */
+export function sendRefereeRequest(input: RefereeRequestInput) {
+  return api<RefereeAccepted>("/referee-requests", { method: "POST", body: JSON.stringify(input) });
+}
+
+/** Permintaan wasit dan tarifnya dikelola SA, KOMINFO, Pembinaan. */
+export const REFEREE_ROLES: AdminRole[] = ["pembinaan"];
+
+export const adminReferees = {
+  list: (status: ReviewStatus | null, page: number, perPage = 20) => {
+    const p = new URLSearchParams({ page: String(page), per_page: String(perPage) });
+    if (status) p.set("status", status);
+    return api<AdminRefereePage>(`/admin/referee-requests?${p}`);
+  },
+  setStatus: (id: number, status: ReviewStatus) =>
+    api<AdminRefereeRequest>(`/admin/referee-requests/${id}`, { method: "PATCH", body: JSON.stringify({ status }) }),
+  remove: (id: number) => api<void>(`/admin/referee-requests/${id}`, { method: "DELETE" }),
+  fee: () => api<RefereeFee>("/admin/referee-fee"),
+  saveFee: (fee: number) => api<RefereeFee>("/admin/referee-fee", { method: "PUT", body: JSON.stringify({ fee_per_referee: fee }) }),
 };
 
 /** Alumni dikelola pengelola anggota: SA, KOMINFO, PAO. */

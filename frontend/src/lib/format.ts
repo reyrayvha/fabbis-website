@@ -12,6 +12,11 @@ export function formatDate(iso: string): string {
   return tanggal.format(new Date(iso));
 }
 
+/** "Rp35.000" */
+export function formatRupiah(n: number): string {
+  return `Rp${n.toLocaleString("id-ID")}`;
+}
+
 /** "3 Des 2026, 19.30" */
 export function formatDateTime(iso: string): string {
   return tanggalJam.format(new Date(iso));

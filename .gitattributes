@@ -1,3 +1,5 @@
 # Skrip dan konfigurasi yang dijalankan di server Linux harus berakhiran baris LF.
 *.sh text eol=lf
 deploy/Caddyfile text eol=lf
+# Migrasi selalu LF: sqlx menyimpan checksum isi file, CRLF membuat database menolak migrasi lama.
+migrations/*.sql text eol=lf

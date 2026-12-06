@@ -11,6 +11,7 @@ pub mod news;
 pub mod organization;
 pub mod password;
 pub mod rate_limiter;
+pub mod referee;
 pub mod registration;
 pub mod schedule;
 pub mod session_token;

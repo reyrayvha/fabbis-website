@@ -41,6 +41,8 @@ Status: disetujui pemilik (2026-12-03). Belum diimplementasikan.
 | GET | `/alumni` | Demisioner dan alumni: nama dan angkatan (Rilis 2) |
 | GET | `/achievements?level=` | Prestasi, terbaru dulu (Rilis 2) |
 | GET, POST | `/news/{slug}/comments` | Komentar yang disetujui; kirim komentar (dibatasi lajunya) (Rilis 2) |
+| GET | `/referee-fee` | Tarif wasit per match (Rilis 2) |
+| POST | `/referee-requests` | Ajukan permintaan wasit (dibatasi lajunya) (Rilis 2) |
 
 ### Contoh: daftar anggota
 
@@ -106,6 +108,9 @@ SA = super admin, KI = KOMINFO. Keduanya boleh semua baris kecuali yang disebut 
 | GET, POST | `/admin/achievements` | Prestasi (Rilis 2) | Manajerial |
 | GET, PATCH, DELETE | `/admin/achievements/{id}` | Ubah atau hapus prestasi | Manajerial |
 | PATCH, DELETE | `/admin/comments/{id}` | Setujui, tolak, atau hapus permanen | Semua admin |
+| GET | `/admin/referee-requests?status=` | Permintaan wasit (Rilis 2) | Pembinaan |
+| PATCH, DELETE | `/admin/referee-requests/{id}` | Setujui, tolak, atau hapus permanen | Pembinaan |
+| GET, PUT | `/admin/referee-fee` | Tarif wasit | Pembinaan |
 | GET, POST | `/admin/albums` | Album galeri (Rilis 2) | |
 | GET, PATCH, DELETE | `/admin/albums/{id}` | Ubah atau hapus album | |
 | POST | `/admin/albums/{id}/photos` | Tambah foto ke album | |
@@ -311,6 +316,23 @@ Tingkat (`level`): `kampus`, `kota`, `provinsi`, `nasional`, `internasional`. Ta
 - `PATCH /admin/achievements/{id}`: field mana saja dari `POST`; yang boleh kosong bisa dikosongkan dengan `null`. `member_ids` mengganti seluruh daftar. `200` → satu item.
 - `DELETE /admin/achievements/{id}`: hapus permanen, `204`. Foto tetap tersimpan di `media`.
 - Aturan isian (`422 invalid_input`): `title` 2–80 karakter; `competition` 2–120 karakter; `achieved_on` tanggal sah dari 1980 sampai hari ini (WIB); `description` paling banyak 1000 karakter, kosong menjadi `null`; `photo_id` foto publik yang ada; `news_id` berita yang belum dihapus; `album_id` album yang ada; `member_ids` paling banyak 30, anggota yang ada dan belum dihapus, ganda diabaikan.
+
+## Permintaan wasit (Rilis 2, diimplementasikan 2026-12-06)
+
+Tarif dalam rupiah per wasit untuk satu match. Total = `match_count` × `referees_per_match` × tarif. Tarif disalin ke permintaan saat diajukan. Status sama dengan komentar: `menunggu`, `disetujui`, `ditolak`. Pembayaran di luar website.
+
+**Publik**
+
+- `GET /referee-fee` → `{ "fee_per_referee": 35000 }`.
+- `POST /referee-requests`: `{ "requester_name", "organization", "whatsapp", "event_name", "event_date", "location", "match_count", "referees_per_match", "notes", "website" }`. `202` → `{ "status": "menunggu", "fee_per_referee", "total_fee" }`. `website` adalah isian jebakan bot: bila terisi, balasan tetap `202` tetapi permintaan tidak disimpan. Batas laju 5 kiriman per alamat IP per 10 menit (`429 too_many_requests`).
+- Aturan isian (`422 invalid_input`): `requester_name` 2–60 karakter; `organization` 2–100; `event_name` 2–100; `location` 2–150 (spasi berlebih dirapikan); `whatsapp` seperti pendaftaran, disimpan berawalan `62`; `event_date` `YYYY-MM-DD`, minimal 3 hari setelah hari ini dan paling lambat 365 hari dari hari ini (WIB); `match_count` 1–50; `referees_per_match` 1–5; `notes` paling banyak 500 karakter, kosong menjadi `null`.
+
+**Admin** (SA, KI, Pembinaan; role lain `403 forbidden`)
+
+- `GET /admin/referee-requests?status=&page=&per_page=`: terbaru dulu. Tiap item: `id`, `requester_name`, `organization`, `whatsapp`, `event_name`, `event_date`, `location`, `match_count`, `referees_per_match`, `fee_per_referee`, `total_fee`, `notes`, `status`, `created_at`, `reviewed_at`. Ditambah `counts`: `{ "menunggu", "disetujui", "ditolak" }`.
+- `PATCH /admin/referee-requests/{id}`: `{ "status" }`. Mencatat `reviewed_at` (kosong lagi bila kembali `menunggu`). `200` → satu item.
+- `DELETE /admin/referee-requests/{id}`: hapus permanen, `204`.
+- `GET /admin/referee-fee` → `{ "fee_per_referee" }`. `PUT /admin/referee-fee`: `{ "fee_per_referee" }`, bilangan bulat 1.000–1.000.000. `200` → isi yang sama. Hanya berlaku untuk permintaan baru.
 
 ## Komentar berita (Rilis 2, diimplementasikan 2026-12-04)
 

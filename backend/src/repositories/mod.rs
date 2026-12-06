@@ -11,6 +11,7 @@ pub mod members;
 pub mod news;
 pub mod organization;
 pub mod periods;
+pub mod referees;
 pub mod registrations;
 pub mod schedules;
 pub mod sessions;

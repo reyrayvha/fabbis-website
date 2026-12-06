@@ -243,6 +243,46 @@ export type AdminComment = {
 
 export type AdminCommentPage = Paged<AdminComment> & { counts: Record<ReviewStatus, number> };
 
+/** GET /referee-fee dan /admin/referee-fee: rupiah per wasit untuk satu match. */
+export type RefereeFee = { fee_per_referee: number };
+
+/** POST /referee-requests. `website` = isian jebakan bot, selalu kosong untuk manusia. */
+export type RefereeRequestInput = {
+  requester_name: string;
+  organization: string;
+  whatsapp: string;
+  event_name: string;
+  event_date: string;
+  location: string;
+  match_count: number;
+  referees_per_match: number;
+  notes: string;
+  website: string;
+};
+
+export type RefereeAccepted = { status: ReviewStatus; fee_per_referee: number; total_fee: number };
+
+/** GET /admin/referee-requests */
+export type AdminRefereeRequest = {
+  id: number;
+  requester_name: string;
+  organization: string;
+  whatsapp: string;
+  event_name: string;
+  event_date: string;
+  location: string;
+  match_count: number;
+  referees_per_match: number;
+  fee_per_referee: number;
+  total_fee: number;
+  notes: string | null;
+  status: ReviewStatus;
+  created_at: string;
+  reviewed_at: string | null;
+};
+
+export type AdminRefereePage = Paged<AdminRefereeRequest> & { counts: Record<ReviewStatus, number> };
+
 /** GET /admin/news */
 export type AdminNewsItem = {
   id: number;
