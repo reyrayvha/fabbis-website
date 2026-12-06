@@ -8,9 +8,9 @@ Status: **Disetujui** (dinyatakan pemilik), **Usulan** (belum dikonfirmasi), **T
 - Warna merah dan putih mengikuti logo.
 - Domain dan hosting dibeli sendiri.
 - Target 1 minggu.
-- Event menerima pendaftaran tim online, kampus dan SMA.
+- Pendaftaran event dan tim tidak dibuat di website; pemilik membuat aplikasi pendaftaran sendiri, terpisah dari proyek ini. Website hanya memberitakan event lewat Berita (jenis lomba). Rilis 3 ditiadakan; rancangan `docs/rencana-skema/0004_rilis3_event.sql` tidak dipakai (2026-12-06). Menggantikan keputusan "Event menerima pendaftaran tim online" dan keputusan biaya serta dokumen persyaratan event (2026-12-04).
 - Role admin per bidang; KOMINFO berakses penuh.
-- Tambahan fitur: absensi latihan, galeri per kegiatan. Statistik pemain semula ikut, lalu ditiadakan (2026-12-04).
+- Tambahan fitur: galeri per kegiatan. Absensi latihan semula ikut, lalu ditiadakan (2026-12-06); statistik pemain ditiadakan (2026-12-04).
 - Tarif wasit Rp35.000 per match.
 - Fun game: daftar dulu, lalu masuk grup.
 - Pembagian Rilis 1 sampai 4 (2026-12-03).
@@ -44,14 +44,14 @@ Status: **Disetujui** (dinyatakan pemilik), **Usulan** (belum dikonfirmasi), **T
 - Tugas "Uji bersama KOMINFO, deploy, backup" dipecah tiga bagian: persiapan deploy dan backup (diuji di komputer pengembang), deploy ke VPS, lalu uji bersama KOMINFO beserta perbaikannya. VPS dan domain belum dibeli; file deploy disiapkan lebih dulu (2026-12-03).
 - Backup harian otomatis di VPS (database dan foto unggahan, disimpan 14 hari) ditambah salinan ke penyimpanan luar lewat rclone, misalnya Google Drive (2026-12-03).
 - Pengelolaan akun admin dikerjakan sebelum uji KOMINFO karena terlewat dari Rilis 1. Hanya super admin yang mengelola akun (KOMINFO tidak), sesuai PRD. Lupa password diatasi super admin dengan mengisi password baru, tanpa email reset. Super admin tidak bisa mengubah role atau menonaktifkan akunnya sendiri, supaya situs tidak terkunci tanpa super admin (2026-12-04).
-- Deploy dan uji bersama KOMINFO ditunda sampai Rilis 1–4 selesai dan situs siap seluruhnya; urutannya Rilis 2, 3, 4, lalu uji bersama KOMINFO, lalu deploy. Menggantikan keputusan sebelumnya (Rilis 1 di-deploy dulu, Rilis 2–4 setelah online). Risiko yang diterima: bila pendaftaran 2027 dibuka sebelum semua rilis selesai, situs belum online untuk menerimanya; saat itu Rilis 1 masih bisa di-deploy lebih dulu karena berkas deploy sudah siap (2026-12-04).
+- (Diperbarui 2026-12-06: Rilis 3 dan 4 ditiadakan, jadi yang ditunggu cukup Rilis 2.) Deploy dan uji bersama KOMINFO ditunda sampai Rilis 1–4 selesai dan situs siap seluruhnya; urutannya Rilis 2, 3, 4, lalu uji bersama KOMINFO, lalu deploy. Menggantikan keputusan sebelumnya (Rilis 1 di-deploy dulu, Rilis 2–4 setelah online). Risiko yang diterima: bila pendaftaran 2027 dibuka sebelum semua rilis selesai, situs belum online untuk menerimanya; saat itu Rilis 1 masih bisa di-deploy lebih dulu karena berkas deploy sudah siap (2026-12-04).
 - Navbar publik menjadi enam menu: Beranda, Berita, Jadwal, Atlet, Pengurus, Tentang (2026-12-04).
 - Tarif wasit Rp35.000 per wasit untuk satu match. Pemohon mengisi jumlah match dan jumlah wasit per match; total = match × wasit × tarif (2026-12-04).
 - Profil atlet per orang ditiadakan, termasuk `GET /athletes/{id}`. Kejuaraan dan prestasi tetap Rilis 2 tanpa profil atlet (2026-12-04).
 - Nomor punggung atlet tampil di publik. Kelompok (inti atau pembinaan) tetap hanya untuk admin (2026-12-04).
 - Statistik pemain ditiadakan; Rilis 4 hanya absensi latihan. Tabel `matches` dan `player_stats` dibuang dari rancangan skema (2026-12-04).
+- Tujuan website ditegaskan: mengenalkan FABBIS. Rilis 4 (absensi latihan) ditiadakan karena pemilik membuat aplikasi sendiri untuk absensi dan statistik; rancangan `docs/rencana-skema/0005_rilis4_absensi.sql` tidak dipakai. Dengan Rilis 3 dan 4 ditiadakan, pengembangan fitur selesai di Rilis 2; berikutnya uji bersama KOMINFO lalu deploy (2026-12-06).
 - Alumni disimpan di tabel sendiri (`alumni`), terpisah dari `members` (2026-12-04).
-- Event: info biaya dan cara bayar diisi admin per event sebagai teks dan bisa diubah kapan saja; pembayaran tetap di luar website. Persyaratan berupa dokumen yang dibuat panitia per event: tim mengunduh, mengisi, lalu mengunggah kembali sebagai soft file; berkas wajib mengikuti dokumen event itu (2026-12-04).
 - Tanggal pendaftaran 2027 dan Tour and Exhibition diisi PAO lewat panel Periode begitu ditetapkan; tidak perlu menunggu pengembang (2026-12-04).
 - Ekspor pendaftar berupa file Excel asli (`.xlsx`), bukan CSV (2026-12-04).
 - Satu tautan grup untuk semua fun game, diisi admin di pengaturan situs (`fun_game_group_url`) (2026-12-04).
@@ -78,8 +78,5 @@ Status: **Disetujui** (dinyatakan pemilik), **Usulan** (belum dikonfirmasi), **T
 
 ## Terbuka
 
-- Kapan event berikutnya?
-- Event: apakah tim mengunggah bukti transfer di website, atau cukup konfirmasi di luar website?
-- Event: data pemain apa saja yang wajib (selain nama dan nomor punggung)? Format soft file yang diterima (PDF saja, atau juga Word dan gambar)?
 - Jumlah akun admin per bidang?
 - Teks Tentang, jadwal latihan, nama pengurus, foto.

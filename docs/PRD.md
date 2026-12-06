@@ -4,6 +4,8 @@ Status: draf. Disalin dari dokumen online pada 2026-12-03.
 
 ## Tujuan
 
+Website ini terutama untuk mengenalkan FABBIS (penegasan pemilik 2026-12-06). Kebutuhan operasional seperti pendaftaran event, absensi, dan statistik dibuat pemilik sebagai aplikasi terpisah.
+
 - Mengenalkan FABBIS: profil, struktur, atlet, prestasi, alumni.
 - Menerima pendaftaran calon anggota periode 2027 secara online.
 - Menyebarkan berita lomba dan sparring.
@@ -17,24 +19,24 @@ Ukuran sukses (usulan): pendaftaran 2027 masuk lewat website; satu berita berfot
 |---|---|
 | 1 (target 1 minggu) | Beranda, Tentang, jadwal latihan, berita + share, form pendaftaran, struktur organisasi, atlet, login admin dan pengelolaannya |
 | 2 | Komentar bermoderasi, kejuaraan, alumni, galeri per kegiatan, permintaan wasit, fun game, ekspor pendaftar ke Excel |
-| 3 | Event KOMPER dan pendaftaran tim online (perkiraan 4–6 hari kerja) |
-| 4 | Absensi latihan (1–2 hari) |
-| Tidak dikerjakan | Pembayaran di website, akun anggota, aplikasi mobile, bagan pertandingan, profil atlet per orang, statistik pemain (keduanya ditiadakan 2026-12-04) |
+| 3 | Ditiadakan (2026-12-06): pendaftaran event dan tim pindah ke aplikasi terpisah milik FABBIS, di luar proyek ini. Event cukup diberitakan lewat Berita |
+| 4 | Ditiadakan (2026-12-06): absensi latihan pindah ke aplikasi terpisah milik FABBIS |
+| Tidak dikerjakan | Pendaftaran event dan tim, absensi latihan (keduanya aplikasi terpisah, 2026-12-06), pembayaran di website, akun anggota, aplikasi mobile, bagan pertandingan, profil atlet per orang, statistik pemain (keduanya ditiadakan 2026-12-04) |
 
 Sponsor, merchandise, dan inventaris aset: belum masuk rilis mana pun.
 
 ## Pengguna
 
-Pengunjung, calon anggota, dan tim peserta tidak login. Hanya admin yang punya akun.
+Pengunjung dan calon anggota tidak login. Hanya admin yang punya akun.
 
 | Role admin | Bisa mengelola |
 |---|---|
 | Super admin | Semua, termasuk akun admin |
 | KOMINFO | Akses penuh ke semua konten dan data, termasuk unggah foto di modul mana pun |
 | PAO | Periode, pendaftaran, kehadiran Tour and Exhibition |
-| KOMPER | Event dan tim peserta |
-| Manajerial | Atlet, prestasi, absensi tim inti |
-| Pembinaan | Absensi di luar tim inti, permintaan wasit, fun game |
+| KOMPER | Moderasi komentar seperti semua admin. Event diberitakan lewat Berita (jenis lomba) oleh KOMINFO |
+| Manajerial | Atlet, prestasi |
+| Pembinaan | Permintaan wasit, fun game |
 
 Usulan: super admin dipegang ketua KOMINFO; hanya super admin yang menambah atau menghapus akun. Tabel role ada sejak Rilis 1.
 
@@ -91,7 +93,7 @@ Admin yang boleh melihat pendaftar (SA, KOMINFO, PAO) bisa mengunduh daftar pend
 
 ### Galeri (Rilis 2)
 
-Album per kegiatan: judul, tanggal, foto berketerangan; bisa ditautkan ke berita (event di Rilis 3); publik. Album tampil begitu punya foto; foto pertama jadi sampul. Dikelola SA dan KOMINFO. Beranda menampilkan galeri coverflow (foto tengah besar, samping miring) berisi foto dari album terbaru. Selesai 2026-12-04, rincian di `docs/API.md`.
+Album per kegiatan: judul, tanggal, foto berketerangan; bisa ditautkan ke berita; publik. Album tampil begitu punya foto; foto pertama jadi sampul. Dikelola SA dan KOMINFO. Beranda menampilkan galeri coverflow (foto tengah besar, samping miring) berisi foto dari album terbaru. Selesai 2026-12-04, rincian di `docs/API.md`.
 
 ### Kejuaraan dan prestasi (Rilis 2)
 
@@ -103,25 +105,17 @@ Disimpan di tabel sendiri (`alumni`), terpisah dari anggota. Data publik hanya n
 
 Urutan status: anggota aktif, lalu **demisioner** (mantan pengurus yang baru selesai menjabat, sekitar 1 tahun), lalu **alumni**. Demisioner hanya untuk yang pernah menjadi pengurus. Admin mengubah status secara manual. Halaman Alumni menampilkan bagian Demisioner dan bagian Alumni, masing-masing hanya nama dan angkatan. Selesai 2026-12-04, rincian di `docs/API.md`.
 
-### Event dan pendaftaran tim (Rilis 3)
+### Event (Rilis 3, ditiadakan 2026-12-06)
 
-1. Admin membuat event: nama, tingkat (kampus atau SMA), kategori, tanggal, lokasi, poster, syarat, kuota, masa pendaftaran, info biaya dan cara bayar, dan dokumen persyaratan (berkas formulir yang dibuat panitia untuk event itu).
-2. Perwakilan tim mengisi data tim, instansi, kontak, official, pemain, lalu mengunduh dokumen persyaratan, mengisinya, dan mengunggahnya kembali sebagai soft file. Berkas wajib mengikuti dokumen yang disediakan tiap event.
-3. Tim mendapat kode pendaftaran, status **Menunggu verifikasi**.
-4. Admin: **Diterima**, **Perlu perbaikan**, atau **Ditolak**.
-5. Admin mengisi hasil dan juara.
+Pendaftaran event dan tim tidak dibuat di website ini. Pemilik akan membuat aplikasi pendaftaran sendiri, terpisah dari proyek ini. Website hanya memberitakan event lewat Berita (jenis lomba): pengumuman, info pendaftaran, dan hasil. Juara yang diraih FABBIS dicatat di Prestasi.
 
-Info biaya dan cara bayar berupa teks yang bisa diubah admin kapan saja, karena bisa berubah sewaktu-waktu. Pembayaran tetap di luar website.
+### Absensi (Rilis 4, ditiadakan 2026-12-06)
 
-Usulan: tertutup di luar jadwal atau saat kuota penuh; nama tim unik per kategori. Event punya halaman sendiri; berita menautkannya.
-
-### Absensi (Rilis 4)
-
-- Absensi per sesi: hadir, izin, sakit, alpa. Rekap hanya untuk admin.
+Tidak dibuat di website ini. Pemilik membuat aplikasi absensi sendiri, terpisah dari proyek ini, bersama statistik pemain.
 
 ## Halaman
 
-Beranda, Tentang, Berita, Jadwal, Tim (atlet, pengurus, struktur, halaman tiap bidang), Daftar, lalu menyusul Event, Prestasi, Galeri, Fun Game, Minta Wasit, Alumni. Panel admin di `/admin`.
+Beranda, Tentang, Berita, Jadwal, Tim (atlet, pengurus, struktur, halaman tiap bidang), Daftar, lalu menyusul Prestasi, Galeri, Fun Game, Minta Wasit, Alumni. Panel admin di `/admin`.
 
 ## Jadwal Rilis 1 (perkiraan, pengerjaan penuh tiap hari)
 
