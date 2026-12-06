@@ -1,8 +1,9 @@
-import type { Metadata } from "next";
-import { AthleteAdmin } from "./athlete-admin";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Atlet" };
+// Menu Atlet digabung ke Anggota (bagian Main basket di formulir), lihat docs/DECISIONS.md.
+// Isi panel baru tampil setelah cek login di browser (AdminShell), jadi tidak divalidasi sebagai navigasi instan.
+export const instant = false;
 
 export default function AdminAtletPage() {
-  return <AthleteAdmin />;
+  redirect("/admin/anggota");
 }

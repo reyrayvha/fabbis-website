@@ -2,7 +2,10 @@
 
 use time::OffsetDateTime;
 
-use crate::error::AppError;
+use crate::{
+    error::AppError,
+    services::birthday::{self, Birthday},
+};
 
 pub const MAX_EXPERIENCE: usize = 1_000;
 
@@ -67,6 +70,7 @@ pub struct CleanRegistration {
     pub cohort_year: i16,
     pub whatsapp: String,
     pub experience: Option<String>,
+    pub birthday: Option<Birthday>,
 }
 
 pub struct RawRegistration<'a> {
@@ -76,6 +80,8 @@ pub struct RawRegistration<'a> {
     pub cohort_year: i32,
     pub whatsapp: &'a str,
     pub experience: Option<&'a str>,
+    pub birth_day: Option<i32>,
+    pub birth_month: Option<i32>,
     pub agree: bool,
 }
 
@@ -105,6 +111,7 @@ pub fn validate(
         }
         Some(text) => Some(text.replace("\r\n", "\n")),
     };
+    let birthday = birthday::clean(raw.birth_day, raw.birth_month)?;
     Ok(CleanRegistration {
         nim,
         full_name,
@@ -113,6 +120,7 @@ pub fn validate(
         cohort_year: raw.cohort_year as i16,
         whatsapp,
         experience,
+        birthday,
     })
 }
 
@@ -180,6 +188,8 @@ mod tests {
             cohort_year: 2026,
             whatsapp: "080000000000",
             experience: Some("  "),
+            birth_day: None,
+            birth_month: None,
             agree: true,
         }
     }

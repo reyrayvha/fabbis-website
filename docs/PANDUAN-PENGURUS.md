@@ -32,7 +32,7 @@ Menu yang muncul menyesuaikan role akunmu. Menu yang tidak boleh kamu buka tidak
 | **Super admin** | Semua, termasuk membuat dan menonaktifkan akun pengurus |
 | **KOMINFO** | Semua isi situs (berita, galeri, jadwal, pengurus, situs), kecuali akun |
 | **PAO** | Periode, pendaftar, anggota, alumni, pesan dan kesan |
-| **Manajerial** | Atlet dan prestasi; daftar anggota hanya bisa dilihat |
+| **Manajerial** | Posisi dan nomor punggung (di menu Anggota) dan prestasi; data anggota lain hanya bisa dilihat |
 | **Pembinaan** | Permintaan wasit dan fun game |
 | **KOMPER** | Komentar berita |
 
@@ -52,13 +52,15 @@ Semua role bisa mengurus **Komentar**.
 
 1. Menu **Galeri**, isi **Album baru** (judul dan tanggal kegiatan), klik **Buat album lalu tambah foto**.
 2. Pilih banyak foto sekaligus. Album baru tampil di situs setelah ada fotonya.
-3. Di tiap foto bisa diisi keterangan, **Jadikan sampul**, atau **Lepas foto**.
+3. Di tiap foto bisa diisi keterangan, **Jadikan sampul**, atau **Lepas**.
+4. Seret foto ke foto lain untuk mengubah urutan. Salah album? Seret fotonya: di bawah layar muncul daftar album, lepas foto di album yang benar. Tanpa menyeret (misalnya di ponsel): pilih albumnya di **Pindah ke…** pada foto itu. Keterangan foto ikut pindah.
 
 ### Pengurus bidang (KOMINFO)
 
 1. Menu **Pengurus**, pilih bidangnya.
 2. Di kotak **Tambah orang**: cari nama anggota, pilih jabatan (Kepala bidang, Sekretaris bidang, Staff ahli, atau Anggota), klik **Tambahkan**.
 3. Di daftar susunan, **Ubah jabatan** untuk memindah jabatan, **Lepas** untuk mengeluarkan dari bidang.
+4. Foto di kartu diambil dari data anggotanya. Klik **Ubah data/foto** untuk langsung membuka formulir orang itu di menu Anggota, isi **Foto**, simpan, lalu **Kembali ke Pengurus**.
 
 Kepala bidang dan Sekretaris bidang hanya satu orang. Satu orang hanya satu jabatan di satu bidang, tetapi boleh ada di bidang lain.
 
@@ -71,14 +73,28 @@ Menu **Jadwal**: tambah hari, jam mulai dan selesai, lokasi, dan catatan (misaln
 1. Menu **Anggota**, klik **Tambah anggota**. Isi nama, jurusan, angkatan, dan foto. NIM dan WhatsApp boleh kosong.
 2. Untuk menampilkan Instagram atau TikTok di kartunya, isi bagian **Media sosial di kartu situs**. Boleh menempel tautan profilnya. **Isi hanya bila orangnya setuju.**
 3. Anggota yang sudah lulus: klik **Jadikan alumni**.
+4. **Ulang tahun** (boleh kosong): pilih tanggal dan bulannya saja. Pendaftar yang mengisinya di formulir daftar sudah terisi otomatis saat dijadikan anggota.
 
-### Atlet (Manajerial)
+Tip foto: selain klik **Pilih foto**, foto bisa langsung diseret dari folder komputer ke kotak foto (Anggota, Prestasi, sampul Berita, Galeri). Di Galeri bisa banyak foto sekaligus.
 
-Menu **Atlet**: cari anggota, klik **Tetapkan atlet**, isi posisi, kelompok, dan nomor punggung (0–99). Atlet yang keluar: **Cabut**.
+### Posisi dan nomor punggung (Manajerial, KOMINFO)
+
+Atlet dan pengurus tidak dibedakan; semuanya tampil sebagai kartu Tim FABBIS. Yang tampil hanya pengurus dan anggota yang punya posisi; anggota lain baru muncul setelah diberi posisi. Posisi dan nomor punggung diisi di menu **Anggota**:
+
+1. Cari orangnya, klik **Ubah** (Manajerial: **Ubah posisi**).
+2. Di bagian **Main basket**, pilih posisi dan isi nomor punggung (0–99, boleh kosong).
+3. Klik **Simpan**. Kartunya di situs langsung menampilkan posisi dan #nomor.
+
+Yang tidak main lagi: pilih posisi **Tidak main**, lalu **Simpan**. Isian ini berlaku untuk periode yang aktif, jadi isi lagi setelah periode baru diaktifkan.
 
 ### Prestasi (Manajerial)
 
-Menu **Prestasi**: tambah gelar, nama kejuaraan, tingkat, tanggal, foto, dan anggota yang ikut. Tautan ke berita dan album diisi oleh KOMINFO.
+Menu **Prestasi**: tambah gelar, nama kejuaraan, tingkat, tanggal, foto, dan anggota yang ikut. Di **Bagikan juga**:
+
+- Centang **Jadikan berita**: situs membuat berita draf dari prestasi itu (judul dari gelar dan kejuaraan, isi dari keterangan, sampul dari foto). Berita belum tampil sampai **KOMINFO** membukanya di menu Berita, merapikan tulisannya, lalu **Terbitkan**.
+- Centang **Masukkan ke album**, lalu pilih **Album tujuan**: **+ Album baru** (album bernama kejuaraan berisi foto prestasi) atau, untuk KOMINFO, album yang sudah ada (foto prestasi ditambahkan ke album itu). Manajerial hanya bisa album baru. Foto pertandingan lain ditambah KOMINFO di menu Galeri.
+
+Setelah dibuat, centangnya berganti menjadi **Sudah jadi berita** atau **Sudah ada albumnya**.
 
 ### Komentar (semua role)
 
@@ -86,6 +102,14 @@ Komentar pengunjung langsung tampil. Cek menu **Komentar** secara rutin:
 
 - **Sembunyikan**: komentar hilang dari situs, tapi masih bisa ditampilkan lagi.
 - **Hapus**: hilang permanen. Pakai untuk spam atau kata-kata kasar.
+
+### Ucapan ulang tahun (KOMINFO)
+
+1. Beranda admin menampilkan **Ulang tahun hari ini** dan **Ulang tahun 7 hari ke depan**. Klik untuk membuka menu **Ulang tahun**.
+2. Di tiap orang: **Salin ucapan** (teks siap tempel di Instagram atau WhatsApp) dan **Unduh kartu** (gambar ukuran story 1080×1920 berisi foto, nama, dan tanggal). Foto diambil dari data Anggota, jadi pastikan fotonya sudah diisi.
+3. Bagian **Belum diisi** berisi anggota aktif tanpa tanggal ulang tahun. Tanyakan ke orangnya, lalu klik **Isi** untuk membuka formulirnya.
+4. Mau desain sendiri? Klik **Atur template**, buat desain 1080×1920 di Canva (foto, nama, dan tanggal nanti ditaruh situs di posisi yang sama dengan desain bawaan, jadi kosongkan bagian tengah dan bawah), unduh sebagai PNG atau JPG. Kembali ke situs: **+ Unggah template**, **Pilih gambar**, cek **Contoh hasil**, beri nama, **Simpan template**, lalu **Pakai**. **Unduh latar contoh** memberi desain bawaan tanpa foto dan nama bila ingin mulai dari situ. Saat mengunduh kartu, template lain tetap bisa dipilih di **Template kartu**.
+5. Pada harinya, orang yang ada di kartu Tim FABBIS juga disapa otomatis di pita kuning paling atas Beranda situs. Hanya nama dan foto yang tampil, tanggal lahir tidak.
 
 ### Pesan dan kesan (PAO)
 
@@ -115,7 +139,7 @@ Menu **Situs**: kenalan singkat, visi, tahun berdiri, alamat sekretariat, tautan
 
 ## 4. Pergantian periode (sekali setahun)
 
-Atlet dan pengurus di situs selalu mengikuti **periode yang aktif**. Saat periode baru diaktifkan, bagian Keluarga di Beranda kosong sampai diisi lagi, jadi siapkan datanya dulu.
+Atlet dan pengurus di situs selalu mengikuti **periode yang aktif**. Saat periode baru diaktifkan, bagian Tim di Beranda kosong sampai diisi lagi, jadi siapkan datanya dulu.
 
 Urutannya:
 
@@ -123,9 +147,9 @@ Urutannya:
 2. **PAO, menu Periode**: klik **Buat periode** (misalnya "2028"), isi tanggal **Buka** dan **Tutup** pendaftaran. Klik **Aktifkan** saat sudah siap dipakai.
 3. **PAO, menu Pendaftar**: selama masa pendaftaran, klik **Tandai hadir** untuk yang hadir Tour and Exhibition, lalu **Jadikan anggota**.
 4. **KOMINFO, menu Pengurus**: pilih tiap bidang, lalu di kotak **Tambah orang** cari pengurus baru, pilih jabatannya, dan klik **Tambahkan**. Kepala bidang dan Sekretaris bidang hanya satu orang; untuk menggantinya, **Lepas** dulu orang lamanya.
-5. **Manajerial, menu Atlet**: tetapkan atlet periode baru.
+5. **Manajerial, menu Anggota**: isi lagi posisi dan nomor punggung untuk periode baru (bagian **Main basket**).
 6. **PAO, menu Anggota**: ubah status pengurus lama menjadi **Demisioner**, dan **Jadikan alumni** anggota yang sudah lulus.
-7. Buka Beranda situs dan cek bagian Keluarga sudah terisi.
+7. Buka Beranda situs dan cek bagian Tim sudah terisi.
 
 ## 5. Bila ada masalah
 

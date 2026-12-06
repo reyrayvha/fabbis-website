@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { StatusBadge } from "@/components/admin/status-badge";
 import { ApiError, MAX_UPLOAD_BYTES, adminNews, uploadMedia } from "@/lib/api";
+import { useFileDrop } from "./file-drop";
 import { formatDateTime, paragraphs } from "@/lib/format";
 import {
   ACTIVITY_STATUS_LABEL,
@@ -51,10 +52,13 @@ export function NewsForm({ news }: { news?: AdminNews }) {
     else if (!activity) setActivity("direncanakan");
   }
 
-  async function onFile(e: React.ChangeEvent<HTMLInputElement>) {
+  function onFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     e.target.value = "";
-    if (!file) return;
+    if (file) uploadCover(file);
+  }
+
+  async function uploadCover(file: File) {
     setError(null);
     if (!ACCEPT.split(",").includes(file.type)) {
       setError("Foto harus berupa JPEG, PNG, atau WebP.");
@@ -132,6 +136,7 @@ export function NewsForm({ news }: { news?: AdminNews }) {
   }
 
   const disabled = busy !== null || uploading;
+  const coverDrop = useFileDrop((files) => uploadCover(files[0]), disabled);
   const paragraphCount = paragraphs(body).length;
 
   return (
@@ -199,14 +204,14 @@ export function NewsForm({ news }: { news?: AdminNews }) {
           <p id="sampul-bantuan" className="text-[14px] text-abu">
             Boleh kosong. JPEG, PNG, atau WebP, maksimal 5 MB. Paling bagus mendatar (lebar).
           </p>
-          <div className="mt-2 flex flex-wrap items-start gap-4">
+          <div {...coverDrop.props} className={`mt-2 flex flex-wrap items-start gap-4 rounded-[16px] outline-2 outline-offset-4 transition-colors ${coverDrop.over ? "bg-blush outline-merah outline-dashed" : "outline-transparent"}`}>
             {cover ? (
               <div className="relative aspect-[16/9] w-full max-w-[360px] overflow-hidden rounded-[14px] bg-foto">
                 <Image src={cover.url} alt="Pratinjau foto sampul" fill sizes="360px" className="object-cover" unoptimized />
               </div>
             ) : (
               <div className="grid aspect-[16/9] w-full max-w-[360px] place-items-center rounded-[14px] border-2 border-dashed border-garis text-[14px] text-abu">
-                Belum ada foto
+                {coverDrop.over ? "Lepas di sini" : "Seret foto ke sini"}
               </div>
             )}
             <div className="flex flex-col gap-2">

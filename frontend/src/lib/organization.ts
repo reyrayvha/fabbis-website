@@ -2,7 +2,7 @@
 // di satu halaman berbagi satu permintaan ke backend.
 import { cache } from "react";
 import { serverGet } from "./server-api";
-import type { BoardPerson, Organization, UnitPage } from "./types";
+import type { Organization, UnitPage } from "./types";
 
 /**
  * Kode unit tetap (dari migrasi 0002) dan tidak bisa diubah lewat admin, jadi aman dipakai untuk
@@ -43,12 +43,3 @@ export async function loadUnit(code: string): Promise<UnitPage | null | undefine
   }
 }
 
-/** Jabatan "Anggota" tampil sebagai anggota bidang; jabatan lain sebagai pimpinan. */
-export function isLead(person: BoardPerson): boolean {
-  return person.position.trim().toLowerCase() !== "anggota";
-}
-
-/** Teks pendek di ledakan kartu: kata pertama jabatan, misalnya "Ketua" atau "Kepala". */
-export function badgeOf(position: string): string {
-  return position.split(" ")[0];
-}

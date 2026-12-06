@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useAdmin } from "@/components/admin/admin-shell";
 import { type Admin, ACHIEVEMENT_ROLES, ALUMNI_ROLES, REFEREE_ROLES, REGISTRATION_ROLES, ROLE_LABEL, api, canAccess } from "@/lib/api";
-import type { AdminAlumniPage, AdminCommentPage, AdminNewsItem, AdminRefereePage, AdminRegistrationList, Paged } from "@/lib/types";
+import { daysUntil } from "@/lib/birthday";
+import type { AdminAlumniPage, AdminBirthdays, AdminCommentPage, AdminNewsItem, AdminRefereePage, AdminRegistrationList, Paged } from "@/lib/types";
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 const RECENT_LIMIT = 50;
@@ -40,6 +41,17 @@ function checksFor(admin: Admin): Check[] {
     },
   });
   if (canAccess(admin.role)) {
+    // Satu permintaan untuk dua kotak.
+    let birthdays: Promise<AdminBirthdays> | null = null;
+    const soon = async (from: number, to: number) => {
+      birthdays ??= api<AdminBirthdays>("/admin/birthdays");
+      const b = await birthdays;
+      return { n: b.data.filter((p) => { const d = daysUntil(p.birth_day, p.birth_month, b.today); return d >= from && d <= to; }).length };
+    };
+    list.push(
+      { key: "ultah", label: "Ulang tahun hari ini", href: "/admin/ulang-tahun", load: () => soon(0, 0) },
+      { key: "ultah-7", label: "Ulang tahun 7 hari ke depan", href: "/admin/ulang-tahun", load: () => soon(1, 7) },
+    );
     list.push({ key: "draf", label: "Draf berita belum terbit", href: "/admin/berita", load: async () => ({ n: (await api<Paged<AdminNewsItem>>("/admin/news?status=draf&per_page=1")).total }) });
   }
   return list;

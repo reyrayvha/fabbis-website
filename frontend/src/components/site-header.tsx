@@ -9,21 +9,30 @@ import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 /** Menu menggulir ke bagian Beranda. `paths`: halaman lengkap yang membuat menu itu menyala. */
 const NAV = [
   { id: "tentang", label: "Tentang", paths: ["/tentang"] },
-  { id: "keluarga", label: "Keluarga", paths: ["/atlet", "/pengurus", "/alumni"] },
+  { id: "tim", label: "Tim", paths: ["/tim", "/pengurus", "/alumni"] },
   { id: "prestasi", label: "Prestasi", paths: ["/prestasi"] },
-  { id: "berita", label: "News", paths: ["/berita"] },
-  { id: "main-bareng", label: "Main bareng", paths: ["/fun-game", "/wasit"] },
+  { id: "kabar", label: "Kabar", paths: ["/berita"] },
+  { id: "kegiatan", label: "Kegiatan", paths: ["/fun-game", "/wasit"] },
   { id: "daftar", label: "Gabung", paths: ["/daftar"] },
 ];
 
 /** Bagian Beranda yang dipantau, urut dari atas. Galeri tidak punya menu, jadi tidak menyalakan apa pun. */
-const SPY = ["tentang", "keluarga", "prestasi", "galeri", "berita", "main-bareng", "daftar"];
+const SPY = ["tentang", "tim", "prestasi", "galeri", "kabar", "kegiatan", "daftar"];
 
 /** Garis bawah merah yang tumbuh saat hover dan tetap penuh pada menu yang menyala. */
 const UNDERLINE =
   "bg-[linear-gradient(var(--color-merah),var(--color-merah))] bg-no-repeat bg-left-bottom transition-[background-size] duration-300 hover:bg-[length:100%_3px] aria-[current=location]:bg-[length:100%_3px] aria-[current=page]:bg-[length:100%_3px]";
 const BAR_LINK = `${UNDERLINE} bg-[length:0_3px] py-2 text-[15px] font-semibold whitespace-nowrap`;
 const DRAWER_LINK = `${UNDERLINE} bg-[length:0_4px] display block py-2 text-[34px] leading-none`;
+
+/** Gulir ke bagian Beranda (memakai scroll-margin dan scroll-behavior dari CSS), lalu perbarui alamat. */
+function scrollToSection(id: string) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  // Tunggu laci menu tertutup (kunci scroll halaman dilepas) sebelum menggulir.
+  requestAnimationFrame(() => requestAnimationFrame(() => el.scrollIntoView({ block: "start" })));
+  if (location.hash !== `#${id}`) history.pushState(history.state, "", `#${id}`);
+}
 
 /** Di Beranda, bagian yang sedang dibaca (judulnya sudah lewat sepertiga atas layar). */
 function useCurrentSection(pathname: string | null) {
@@ -58,7 +67,19 @@ function NavLinks({ className, onNavigate }: { className: string; onNavigate?: (
     const onHome = pathname === "/";
     const active = onHome ? current === item.id : pathname !== null && item.paths.some((p) => pathname.startsWith(p));
     return (
-      <Link key={item.id} href={`/#${item.id}`} onClick={onNavigate} aria-current={active ? (onHome ? "location" : "page") : undefined} className={className}>
+      <Link
+        key={item.id}
+        href={`/#${item.id}`}
+        onClick={(e) => {
+          onNavigate?.();
+          if (onHome) {
+            // Di Beranda gulir sendiri: Next tidak menggulir lagi bila alamat sudah berakhiran #bagian
+            // yang sama (misalnya Tentang diklik dua kali dengan scroll di antaranya).
+            e.preventDefault();
+            scrollToSection(item.id);
+          }
+        }}
+        aria-current={active ? (onHome ? "location" : "page") : undefined} className={className}>
         {item.label}
       </Link>
     );
@@ -133,7 +154,17 @@ export function SiteHeader() {
     <>
       <header ref={root} className="pointer-events-none fixed inset-x-0 top-0 z-40 px-3 pt-3">
         <div className="pointer-events-auto relative mx-auto flex max-w-[1180px] items-center justify-between gap-6 rounded-full border-[3px] border-arang bg-white py-1.5 pr-2 pl-2 shadow-[5px_5px_0_var(--color-arang)] lg:pr-7">
-          <Link href="/" className="flex min-h-11 items-center gap-2.5 rounded-full pr-2">
+          <Link
+            href="/"
+            onClick={(e) => {
+              // Di Beranda: kembali ke atas sendiri (Next tidak menggulir bila alamatnya sama).
+              if (location.pathname !== "/") return;
+              e.preventDefault();
+              window.scrollTo({ top: 0 });
+              if (location.hash) history.pushState(history.state, "", "/");
+            }}
+            className="flex min-h-11 items-center gap-2.5 rounded-full pr-2"
+          >
             <Image src="/logo-fabbis.png" alt="Logo FABBIS" width={44} height={44} priority />
             <span className="display text-[26px] leading-none">FABBIS</span>
           </Link>

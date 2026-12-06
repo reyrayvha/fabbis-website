@@ -1,5 +1,5 @@
-// Keluarga FABBIS: atlet dan pengurus digabung, satu orang satu kartu (dicocokkan lewat id anggota).
-import { EX_OFFICIO, badgeOf, isLead } from "./organization";
+// Tim FABBIS: atlet dan pengurus digabung, satu orang satu kartu (dicocokkan lewat id anggota).
+import { EX_OFFICIO } from "./organization";
 import { POSITION_LABEL, type Athlete, type Socials, type Unit } from "./types";
 
 /** Kelompok saringan: "atlet" atau kode unit. */
@@ -9,7 +9,7 @@ export type FamilyCard = {
   photo: string | null;
   /** Peran digabung, misalnya "Ketua Umum · Point guard". */
   role: string;
-  /** Teks ledakan kartu: jabatan pimpinan, atau posisi atlet. */
+  /** Teks ledakan kartu: singkatan posisi atlet (PG, SG, SF, PF, C); jabatan cukup di baris peran. */
   badge?: string;
   sub?: string;
   number: number | null;
@@ -17,7 +17,7 @@ export type FamilyCard = {
   socials: Socials;
 };
 
-type Draft = { id: number; name: string; photo: string | null; roles: string[]; leadBadge?: string; athlete?: Athlete; socials: Socials };
+type Draft = { id: number; name: string; photo: string | null; roles: string[]; athlete?: Athlete; socials: Socials };
 
 /**
  * Urutan: Ex-officio, lalu bidang menurut urutan unit (pimpinan dulu, sesuai urutan API), lalu atlet lainnya.
@@ -38,7 +38,6 @@ export function buildFamily(athletes: Athlete[], units: Unit[], withUnit = true)
       }
       const suffix = withUnit && unit.code !== EX_OFFICIO ? ` ${unit.short_name}` : "";
       d.roles.push(`${p.position}${suffix}`);
-      if (!d.leadBadge && isLead(p)) d.leadBadge = badgeOf(p.position);
     }
   }
 
@@ -59,7 +58,7 @@ export function buildFamily(athletes: Athlete[], units: Unit[], withUnit = true)
     name: d.name,
     photo: d.photo,
     role: d.roles.join(" · "),
-    badge: d.leadBadge ?? d.athlete?.position,
+    badge: d.athlete?.position,
     sub: d.athlete?.major,
     number: d.athlete?.jersey_number ?? null,
     socials: d.socials,

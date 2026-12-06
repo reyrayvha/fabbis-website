@@ -9,7 +9,7 @@ import { serverGet } from "@/lib/server-api";
 import { NEWS_TYPE_LABEL, type NewsItem, type NewsType, type Paged } from "@/lib/types";
 
 export const metadata: Metadata = {
-  title: "Berita",
+  title: "Kabar",
   description: "Kabar terbaru FABBIS: lomba, sparring, dan kegiatan UKM Bola Basket UIN Sunan Gunung Djati Bandung.",
 };
 
@@ -21,7 +21,7 @@ export default function BeritaPage({ searchParams }: PageProps<"/berita">) {
       <section aria-labelledby="judul-berita" className="overflow-hidden">
         <div className="wrap pt-20 pb-10">
           <h1 id="judul-berita" data-fx="slide" className="display text-[clamp(60px,13vw,196px)] leading-[0.82]">
-            Berita
+            Kabar
           </h1>
         </div>
       </section>

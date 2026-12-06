@@ -9,8 +9,7 @@ const GRUP = [
     title: "Kenalan",
     links: [
       { href: "/tentang", label: "Tentang FABBIS" },
-      { href: "/#keluarga", label: "Keluarga FABBIS" },
-      { href: "/atlet", label: "Atlet" },
+      { href: "/tim", label: "Tim FABBIS" },
       { href: "/prestasi", label: "Prestasi" },
       { href: "/alumni", label: "Alumni" },
     ],
@@ -18,7 +17,7 @@ const GRUP = [
   {
     title: "Kabar",
     links: [
-      { href: "/berita", label: "Berita" },
+      { href: "/berita", label: "Semua kabar" },
       { href: "/galeri", label: "Galeri" },
       { href: "/#jadwal", label: "Jadwal latihan" },
     ],

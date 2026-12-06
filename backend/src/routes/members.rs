@@ -90,6 +90,10 @@ pub struct CreateInput {
     instagram: Option<String>,
     #[serde(default)]
     tiktok: Option<String>,
+    #[serde(default)]
+    birth_day: Option<i32>,
+    #[serde(default)]
+    birth_month: Option<i32>,
 }
 
 pub async fn create(
@@ -113,6 +117,8 @@ pub async fn create(
             graduation_year: input.graduation_year,
             instagram: input.instagram.as_deref(),
             tiktok: input.tiktok.as_deref(),
+            birth_day: input.birth_day,
+            birth_month: input.birth_month,
         },
         OffsetDateTime::now_utc().year(),
     )?;
@@ -147,6 +153,10 @@ pub struct UpdateInput {
     instagram: Option<Option<String>>,
     #[serde(default, deserialize_with = "double_option")]
     tiktok: Option<Option<String>>,
+    #[serde(default, deserialize_with = "double_option")]
+    birth_day: Option<Option<i32>>,
+    #[serde(default, deserialize_with = "double_option")]
+    birth_month: Option<Option<i32>>,
 }
 
 pub async fn update(
@@ -177,6 +187,10 @@ pub async fn update(
                 .unwrap_or(current.graduation_year.map(i32::from)),
             instagram: instagram.as_deref(),
             tiktok: tiktok.as_deref(),
+            birth_day: input.birth_day.unwrap_or(current.birth_day.map(i32::from)),
+            birth_month: input
+                .birth_month
+                .unwrap_or(current.birth_month.map(i32::from)),
         },
         OffsetDateTime::now_utc().year(),
     )?;

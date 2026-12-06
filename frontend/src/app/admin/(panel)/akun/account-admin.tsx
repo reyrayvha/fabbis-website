@@ -12,7 +12,7 @@ const ROLE_HELP: Record<AdminRole, string> = {
   super_admin: "Semua, termasuk mengelola akun",
   kominfo: "Semua konten dan data, kecuali akun",
   pao: "Periode, pendaftaran, anggota",
-  manajerial: "Atlet; membaca anggota",
+  manajerial: "Posisi dan nomor punggung di Anggota, prestasi",
   komper: "Event (Rilis 3); belum ada menu",
   pembinaan: "Fun game dan wasit (Rilis 2); belum ada menu",
 };

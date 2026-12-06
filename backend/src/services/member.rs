@@ -2,7 +2,10 @@
 
 use crate::{
     error::AppError,
-    services::registration::{clean_nim, clean_text, clean_whatsapp},
+    services::{
+        birthday::{self, Birthday},
+        registration::{clean_nim, clean_text, clean_whatsapp},
+    },
 };
 
 /// Tahun angkatan dan lulus paling awal. Alumni lama boleh dicatat.
@@ -17,6 +20,8 @@ pub struct RawMember<'a> {
     pub graduation_year: Option<i32>,
     pub instagram: Option<&'a str>,
     pub tiktok: Option<&'a str>,
+    pub birth_day: Option<i32>,
+    pub birth_month: Option<i32>,
 }
 
 #[derive(Debug)]
@@ -29,6 +34,7 @@ pub struct CleanMember {
     pub graduation_year: Option<i16>,
     pub instagram: Option<String>,
     pub tiktok: Option<String>,
+    pub birthday: Option<Birthday>,
 }
 
 /// Teks kosong atau hanya spasi dianggap tidak diisi.
@@ -87,6 +93,7 @@ pub fn validate(raw: &RawMember<'_>, current_year: i32) -> Result<CleanMember, A
             )
         })
         .transpose()?;
+    let birthday = birthday::clean(raw.birth_day, raw.birth_month)?;
     Ok(CleanMember {
         nim,
         full_name,
@@ -96,6 +103,7 @@ pub fn validate(raw: &RawMember<'_>, current_year: i32) -> Result<CleanMember, A
         graduation_year,
         instagram,
         tiktok,
+        birthday,
     })
 }
 
@@ -147,6 +155,8 @@ mod tests {
             graduation_year: None,
             instagram: Some(" "),
             tiktok: None,
+            birth_day: None,
+            birth_month: None,
         }
     }
 

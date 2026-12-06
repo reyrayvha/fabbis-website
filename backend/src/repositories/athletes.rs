@@ -1,19 +1,9 @@
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 use sqlx::PgPool;
 
 use crate::repositories::registrations::BasketPosition;
 
-/// Sama dengan enum `athlete_squad` di database. Hanya untuk admin (lihat `DECISIONS.md`).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, sqlx::Type)]
-#[sqlx(type_name = "athlete_squad", rename_all = "snake_case")]
-#[serde(rename_all = "snake_case")]
-pub enum Squad {
-    Inti,
-    #[default]
-    Pembinaan,
-}
-
-/// Data atlet yang boleh dilihat publik: tanpa NIM, WhatsApp, dan kelompok.
+/// Data atlet yang boleh dilihat publik: tanpa NIM dan WhatsApp.
 /// Nomor punggung publik sejak 2026-12-04 (lihat `DECISIONS.md`).
 #[derive(Debug, Serialize, sqlx::FromRow)]
 pub struct PublicAthlete {
@@ -37,7 +27,6 @@ pub struct AdminAthlete {
     pub major: String,
     pub photo_url: Option<String>,
     pub position: BasketPosition,
-    pub squad: Squad,
     pub jersey_number: Option<i16>,
 }
 
@@ -58,7 +47,7 @@ macro_rules! admin_select {
         concat!(
             "SELECT a.member_id, mb.nim, mb.full_name, mb.major,",
             photo_url!(),
-            ", a.position, a.squad, a.jersey_number",
+            ", a.position, a.jersey_number",
             athlete_from!()
         )
     };
@@ -78,11 +67,11 @@ pub async fn list_public(db: &PgPool, period_id: i64) -> sqlx::Result<Vec<Public
     .await
 }
 
-/// Inti dulu, lalu posisi, lalu nama.
+/// Urut posisi, lalu nama.
 pub async fn list_admin(db: &PgPool, period_id: i64) -> sqlx::Result<Vec<AdminAthlete>> {
     sqlx::query_as(concat!(
         admin_select!(),
-        "WHERE a.period_id = $1 ORDER BY a.squad, a.position, lower(mb.full_name), mb.id"
+        "WHERE a.period_id = $1 ORDER BY a.position, lower(mb.full_name), mb.id"
     ))
     .bind(period_id)
     .fetch_all(db)
@@ -106,7 +95,6 @@ pub async fn find(
 
 pub struct AthleteRecord {
     pub position: BasketPosition,
-    pub squad: Squad,
     pub jersey_number: Option<i16>,
 }
 
@@ -118,16 +106,14 @@ pub async fn upsert(
     a: &AthleteRecord,
 ) -> sqlx::Result<()> {
     sqlx::query(
-        "INSERT INTO athletes (period_id, member_id, position, squad, jersey_number)
-         VALUES ($1, $2, $3, $4, $5)
+        "INSERT INTO athletes (period_id, member_id, position, jersey_number)
+         VALUES ($1, $2, $3, $4)
          ON CONFLICT (period_id, member_id) DO UPDATE SET
-             position = EXCLUDED.position, squad = EXCLUDED.squad,
-             jersey_number = EXCLUDED.jersey_number",
+             position = EXCLUDED.position, jersey_number = EXCLUDED.jersey_number",
     )
     .bind(period_id)
     .bind(member_id)
     .bind(a.position)
-    .bind(a.squad)
     .bind(a.jersey_number)
     .execute(db)
     .await?;

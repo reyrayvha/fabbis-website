@@ -65,7 +65,7 @@ KOMINFO memegang Instagram dan TikTok FABBIS; website menautkan keduanya.
 
 ### Organisasi (Rilis 1)
 
-- Atlet publik hanya menampilkan **nama, foto, posisi, jurusan, nomor punggung**. Kelompok (inti atau pembinaan) hanya untuk admin. Tidak ada halaman profil per atlet.
+- Atlet dan pengurus tidak dibedakan di situs: semuanya tampil sebagai Tim FABBIS (Beranda dan `/tim`), satu orang satu kartu. Yang tampil hanya **nama, foto, jurusan, peran (jabatan dan/atau posisi), nomor punggung**, dan media sosial bila diisi. Posisi dan nomor punggung diisi di formulir Anggota untuk periode aktif (2026-12-06). Kelompok (inti atau pembinaan) hanya untuk admin. Tidak ada halaman profil per orang.
 - Atlet, pengurus, dan struktur disimpan per periode.
 - Jadwal latihan: hari, jam, lokasi, catatan.
 - Nama orang di tiap unit diisi pemilik lewat admin.
@@ -97,13 +97,20 @@ Album per kegiatan: judul, tanggal, foto berketerangan; bisa ditautkan ke berita
 
 ### Kejuaraan dan prestasi (Rilis 2)
 
-Prestasi: gelar (misalnya Juara 1), nama kejuaraan, tingkat (kampus, kota, provinsi, nasional, internasional), tanggal, keterangan, foto, anggota yang ikut meraih (hanya nama yang tampil), serta tautan opsional ke berita dan album galeri. Halaman `/prestasi` berisi semua prestasi, terbaru dulu, bisa disaring per tingkat; Beranda menampilkan 3 terbaru. Dikelola SA, KOMINFO, Manajerial. Tanpa profil atlet. Selesai 2026-12-04, rincian di `docs/API.md`.
+Prestasi: gelar (misalnya Juara 1), nama kejuaraan, tingkat (kampus, kota, provinsi, nasional, internasional), tanggal, keterangan, foto, anggota yang ikut meraih (hanya nama yang tampil), serta pilihan membuatkan berita (draf, diterbitkan KOMINFO) dan album galeri dari prestasi itu (2026-12-06). Halaman `/prestasi` berisi semua prestasi, terbaru dulu, bisa disaring per tingkat; Beranda menampilkan 3 terbaru. Dikelola SA, KOMINFO, Manajerial. Tanpa profil atlet. Selesai 2026-12-04, rincian di `docs/API.md`.
 
 ### Alumni (Rilis 2)
 
 Disimpan di tabel sendiri (`alumni`), terpisah dari anggota. Data publik hanya nama dan angkatan. Nomor WhatsApp dan NIM hanya terlihat admin.
 
 Urutan status: anggota aktif, lalu **demisioner** (mantan pengurus yang baru selesai menjabat, sekitar 1 tahun), lalu **alumni**. Demisioner hanya untuk yang pernah menjadi pengurus. Admin mengubah status secara manual. Halaman Alumni menampilkan bagian Demisioner dan bagian Alumni, masing-masing hanya nama dan angkatan. Selesai 2026-12-04, rincian di `docs/API.md`.
+
+### Ulang tahun anggota (Rilis 2, 2026-12-07)
+
+- Tanggal dan bulan lahir (tanpa tahun) boleh diisi pendaftar atau pengurus; tidak wajib.
+- KOMINFO melihat siapa yang berulang tahun hari ini dan dalam waktu dekat, menyalin teks ucapan, dan mengunduh kartu ucapan bergambar untuk story.
+- KOMINFO bisa mengunggah template kartu buatan sendiri dari Canva (situs menaruh foto, nama, dan tanggal di posisi tetap), dan memilih satu template yang dipakai. Desain bawaan tetap tersedia sebagai contoh.
+- Situs publik hanya menampilkan pita ucapan di Beranda pada harinya, untuk orang yang tampil di Tim. Tanggal lahir tidak pernah tampil di publik.
 
 ### Event (Rilis 3, ditiadakan 2026-12-06)
 

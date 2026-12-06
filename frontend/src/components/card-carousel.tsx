@@ -134,7 +134,7 @@ export function CardCarousel({ cards: people, period, more }: { cards: FamilyCar
         tabIndex={0}
         role="region"
         aria-roledescription="deret geser"
-        aria-label="Kartu keluarga FABBIS. Gunakan panah kiri dan kanan untuk menggeser."
+        aria-label="Kartu Tim FABBIS. Gunakan panah kiri dan kanan untuk menggeser."
         onKeyDown={(e) => {
           if (e.key === "ArrowRight") {
             e.preventDefault();

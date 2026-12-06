@@ -9,7 +9,7 @@ use crate::{
     extract::{ApiJson, ApiPath, ApiQuery},
     repositories::{
         admin_users::AdminRole,
-        athletes::{self as repo, AdminAthlete, AthleteRecord, PublicAthlete, Squad},
+        athletes::{self as repo, AdminAthlete, AthleteRecord, PublicAthlete},
         members, periods,
         registrations::BasketPosition,
         sessions::CurrentAdmin,
@@ -90,8 +90,6 @@ pub async fn list_admin(
 pub struct AssignInput {
     position: BasketPosition,
     #[serde(default)]
-    squad: Squad,
-    #[serde(default)]
     jersey_number: Option<i16>,
 }
 
@@ -110,7 +108,6 @@ pub async fn assign(
     }
     let record = AthleteRecord {
         position: input.position,
-        squad: input.squad,
         jersey_number: input.jersey_number,
     };
     repo::upsert(&state.db, period_id, member_id, &record).await?;

@@ -34,9 +34,12 @@ body {
   line-height: 1.55;
 }
 
-:focus-visible {
-  outline: 3px solid var(--color-emas);
-  outline-offset: 3px;
+/* Di layer base supaya isian berkelas `outline-none` (yang menandai fokus lewat bingkai gelap) tidak ikut bergaris emas. */
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--color-emas);
+    outline-offset: 3px;
+  }
 }
 
 @utility display {
@@ -196,7 +199,7 @@ body {
 .cf-card { flex: 0 0 var(--cf-w); scroll-snap-align: center; border-radius: 18px; }
 .cf-stage[data-mode="cover"] {
   display: block; position: relative; overflow: visible; padding: 0;
-  height: calc(var(--cf-w) * 0.75 + 10px); perspective: 1400px; transform-style: preserve-3d;
+  height: calc(var(--cf-w) * 0.75 + 10px);
 }
 .cf-stage[data-mode="cover"] .cf-card {
   position: absolute; top: 0; left: 50%; width: var(--cf-w); margin-left: calc(var(--cf-w) / -2);
