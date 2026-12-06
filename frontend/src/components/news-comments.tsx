@@ -3,7 +3,7 @@ import { formatDate } from "@/lib/format";
 import { serverGet } from "@/lib/server-api";
 import type { PublicComment } from "@/lib/types";
 
-/** Komentar yang sudah disetujui, lalu formulir komentar. Isi ditampilkan sebagai teks biasa. */
+/** Komentar yang tampil (tidak disembunyikan admin), lalu formulir komentar. Isi ditampilkan sebagai teks biasa. */
 export async function NewsComments({ slug }: { slug: string }) {
   let comments: PublicComment[] | null;
   try {

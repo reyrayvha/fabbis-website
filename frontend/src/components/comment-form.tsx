@@ -1,14 +1,16 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import { ApiError, sendComment } from "@/lib/api";
 
 const fieldClass =
   "mt-1.5 block w-full rounded-lg border-2 border-garis bg-white px-3.5 py-2.5 text-[16px] outline-none transition-colors focus:border-arang";
 
-/** Formulir komentar. Komentar masuk antrean dan tampil setelah disetujui admin. */
+/** Formulir komentar. Komentar langsung tampil; pengurus bisa menyembunyikan yang tidak pantas. */
 export function CommentForm({ slug }: { slug: string }) {
   const id = useId();
+  const router = useRouter();
   const [name, setName] = useState("");
   const [body, setBody] = useState("");
   // Jebakan bot: tersembunyi dari pengunjung dan pembaca layar, hanya bot yang mengisinya.
@@ -25,6 +27,8 @@ export function CommentForm({ slug }: { slug: string }) {
       setName("");
       setBody("");
       setState({ kind: "sent" });
+      // Muat ulang daftar komentar dari server supaya komentar baru langsung terlihat.
+      router.refresh();
     } catch (err) {
       setState({ kind: "error", text: err instanceof ApiError ? err.message : "Komentar gagal dikirim. Coba lagi." });
     }
@@ -48,7 +52,7 @@ export function CommentForm({ slug }: { slug: string }) {
       </div>
       <div aria-live="polite">
         {state.kind === "sent" && (
-          <p className="rounded-lg bg-[#eaf6ec] px-4 py-3 font-semibold text-[#1d5b2a]">Terima kasih! Komentarmu tampil setelah disetujui pengurus.</p>
+          <p className="rounded-lg bg-[#eaf6ec] px-4 py-3 font-semibold text-[#1d5b2a]">Terima kasih! Komentarmu sudah tampil.</p>
         )}
         {state.kind === "error" && (
           <p role="alert" className="rounded-lg bg-blush px-4 py-3 font-semibold text-merah">
@@ -60,7 +64,7 @@ export function CommentForm({ slug }: { slug: string }) {
         <button type="submit" disabled={state.kind === "sending"} className="rounded-lg bg-merah px-5 py-2.5 font-semibold text-white transition-colors hover:bg-merah-tua disabled:opacity-60">
           {state.kind === "sending" ? "Mengirim…" : "Kirim komentar"}
         </button>
-        <p className="text-[14px] text-abu">Komentar diperiksa pengurus sebelum tampil.</p>
+        <p className="text-[14px] text-abu">Komentar langsung tampil. Jaga sopan santun: pengurus bisa menyembunyikan komentar yang tidak pantas.</p>
       </div>
     </form>
   );

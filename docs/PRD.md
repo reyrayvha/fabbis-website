@@ -18,7 +18,7 @@ Ukuran sukses (usulan): pendaftaran 2027 masuk lewat website; satu berita berfot
 | Rilis | Isi |
 |---|---|
 | 1 (target 1 minggu) | Beranda, Tentang, jadwal latihan, berita + share, form pendaftaran, struktur organisasi, atlet, login admin dan pengelolaannya |
-| 2 | Komentar bermoderasi, kejuaraan, alumni, galeri per kegiatan, permintaan wasit, fun game, ekspor pendaftar ke Excel |
+| 2 | Komentar berita (langsung tampil, admin bisa menyembunyikan), kejuaraan, alumni, galeri per kegiatan, permintaan wasit, fun game, ekspor pendaftar ke Excel |
 | 3 | Ditiadakan (2026-12-06): pendaftaran event dan tim pindah ke aplikasi terpisah milik FABBIS, di luar proyek ini. Event cukup diberitakan lewat Berita |
 | 4 | Ditiadakan (2026-12-06): absensi latihan pindah ke aplikasi terpisah milik FABBIS |
 | Tidak dikerjakan | Pendaftaran event dan tim, absensi latihan (keduanya aplikasi terpisah, 2026-12-06), pembayaran di website, akun anggota, aplikasi mobile, bagan pertandingan, profil atlet per orang, statistik pemain (keduanya ditiadakan 2026-12-04) |
@@ -61,7 +61,7 @@ KOMINFO memegang Instagram dan TikTok FABBIS; website menautkan keduanya.
 - Jenis: umum, lomba, sparring. Lomba dan sparring berstatus direncanakan, berlangsung, atau selesai.
 - Draf, terbit, arsip; dengan foto.
 - Share: WhatsApp, X, Facebook, salin tautan.
-- Komentar (Rilis 2): nama (2–60 karakter) dan isi (2–1000 karakter), hanya di berita terbit, tampil setelah disetujui. Semua admin boleh menyetujui atau menolak; yang ditolak tetap tersimpan dan bisa dihapus permanen. Anti-spam: 5 komentar per IP per 10 menit dan isian jebakan bot. Selesai 2026-12-04, rincian di `docs/API.md`.
+- Komentar (Rilis 2): nama (2–60 karakter) dan isi (2–1000 karakter), hanya di berita terbit, langsung tampil tanpa menunggu persetujuan (diubah 2026-12-06). Semua admin boleh menyembunyikan komentar yang tidak pantas dan menampilkannya lagi; yang disembunyikan tetap tersimpan dan bisa dihapus permanen. Anti-spam: 5 komentar per IP per 10 menit dan isian jebakan bot. Selesai 2026-12-04, rincian di `docs/API.md`.
 
 ### Organisasi (Rilis 1)
 

@@ -70,8 +70,11 @@ pub async fn list_public(
     .await
 }
 
+/// Komentar baru langsung tampil (status `disetujui`); admin bisa menyembunyikannya (`ditolak`).
 pub async fn insert(db: &PgPool, news_id: i64, c: &CleanComment) -> sqlx::Result<()> {
-    sqlx::query("INSERT INTO comments (news_id, author_name, body) VALUES ($1, $2, $3)")
+    sqlx::query(
+        "INSERT INTO comments (news_id, author_name, body, status) VALUES ($1, $2, $3, 'disetujui')",
+    )
         .bind(news_id)
         .bind(&c.author_name)
         .bind(&c.body)

@@ -366,12 +366,12 @@ Tarif dalam rupiah per wasit untuk satu match. Total = `match_count` × `referee
 
 ## Komentar berita (Rilis 2, diimplementasikan 2026-12-04)
 
-Komentar berupa teks biasa (ditampilkan sebagai teks, baris baru dipertahankan). Status: `menunggu`, `disetujui`, `ditolak`. Hanya yang `disetujui` tampil di situs.
+Komentar berupa teks biasa (ditampilkan sebagai teks, baris baru dipertahankan). Status: `menunggu`, `disetujui`, `ditolak`. Hanya yang `disetujui` tampil di situs. Sejak 2026-12-06 komentar baru langsung `disetujui`; `ditolak` berarti disembunyikan admin; `menunggu` hanya ada pada komentar lama atau yang dikembalikan admin.
 
 **Publik**
 
 - `GET /news/{slug}/comments` → `{ "data": [{ "id", "author_name", "body", "created_at" }] }`: komentar disetujui, terlama dulu, paling banyak 200. `404` bila berita tidak ada atau belum terbit.
-- `POST /news/{slug}/comments`: `{ "author_name", "body", "website" }`. `202` → `{ "status": "menunggu" }`. `website` adalah isian jebakan bot yang disembunyikan di formulir: bila terisi, balasan tetap `202` tetapi komentar tidak disimpan. Batas laju 5 kiriman per alamat IP per 10 menit (`429 too_many_requests`). `404` bila berita tidak ada atau belum terbit.
+- `POST /news/{slug}/comments`: `{ "author_name", "body", "website" }`. `201` → `{ "status": "disetujui" }` (sejak 2026-12-06; sebelumnya `202` menunggu). `website` adalah isian jebakan bot yang disembunyikan di formulir: bila terisi, balasan tetap `201` tetapi komentar tidak disimpan. Batas laju 5 kiriman per alamat IP per 10 menit (`429 too_many_requests`). `404` bila berita tidak ada atau belum terbit.
 - Aturan isian (`422 invalid_input`): `author_name` 2–60 karakter (spasi berlebih dirapikan); `body` 2–1000 karakter setelah spasi di awal dan akhir dibuang, paling banyak dua baris kosong berturut-turut.
 
 **Admin** (semua admin yang login)

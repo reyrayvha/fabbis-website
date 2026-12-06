@@ -8,7 +8,7 @@ import { Hero } from "@/components/hero";
 import { JoinMap } from "@/components/join-map";
 import { AthleteCarousel } from "@/components/athlete-carousel";
 import { HeroCard } from "@/components/hero-card";
-import { NewsFeature } from "@/components/news-card";
+import { NewsCard, NewsFeature } from "@/components/news-card";
 import { ScrollFx } from "@/components/scroll-fx";
 import { describeRegistration, getRegistrationStatus } from "@/lib/registration-status";
 import { loadAthletes } from "@/lib/athletes";
@@ -116,16 +116,30 @@ async function AboutVision() {
   return (await loadSettings()).vision || "Visi FABBIS segera diumumkan pengurus.";
 }
 
-/** Berita terbaru dari backend; diambil saat halaman diminta, jadi berita baru langsung tampil. */
+/** Tiga berita terbaru: satu utama, dua kartu. Diambil saat halaman diminta, jadi berita baru langsung tampil. */
 async function LatestNews() {
-  let latest: NewsItem | undefined;
+  let items: NewsItem[];
   try {
-    latest = (await serverGet<Paged<NewsItem>>("/news?per_page=1"))?.data[0];
+    items = (await serverGet<Paged<NewsItem>>("/news?per_page=3"))?.data ?? [];
   } catch {
     return <p className="rounded-2xl border-2 border-dashed border-garis p-8 text-abu">Berita sedang tidak bisa dimuat.</p>;
   }
-  if (!latest) return <p className="rounded-2xl border-2 border-dashed border-garis p-8 font-semibold">Belum ada berita. Nantikan kabar dari FABBIS.</p>;
-  return <NewsFeature item={latest} />;
+  const [first, ...rest] = items;
+  if (!first) return <p className="rounded-2xl border-2 border-dashed border-garis p-8 font-semibold">Belum ada berita. Nantikan kabar dari FABBIS.</p>;
+  return (
+    <>
+      <NewsFeature item={first} />
+      {rest.length > 0 && (
+        <ul className="mt-9 grid items-stretch gap-x-7 gap-y-9 md:grid-cols-2">
+          {rest.map((n) => (
+            <li key={n.slug}>
+              <NewsCard item={n} level={3} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
 }
 
 /** Prestasi terbaru (paling banyak 6) sebagai garis waktu per tahun, terbaru di atas. */

@@ -44,7 +44,7 @@ async fn send(app: &TestApp, slug: &str, body: Value) -> common::TestResponse {
 }
 
 #[sqlx::test(migrations = "../migrations")]
-async fn komentar_tampil_setelah_disetujui(db: PgPool) {
+async fn komentar_langsung_tampil_dan_bisa_disembunyikan(db: PgPool) {
     let app = TestApp::new(state_with(db.clone()));
     let ki = login_as(&app, &db, "ki@contoh.id", AdminRole::Kominfo).await;
     // Semua admin boleh memoderasi, termasuk role bidang.
@@ -58,8 +58,8 @@ async fn komentar_tampil_setelah_disetujui(db: PgPool) {
         json!({ "author_name": " Penonton  Contoh ", "body": " Mantap!\n\nLanjut " }),
     )
     .await;
-    assert_eq!(res.status, StatusCode::ACCEPTED, "{}", res.body);
-    assert_eq!(res.body, json!({ "status": "menunggu" }));
+    assert_eq!(res.status, StatusCode::CREATED, "{}", res.body);
+    assert_eq!(res.body, json!({ "status": "disetujui" }));
     send(
         &app,
         &slug,
@@ -67,15 +67,21 @@ async fn komentar_tampil_setelah_disetujui(db: PgPool) {
     )
     .await;
 
-    // Belum tampil sebelum disetujui.
-    assert_eq!(app.get(&path, None).await.body, json!({ "data": [] }));
+    // Langsung tampil tanpa menunggu persetujuan.
+    assert_eq!(
+        app.get(&path, None).await.body["data"]
+            .as_array()
+            .unwrap()
+            .len(),
+        2
+    );
 
     let res = app.get("/api/admin/comments", Some(&komper)).await;
     assert_eq!(res.status, StatusCode::OK);
     assert_eq!(res.body["total"], 2);
     assert_eq!(
         res.body["counts"],
-        json!({ "menunggu": 2, "disetujui": 0, "ditolak": 0 })
+        json!({ "menunggu": 0, "disetujui": 2, "ditolak": 0 })
     );
     assert_eq!(
         res.body["data"][0]["author_name"], "Penonton Dua",
@@ -86,26 +92,20 @@ async fn komentar_tampil_setelah_disetujui(db: PgPool) {
     let first = res.body["data"][1]["id"].as_i64().unwrap();
     let second = res.body["data"][0]["id"].as_i64().unwrap();
 
+    // Sembunyikan komentar kedua (status ditolak).
     let res = app
         .json(
             Method::PATCH,
-            &format!("/api/admin/comments/{first}"),
-            json!({ "status": "disetujui" }),
+            &format!("/api/admin/comments/{second}"),
+            json!({ "status": "ditolak" }),
             &komper,
         )
         .await;
     assert_eq!(res.status, StatusCode::OK, "{}", res.body);
-    assert_eq!(res.body["status"], "disetujui");
+    assert_eq!(res.body["status"], "ditolak");
     assert!(res.body["reviewed_at"].is_string());
-    app.json(
-        Method::PATCH,
-        &format!("/api/admin/comments/{second}"),
-        json!({ "status": "ditolak" }),
-        &ki,
-    )
-    .await;
 
-    // Publik: hanya yang disetujui, tanpa status atau data lain.
+    // Publik: hanya yang tidak disembunyikan, tanpa status atau data lain.
     let res = app.get(&path, None).await;
     let data = res.body["data"].as_array().unwrap();
     assert_eq!(data.len(), 1);
@@ -199,7 +199,7 @@ async fn hanya_berita_terbit_dan_isian_dicek(db: PgPool) {
     let mut bot = ok.clone();
     bot["website"] = json!("https://spam.contoh");
     let res = send(&app, &slug, bot).await;
-    assert_eq!(res.status, StatusCode::ACCEPTED);
+    assert_eq!(res.status, StatusCode::CREATED);
     let res = app.get("/api/admin/comments", Some(&ki)).await;
     assert_eq!(res.body["total"], 0);
 
@@ -226,7 +226,7 @@ async fn kiriman_komentar_dibatasi(db: PgPool) {
             json!({ "author_name": "Penonton", "body": format!("Komentar {i}.") }),
         )
         .await;
-        assert_eq!(res.status, StatusCode::ACCEPTED);
+        assert_eq!(res.status, StatusCode::CREATED);
     }
     let res = send(
         &app,
