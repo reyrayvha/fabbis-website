@@ -427,3 +427,71 @@ pub async fn set_order(db: &PgPool, album_id: i64, media_ids: &[i64]) -> sqlx::R
     .await?;
     touch(db, album_id).await
 }
+
+/// Hasil memindahkan satu foto ke album lain.
+#[derive(Debug, PartialEq, Eq)]
+pub enum MoveResult {
+    Moved,
+    /// Album tujuan tidak ada, atau foto tidak ada di album asal.
+    NotFound,
+    /// Foto itu sudah ada di album tujuan; tidak ada yang berubah.
+    AlreadyThere,
+    /// Album tujuan sudah berisi `max` foto.
+    Full,
+}
+
+/// Pindahkan foto (beserta keterangannya) dari `from` ke urutan terakhir `to` dalam satu transaksi.
+/// Baris album tujuan dikunci supaya batas foto tidak terlewati oleh dua pemindahan bersamaan.
+pub async fn move_photo(
+    db: &PgPool,
+    from: i64,
+    media_id: i64,
+    to: i64,
+    max: i64,
+) -> sqlx::Result<MoveResult> {
+    let mut tx = db.begin().await?;
+    let target: Option<i64> = sqlx::query_scalar("SELECT id FROM albums WHERE id = $1 FOR UPDATE")
+        .bind(to)
+        .fetch_optional(&mut *tx)
+        .await?;
+    if target.is_none() {
+        return Ok(MoveResult::NotFound);
+    }
+    let count: i64 = sqlx::query_scalar("SELECT count(*) FROM album_photos WHERE album_id = $1")
+        .bind(to)
+        .fetch_one(&mut *tx)
+        .await?;
+    let caption: Option<Option<String>> = sqlx::query_scalar(
+        "DELETE FROM album_photos WHERE album_id = $1 AND media_id = $2 RETURNING caption",
+    )
+    .bind(from)
+    .bind(media_id)
+    .fetch_optional(&mut *tx)
+    .await?;
+    let Some(caption) = caption else {
+        return Ok(MoveResult::NotFound);
+    };
+    if count >= max {
+        return Ok(MoveResult::Full);
+    }
+    let inserted = sqlx::query(
+        "INSERT INTO album_photos (album_id, media_id, caption, sort_order)
+         SELECT $1, $2, $3, COALESCE(max(sort_order) + 1, 0)
+         FROM album_photos WHERE album_id = $1
+         ON CONFLICT (album_id, media_id) DO NOTHING",
+    )
+    .bind(to)
+    .bind(media_id)
+    .bind(caption)
+    .execute(&mut *tx)
+    .await?;
+    if inserted.rows_affected() == 0 {
+        return Ok(MoveResult::AlreadyThere);
+    }
+    sqlx::query("UPDATE albums SET updated_at = now() WHERE id = ANY($1)")
+        .bind(vec![from, to])
+        .execute(&mut *tx)
+        .await?;
+    tx.commit().await?;
+    Ok(MoveResult::Moved)
+}

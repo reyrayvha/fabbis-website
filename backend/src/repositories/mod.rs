@@ -4,6 +4,8 @@ pub mod achievements;
 pub mod admin_users;
 pub mod alumni;
 pub mod athletes;
+pub mod birthday_templates;
+pub mod birthdays;
 pub mod comments;
 pub mod fun_games;
 pub mod gallery;

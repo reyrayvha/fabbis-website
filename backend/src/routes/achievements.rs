@@ -10,14 +10,15 @@ use crate::{
     extract::{ApiJson, ApiPath, ApiQuery, double_option, paging},
     repositories::{
         achievements::{
-            self as repo, AchievementRecord, AdminAchievement, Level, PublicAchievement,
+            self as repo, AchievementRecord, AdminAchievement, Level, NewAlbum, NewNews,
+            PublicAchievement,
         },
         admin_users::AdminRole,
-        gallery::news_exists,
+        gallery::{self as gallery_repo, news_exists},
         media as media_repo,
         sessions::CurrentAdmin,
     },
-    services::achievement as rules,
+    services::{achievement as rules, gallery::MAX_PHOTOS, news as news_rules},
 };
 
 const ROLES: &[AdminRole] = &[AdminRole::Manajerial];
@@ -103,6 +104,12 @@ pub struct CreateInput {
     album_id: Option<i64>,
     #[serde(default)]
     member_ids: Vec<i64>,
+    /// Buatkan berita draf dari prestasi ini (diabaikan bila sudah bertaut berita).
+    #[serde(default)]
+    make_news: bool,
+    /// Buatkan album berisi foto prestasi (diabaikan bila sudah bertaut album).
+    #[serde(default)]
+    make_album: bool,
 }
 
 pub async fn create(
@@ -122,10 +129,20 @@ pub async fn create(
         album_id: input.album_id,
         member_ids: rules::clean_members(&input.member_ids)?,
     };
-    check_links(&state, &record, None).await?;
-    let id = repo::save(&state.db, None, &record)
-        .await?
-        .ok_or(AppError::Internal("prestasi baru tidak tersimpan"))?;
+    check_links(&state, &admin, &record, None).await?;
+    let (new_news, new_album) =
+        planned(&state, &record, input.make_news, input.make_album, admin.id).await?;
+    let photo_into = photo_into(&record, None);
+    let id = repo::save(
+        &state.db,
+        None,
+        &record,
+        new_news.as_ref(),
+        new_album.as_ref(),
+        photo_into,
+    )
+    .await?
+    .ok_or(AppError::Internal("prestasi baru tidak tersimpan"))?;
     tracing::info!(
         admin_id = admin.id,
         achievement_id = id,
@@ -150,6 +167,10 @@ pub struct UpdateInput {
     #[serde(default, deserialize_with = "double_option")]
     album_id: Option<Option<i64>>,
     member_ids: Option<Vec<i64>>,
+    #[serde(default)]
+    make_news: bool,
+    #[serde(default)]
+    make_album: bool,
 }
 
 pub async fn update(
@@ -186,10 +207,20 @@ pub async fn update(
             None => current.members.iter().map(|m| m.id).collect(),
         },
     };
-    check_links(&state, &record, Some(&current)).await?;
-    repo::save(&state.db, Some(id), &record)
-        .await?
-        .ok_or(AppError::NotFound)?;
+    check_links(&state, &admin, &record, Some(&current)).await?;
+    let (new_news, new_album) =
+        planned(&state, &record, input.make_news, input.make_album, admin.id).await?;
+    let photo_into = photo_into(&record, Some(&current));
+    repo::save(
+        &state.db,
+        Some(id),
+        &record,
+        new_news.as_ref(),
+        new_album.as_ref(),
+        photo_into,
+    )
+    .await?
+    .ok_or(AppError::NotFound)?;
     tracing::info!(admin_id = admin.id, achievement_id = id, "prestasi diubah");
     Ok(Json(find_or_404(&state, id).await?))
 }
@@ -211,6 +242,7 @@ pub async fn remove(
 /// supaya prestasi lama tetap bisa diubah walau beritanya sudah dihapus.
 async fn check_links(
     state: &AppState,
+    admin: &CurrentAdmin,
     r: &AchievementRecord,
     current: Option<&AdminAchievement>,
 ) -> Result<(), AppError> {
@@ -225,16 +257,74 @@ async fn check_links(
     {
         return Err(AppError::InvalidInput("Berita tidak ditemukan."));
     }
-    if changed(r.album_id, current.and_then(|c| c.album_id))
-        && !repo::album_exists(&state.db, r.album_id.unwrap_or_default()).await?
+    if let Some(album) = r
+        .album_id
+        .filter(|_| changed(r.album_id, current.and_then(|c| c.album_id)))
     {
-        return Err(AppError::InvalidInput("Album tidak ditemukan."));
+        if !repo::album_exists(&state.db, album).await? {
+            return Err(AppError::InvalidInput("Album tidak ditemukan."));
+        }
+        // Memasukkan foto ke album yang sudah ada mengubah galeri: hanya SA dan KOMINFO.
+        if admin.role == AdminRole::Manajerial {
+            return Err(AppError::Forbidden);
+        }
+        if r.photo_id.is_some() && gallery_repo::photo_count(&state.db, album).await? >= MAX_PHOTOS
+        {
+            return Err(AppError::InvalidInput(
+                "Album itu sudah berisi 100 foto. Pilih album lain atau buat album baru.",
+            ));
+        }
     }
     let live = repo::count_live_members(&state.db, &r.member_ids).await?;
     if usize::try_from(live).unwrap_or(0) != r.member_ids.len() {
         return Err(AppError::InvalidInput("Ada anggota yang tidak ditemukan."));
     }
     Ok(())
+}
+
+/// Album yang sudah ada dan baru dipilih: foto prestasi ikut dimasukkan ke sana.
+fn photo_into(r: &AchievementRecord, current: Option<&AdminAchievement>) -> Option<i64> {
+    let newly = r.album_id.is_some() && r.album_id != current.and_then(|c| c.album_id);
+    if newly && r.photo_id.is_some() {
+        r.album_id
+    } else {
+        None
+    }
+}
+
+/// Berita draf dan album yang akan dibuatkan, lengkap dengan slug yang belum dipakai.
+/// Prestasi yang sudah bertaut berita atau album tidak dibuatkan lagi.
+async fn planned(
+    state: &AppState,
+    r: &AchievementRecord,
+    make_news: bool,
+    make_album: bool,
+    author_id: i64,
+) -> Result<(Option<NewNews>, Option<NewAlbum>), AppError> {
+    let news = if make_news && r.news_id.is_none() {
+        let title = rules::news_title(&r.title, &r.competition);
+        let base = news_rules::slugify(&title);
+        let taken = crate::repositories::news::slugs_like(&state.db, &base).await?;
+        Some(NewNews {
+            slug: news_rules::next_free_slug(&base, &taken),
+            body: rules::news_body(&r.title, &r.competition, r.description.as_deref()),
+            title,
+            author_id,
+        })
+    } else {
+        None
+    };
+    let album = if make_album && r.album_id.is_none() {
+        let base = news_rules::slugify_or(&r.competition, "album");
+        let taken = gallery_repo::slugs_like(&state.db, &base).await?;
+        Some(NewAlbum {
+            slug: news_rules::next_free_slug(&base, &taken),
+            title: r.competition.clone(),
+        })
+    } else {
+        None
+    };
+    Ok((news, album))
 }
 
 async fn find_or_404(state: &AppState, id: i64) -> Result<AdminAchievement, AppError> {

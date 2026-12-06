@@ -102,21 +102,25 @@ Bisa dikerjakan sebagai KOMINFO atau PAO. Sebaiknya sebagian dicoba sebagai PAO.
 - [ ] E7. Kirim satu pendaftaran "spam" lalu **hapus** dari menu Pendaftar. Harapan: hilang dari daftar.
 - [ ] E8. Ubah tanggal Tutup menjadi kemarin. Harapan: `/daftar` menampilkan pendaftaran sudah ditutup.
 
-## F. Anggota dan atlet
+## F. Anggota, posisi, dan nomor punggung
 
 - [ ] F1. Menu **Anggota**: tambah dua anggota dengan foto contoh (gambar apa saja, bukan foto orang asli). NIM dan WhatsApp boleh kosong.
 - [ ] F2. Klik **Jadikan alumni** pada satu anggota. Harapan: label berubah menjadi Alumni, tombolnya hilang, dan orang itu muncul di menu **Alumni** (lihat bagian K).
-- [ ] F3. Login sebagai **Manajerial**, menu **Atlet**: tetapkan satu anggota aktif sebagai atlet (posisi, kelompok, nomor punggung). Harapan: tampil di `/atlet` dan deret atlet Beranda, tanpa NIM, kelompok, atau nomor punggung.
-- [ ] F4. Coba nomor punggung 120. Harapan: ditolak.
-- [ ] F4a. Menu **Anggota**, **Ubah** atlet tadi: isi **Instagram** dengan tautan profil contoh (`https://www.instagram.com/akun.contoh/`) dan **TikTok** dengan `@akun.contoh`, simpan; lalu coba TikTok berisi spasi. Harapan: tersimpan sebagai `akun.contoh`; yang berspasi ditolak dengan pesan. Di `/atlet` kartunya berlencana ikon di pojok foto; klik kartu membuatnya berbalik dan menampilkan tombol Instagram dan TikTok (membuka tab baru), **Balik** mengembalikannya. Kartu tanpa media sosial tidak berbalik.
-- [ ] F5. **Cabut** atlet itu. Harapan: hilang dari `/atlet`.
+- [ ] F3. Login sebagai **Manajerial**, menu **Anggota**: klik **Ubah posisi** pada satu anggota aktif, pilih posisi, isi nomor punggung 7, **Simpan**. Harapan: di daftar muncul label posisi dan `#7`; kartunya tampil di `/tim` dan deret Tim Beranda dengan posisi dan `#7`, tanpa NIM. Manajerial tidak bisa mengubah nama atau data lain.
+- [ ] F4. Coba nomor punggung `ab`, lalu nomor 7 dengan posisi **Tidak main**. Harapan: keduanya ditolak dengan pesan.
+- [ ] F4a. Menu **Anggota**, **Ubah** atlet tadi: isi **Instagram** dengan tautan profil contoh (`https://www.instagram.com/akun.contoh/`) dan **TikTok** dengan `@akun.contoh`, simpan; lalu coba TikTok berisi spasi. Harapan: tersimpan sebagai `akun.contoh`; yang berspasi ditolak dengan pesan. Di `/tim` kartunya berlencana ikon di pojok foto; klik kartu membuatnya berbalik dan menampilkan tombol Instagram dan TikTok (membuka tab baru), **Balik** mengembalikannya. Kartu tanpa media sosial tidak berbalik.
+- [ ] F5. **Ubah** orang itu, pilih posisi **Tidak main**, **Simpan**. Harapan: label posisi hilang; bila ia bukan pengurus, kartunya hilang dari `/tim`. Buka `/atlet`: dialihkan ke `/tim`.
+
+- [ ] F6. **Ubah** satu atlet aktif: di **Ulang tahun** pilih tanggal hari ini; lalu satu anggota lain pilih tanggal 3 hari lagi. Coba pilih tanggal 31 lalu bulan April. Harapan: tanggal 31 tidak bisa dipilih di April. Di `/daftar` (saat pendaftaran buka), isi tanggal saja tanpa bulan. Harapan: ditolak dengan pesan.
+- [ ] F7. Beranda admin: **Ulang tahun hari ini** 1 dan **Ulang tahun 7 hari ke depan** 1. Menu **Ulang tahun**: atlet tadi di Hari ini, anggota lain di 30 hari ke depan ("3 hari lagi"), anggota tanpa tanggal di Belum diisi. **Salin ucapan** lalu tempel di catatan; **Unduh kartu** lalu buka gambarnya. Harapan: ucapan menyebut nama depannya; kartu berisi foto, nama, dan tanggal. Buka Beranda situs: pita kuning "Selamat ulang tahun, …!" dengan fotonya di paling atas, tanpa tanggal lahir.
+- [ ] F8. Menu **Ulang tahun**, klik **Atur template**, **Unduh latar contoh**. Buat desain 1080×1920 di Canva (cukup warna latar dan satu tulisan di bagian atas), unduh sebagai PNG. **+ Unggah template**: simpan tanpa gambar (harapan: ditolak), **Pilih gambar** desain tadi. Harapan: nama terisi dari nama file dan **Contoh hasil** menampilkan desain itu dengan foto, nama, dan tanggal anggota. **Simpan template**, **Pakai**. Kembali ke **Ulang tahun**: **Template kartu** terpilih template tadi; **Unduh kartu** dan **Salin ucapan**. Harapan: kartu memakai desain Canva, tulisan desain tidak tertimpa; ucapan berisi nama depan anggota. Hapus template: kartu kembali ke Bawaan FABBIS.
 
 ## G. Pengurus dan halaman bidang
 
 Login sebagai KOMINFO.
 
 - [ ] G1. Menu **Pengurus**: pilih satu bidang (misalnya PAO), isi "Tentang bidang" dan tugas utama. Simpan.
-- [ ] G2. Di kotak **Tambah orang**, cari anggota, pilih jabatan Kepala bidang, klik **Tambahkan**. Ulangi untuk satu orang lain sebagai Anggota. Harapan: tampil di susunan, di `/pengurus/pao`, dan di bagian Keluarga Beranda.
+- [ ] G2. Di kotak **Tambah orang**, cari anggota, pilih jabatan Kepala bidang, klik **Tambahkan**. Ulangi untuk satu orang lain sebagai Anggota. Harapan: tampil di susunan, di `/pengurus/pao`, dan di bagian Tim Beranda.
 - [ ] G3. Tambah orang ketiga: pilihan Kepala bidang tidak bisa dipilih dan menyebut nama pemegangnya. Orang yang sudah di PAO tidak bisa ditambah lagi di PAO.
 - [ ] G4. Di susunan, **Ubah jabatan** seorang Anggota menjadi Staff ahli, lalu **Lepas** satu pengurus. Harapan: perubahan langsung terlihat di situs.
 
@@ -125,7 +129,7 @@ Login sebagai KOMINFO.
 Semua admin selalu punya menu Beranda dan Komentar.
 
 - [ ] H1. Sebagai **PAO**: menu Komentar, Anggota, Alumni, Pendaftar, Periode; beranda hanya menampilkan pendaftar dan komentar di "Perlu dicek". Buka `/admin/berita` lewat alamat. Harapan: "Tidak ada akses".
-- [ ] H2. Sebagai **Manajerial**: menu Prestasi, Komentar, Anggota, Atlet. Daftar anggota hanya bisa dibaca (tanpa tombol Tambah, Ubah, Hapus).
+- [ ] H2. Sebagai **Manajerial**: menu Prestasi, Komentar, Anggota (tanpa menu Atlet). Daftar anggota hanya bisa dibaca kecuali posisi dan nomor punggung (tombol **Ubah posisi**; tanpa Tambah, Ubah, Hapus).
 - [ ] H3. Sebagai **Pembinaan**: menu Komentar, Wasit, Fun game. Buka `/admin/pendaftaran` lewat alamat. Harapan: "Tidak ada akses".
 - [ ] H4. Sebagai **KOMINFO**: buka `/admin/akun` lewat alamat. Harapan: "Tidak ada akses".
 
@@ -146,6 +150,7 @@ Login sebagai KOMINFO. Siapkan 3–4 gambar contoh (bukan foto orang asli).
 - [ ] J1. Menu **Galeri**: buat album baru (judul, tanggal kegiatan), boleh ditautkan ke berita dari bagian C. Harapan: album masuk daftar, tetapi belum tampil di `/galeri` karena belum berfoto.
 - [ ] J2. **Tambah foto**: pilih beberapa gambar sekaligus, ditambah satu file bukan gambar. Harapan: gambar masuk, file lain dilewati dengan pesan.
 - [ ] J3. Isi keterangan satu foto, **Jadikan sampul** foto lain, lalu **Lepas foto** satu foto. Harapan: perubahan tersimpan.
+- [ ] J3a. Buat album kedua. Di album pertama, seret foto terakhir ke foto pertama. Harapan: foto itu jadi sampul. Seret satu foto ke album kedua di bilah bawah layar, lalu pindahkan satu foto lagi lewat **Pindah ke…**. Harapan: kedua foto pindah ke album kedua beserta keterangannya dan hilang dari album pertama.
 - [ ] J4. Buka `/galeri`, album tadi, dan galeri di Beranda (scroll, tombol panah bulat, panah keyboard). Harapan: sampul sesuai pilihan, keterangan tampil, tautan berita bisa diklik.
 - [ ] J4a. Klik satu foto di galeri Beranda dan di halaman album. Harapan: foto terbuka layar penuh; panah bulat, panah keyboard, dan geser jari (ponsel) pindah foto; Escape, tombol ×, atau klik latar gelap menutup.
 - [ ] J5. **Hapus album**. Harapan: hilang dari situs.
@@ -176,7 +181,9 @@ Login sebagai PAO.
 Login sebagai Manajerial.
 
 - [ ] M1. Menu **Prestasi**: **Tambah prestasi** (gelar, nama kejuaraan, tingkat, tanggal, foto contoh, pilih dua anggota). Harapan: tampil di `/prestasi` dan bagian Prestasi di Beranda dengan nama anggota.
-- [ ] M2. Login sebagai KOMINFO, ubah prestasi itu dan tautkan berita dan album. Harapan: tautan "Baca berita" dan "Lihat foto" muncul di kartu.
+- [ ] M2. Saat menambah prestasi (masih sebagai Manajerial), centang **Jadikan berita** dan **Masukkan ke album** di **Bagikan juga**, lalu coba simpan tanpa memilih **Album tujuan** (harapan: ditolak "Pilih dulu album tujuannya."), pilih **+ Album baru**, simpan. Harapan: setelah disimpan, **Ubah** prestasi itu menampilkan **Sudah jadi berita** dan **Sudah ada albumnya** (tanpa tautan Buka untuk Manajerial); berita belum tampil di `/berita`.
+- [ ] M2a. Login sebagai KOMINFO, menu **Prestasi**, **Ubah** prestasi itu, klik **Buka** di **Sudah jadi berita**. Harapan: berita draf terbuka (judul gelar dan kejuaraan, sampul foto prestasi); **Terbitkan**. Kartu prestasi di `/prestasi` lalu menampilkan "Baca berita" dan "Lihat foto"; album berisi foto prestasi tampil di `/galeri`.
+- [ ] M2b. Masih sebagai KOMINFO, tambah prestasi berfoto, centang **Masukkan ke album**, pilih album yang sudah ada (dari bagian J). Harapan: foto prestasi masuk di urutan terakhir album itu.
 - [ ] M3. Di `/prestasi`, saring per tingkat. Harapan: hanya tingkat yang dipilih yang tampil.
 - [ ] M4. Hapus prestasi. Harapan: hilang dari situs; bagian Prestasi di Beranda hilang bila kosong.
 

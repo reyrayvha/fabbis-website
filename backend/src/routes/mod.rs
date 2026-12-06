@@ -4,6 +4,7 @@ mod achievements;
 mod alumni;
 mod athletes;
 mod auth;
+mod birthdays;
 mod comments;
 mod fun_games;
 mod gallery;
@@ -71,6 +72,16 @@ pub fn router(state: AppState) -> Router<AppState> {
             "/schedules/{id}",
             patch(schedules::update).delete(schedules::remove),
         )
+        .route("/birthdays", get(birthdays::admin_list))
+        .route(
+            "/birthday-templates",
+            get(birthdays::template_list).post(birthdays::template_create),
+        )
+        .route(
+            "/birthday-templates/{id}",
+            put(birthdays::template_update).delete(birthdays::template_remove),
+        )
+        .route("/birthday-settings", put(birthdays::settings_save))
         .route("/members", get(members::list).post(members::create))
         .route(
             "/members/{id}",
@@ -157,6 +168,10 @@ pub fn router(state: AppState) -> Router<AppState> {
             "/albums/{id}/photos/{media_id}",
             patch(gallery::update_photo).delete(gallery::remove_photo),
         )
+        .route(
+            "/albums/{id}/photos/{media_id}/move",
+            post(gallery::move_photo),
+        )
         .route("/albums/{id}/photo-order", put(gallery::set_order))
         .layer(middleware::from_fn_with_state(state, check_origin));
 
@@ -194,6 +209,7 @@ pub fn router(state: AppState) -> Router<AppState> {
         )
         .route("/achievements", get(achievements::list_public))
         .route("/referee-fee", get(referees::fee_public))
+        .route("/birthdays/today", get(birthdays::today))
         .route("/fun-games", get(fun_games::list_public))
         .route(
             "/fun-games/{id}/participants",

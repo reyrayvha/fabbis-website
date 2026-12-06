@@ -393,3 +393,119 @@ async fn isian_salah_dan_role_lain_ditolak(db: PgPool) {
         .await;
     assert_eq!(res.status, StatusCode::FORBIDDEN);
 }
+
+#[sqlx::test(migrations = "../migrations")]
+async fn foto_bisa_dipindah_ke_album_lain(db: PgPool) {
+    let (app, cookie) = setup(&db).await;
+    let asal = create_album(
+        &app,
+        &cookie,
+        json!({ "title": "Latihan pagi", "activity_date": "2026-11-01" }),
+    )
+    .await["id"]
+        .as_i64()
+        .unwrap();
+    let tujuan = create_album(
+        &app,
+        &cookie,
+        json!({ "title": "Sparring", "activity_date": "2026-11-02" }),
+    )
+    .await["id"]
+        .as_i64()
+        .unwrap();
+    let a = add_photo(&app, &cookie, asal, Some("Salah album")).await;
+    let b = add_photo(&app, &cookie, asal, None).await;
+    let c = add_photo(&app, &cookie, tujuan, None).await;
+    let pindah = |from: i64, media: i64| format!("/api/admin/albums/{from}/photos/{media}/move");
+
+    // Ke album yang sama ditolak; album tujuan tidak ada 404.
+    let res = app
+        .json(
+            Method::POST,
+            &pindah(asal, a),
+            json!({ "to_album_id": asal }),
+            &cookie,
+        )
+        .await;
+    assert_eq!(res.status, StatusCode::UNPROCESSABLE_ENTITY);
+    let res = app
+        .json(
+            Method::POST,
+            &pindah(asal, a),
+            json!({ "to_album_id": 999 }),
+            &cookie,
+        )
+        .await;
+    assert_eq!(res.status, StatusCode::NOT_FOUND);
+
+    // Pindah: keterangan ikut, masuk paling belakang, hilang dari asal.
+    let res = app
+        .json(
+            Method::POST,
+            &pindah(asal, a),
+            json!({ "to_album_id": tujuan }),
+            &cookie,
+        )
+        .await;
+    assert_eq!(res.status, StatusCode::NO_CONTENT, "{}", res.body);
+    let t = app
+        .get(&format!("/api/admin/albums/{tujuan}"), Some(&cookie))
+        .await
+        .body;
+    let ids: Vec<i64> = t["photos"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|p| p["media_id"].as_i64().unwrap())
+        .collect();
+    assert_eq!(ids, vec![c, a]);
+    assert_eq!(t["photos"][1]["caption"], "Salah album");
+    let s = app
+        .get(&format!("/api/admin/albums/{asal}"), Some(&cookie))
+        .await
+        .body;
+    assert_eq!(s["photo_count"], 1);
+    assert_eq!(s["photos"][0]["media_id"], b);
+
+    // Foto yang sudah tidak di album asal 404; foto yang sudah ada di tujuan 409.
+    let res = app
+        .json(
+            Method::POST,
+            &pindah(asal, a),
+            json!({ "to_album_id": tujuan }),
+            &cookie,
+        )
+        .await;
+    assert_eq!(res.status, StatusCode::NOT_FOUND);
+    let res = app
+        .json(
+            Method::POST,
+            &format!("/api/admin/albums/{asal}/photos"),
+            json!({ "media_id": c }),
+            &cookie,
+        )
+        .await;
+    assert_eq!(res.status, StatusCode::CREATED);
+    let res = app
+        .json(
+            Method::POST,
+            &pindah(asal, c),
+            json!({ "to_album_id": tujuan }),
+            &cookie,
+        )
+        .await;
+    assert_eq!(res.status, StatusCode::CONFLICT);
+    assert_eq!(res.body["error"]["code"], "photo_in_album");
+
+    // Role lain tidak boleh.
+    let pao = login_as(&app, &db, "pao@contoh.id", AdminRole::Pao).await;
+    let res = app
+        .json(
+            Method::POST,
+            &pindah(asal, b),
+            json!({ "to_album_id": tujuan }),
+            &pao,
+        )
+        .await;
+    assert_eq!(res.status, StatusCode::FORBIDDEN);
+}

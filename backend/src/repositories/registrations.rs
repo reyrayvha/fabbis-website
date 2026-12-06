@@ -33,8 +33,8 @@ pub async fn insert(
 ) -> sqlx::Result<()> {
     sqlx::query(
         "INSERT INTO registrations (period_id, nim, full_name, major, cohort_year, whatsapp,
-                                    preferred_position, experience)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)",
+                                    preferred_position, experience, birth_day, birth_month)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)",
     )
     .bind(period_id)
     .bind(&r.nim)
@@ -44,6 +44,8 @@ pub async fn insert(
     .bind(&r.whatsapp)
     .bind(position)
     .bind(r.experience.as_deref())
+    .bind(r.birthday.map(|b| b.day))
+    .bind(r.birthday.map(|b| b.month))
     .execute(db)
     .await?;
     Ok(())
@@ -61,6 +63,8 @@ pub struct AdminRegistration {
     pub whatsapp: String,
     pub preferred_position: Option<BasketPosition>,
     pub experience: Option<String>,
+    pub birth_day: Option<i16>,
+    pub birth_month: Option<i16>,
     pub status: RegistrationStatus,
     pub member_id: Option<i64>,
     #[serde(with = "time::serde::rfc3339")]
@@ -70,7 +74,7 @@ pub struct AdminRegistration {
 macro_rules! registration_select {
     () => {
         "SELECT id, nim, full_name, major, cohort_year, whatsapp, preferred_position, experience,
-                status, member_id, created_at
+                birth_day, birth_month, status, member_id, created_at
          FROM registrations "
     };
 }
@@ -220,9 +224,15 @@ pub async fn accept(db: &PgPool, id: i64) -> sqlx::Result<AcceptOutcome> {
     }
 
     let member_id: i64 = sqlx::query_scalar(
-        "INSERT INTO members (nim, full_name, major, cohort_year, whatsapp)
-         SELECT nim, full_name, major, cohort_year, whatsapp FROM registrations WHERE id = $1
-         ON CONFLICT (nim) DO UPDATE SET deleted_at = NULL, updated_at = now()
+        "INSERT INTO members (nim, full_name, major, cohort_year, whatsapp, birth_day, birth_month)
+         SELECT nim, full_name, major, cohort_year, whatsapp, birth_day, birth_month
+         FROM registrations WHERE id = $1
+         ON CONFLICT (nim) DO UPDATE SET
+             -- Ulang tahun hanya mengisi yang masih kosong; data anggota yang ada tidak ditimpa.
+             birth_day = CASE WHEN members.birth_month IS NULL
+                              THEN EXCLUDED.birth_day ELSE members.birth_day END,
+             birth_month = COALESCE(members.birth_month, EXCLUDED.birth_month),
+             deleted_at = NULL, updated_at = now()
          RETURNING id",
     )
     .bind(id)

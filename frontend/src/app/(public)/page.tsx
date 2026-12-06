@@ -1,4 +1,6 @@
+import Image from "next/image";
 import Link from "next/link";
+import { connection } from "next/server";
 import { Suspense, cache } from "react";
 import { AboutFabbis } from "@/components/about-fabbis";
 import { AchievementCard } from "@/components/achievement-card";
@@ -13,13 +15,14 @@ import { NewsLead, NewsPanel } from "@/components/news-card";
 import { ScrollFx } from "@/components/scroll-fx";
 import { describeRegistration, getRegistrationStatus } from "@/lib/registration-status";
 import { loadAthletes } from "@/lib/athletes";
+import { loadBirthdaysToday } from "@/lib/birthdays";
 import { buildFamily } from "@/lib/family";
 import { loadOrganization } from "@/lib/organization";
-import { paragraphs } from "@/lib/format";
+import { initials, paragraphs } from "@/lib/format";
 import { DEFAULT_INTRO, loadAbout, loadSettings } from "@/lib/site";
 import { dayName, nextSession, timeRange } from "@/lib/schedule";
 import { serverGet } from "@/lib/server-api";
-import type { Achievement, FunGame, GalleryHighlight, NewsItem, Paged, PublicMessage, RegistrationStatus, Schedule } from "@/lib/types";
+import type { Achievement, PublicBirthday, FunGame, GalleryHighlight, NewsItem, Paged, PublicMessage, RegistrationStatus, Schedule } from "@/lib/types";
 
 // Satu permintaan jadwal dipakai bersama oleh kartu "Latihan berikutnya" dan daftar jadwal.
 const getSchedules = cache(() => serverGet<Schedule[]>("/schedules"));
@@ -109,21 +112,38 @@ async function AchievementTrail() {
       {years.map(([year, list]) => (
         <li key={year} className="grid gap-x-10 gap-y-5 md:grid-cols-[minmax(0,190px)_1fr]">
           <p className="display text-[clamp(64px,9vw,112px)] leading-[0.85] text-merah [text-shadow:4px_4px_0_var(--color-arang)] md:sticky md:top-28 md:self-start">{year}</p>
-          <ul className="relative grid items-start gap-6 border-l-4 border-arang pl-6 sm:grid-cols-2 md:pl-10">
+          <div className="relative border-l-4 border-arang pl-6 md:pl-10">
             <span aria-hidden="true" className="absolute top-4 -left-[14px] size-6 rounded-full border-4 border-arang bg-emas" />
-            {list.map((a) => (
-              <li key={a.id} data-tilt>
-                <AchievementCard item={a} />
-              </li>
-            ))}
-          </ul>
+            {/* Ponsel: satu kolom urut waktu. Layar lebar: dua kolom yang menumpuk sendiri-sendiri (zigzag 1 kiri,
+                2 kanan, 3 kiri, ...), supaya kartu pendek tidak menunggu kartu tinggi di sebelahnya. */}
+            <ul className="flex flex-col gap-6 sm:hidden">
+              {list.map((a) => (
+                <li key={a.id}>
+                  <AchievementCard item={a} />
+                </li>
+              ))}
+            </ul>
+            <div className="hidden items-start gap-6 sm:flex">
+              {[0, 1].map((side) => (
+                <ul key={side} className={`flex min-w-0 flex-1 flex-col gap-6 ${side === 1 ? "pt-14" : ""}`}>
+                  {list
+                    .filter((_, i) => i % 2 === side)
+                    .map((a) => (
+                      <li key={a.id} data-tilt>
+                        <AchievementCard item={a} />
+                      </li>
+                    ))}
+                </ul>
+              ))}
+            </div>
+          </div>
         </li>
       ))}
     </ol>
   );
 }
 
-/** Dua fun game terdekat untuk bagian Main bareng. */
+/** Dua fun game terdekat untuk bagian Kegiatan. */
 async function HomeFunGames() {
   let games: FunGame[];
   try {
@@ -192,7 +212,13 @@ async function GalleryHighlights() {
 }
 
 /** Jadwal aktif, atau null bila backend sedang tidak bisa dihubungi. */
+/**
+ * Jadwal untuk satu kunjungan. connection() menandai pemanggilnya dihitung per kunjungan, supaya nextSession boleh
+ * memakai waktu sekarang; tanpa ini, komponen kedua yang memakai hasil cache tidak menunggu apa pun dan Next
+ * menolak new Date() saat prerender (sama seperti lib/registration-status.ts).
+ */
 async function loadSchedules(): Promise<Schedule[] | null> {
+  await connection();
   try {
     return (await getSchedules()) ?? [];
   } catch {
@@ -247,7 +273,7 @@ async function FamilyPeriod() {
 /** Atlet dan pengurus dalam satu deret kartu tanpa saringan; satu orang satu kartu. */
 async function HomeFamily() {
   const [athletes, org] = await Promise.all([loadAthletes(), loadOrganization()]);
-  if (!athletes && !org) return <p className="rounded-2xl border-2 border-dashed border-garis bg-white/80 p-8 text-abu">Keluarga FABBIS sedang tidak bisa dimuat.</p>;
+  if (!athletes && !org) return <p className="rounded-2xl border-2 border-dashed border-garis bg-white/80 p-8 text-abu">Tim FABBIS sedang tidak bisa dimuat.</p>;
   const units = org?.units ?? [];
   const cards = buildFamily(athletes?.data ?? [], units);
   if (cards.length === 0) return <p className="rounded-2xl border-2 border-dashed border-garis bg-white/80 p-8 font-semibold">Atlet dan pengurus periode ini segera diumumkan.</p>;
@@ -263,14 +289,57 @@ async function loadRegistration(): Promise<RegistrationStatus | null> {
   }
 }
 
-/** Pita di atas pembuka (tepat di bawah navbar), hanya saat pendaftaran sedang buka. */
-async function RegistrationRibbon() {
-  const status = await loadRegistration();
-  if (!status) return null;
-  const info = describeRegistration(status);
-  if (info.phase !== "buka") return null;
+/**
+ * Pita di atas pembuka (tepat di bawah navbar): ucapan ulang tahun orang di Tim hari ini, lalu
+ * pendaftaran bila sedang buka. Pita pertama memberi ruang setinggi navbar (84 px).
+ */
+async function TopRibbons() {
+  const [birthdays, status] = await Promise.all([loadBirthdaysToday(), loadRegistration()]);
+  const registration = status && describeRegistration(status).phase === "buka" ? status : null;
+  if (birthdays.length === 0 && !registration) return null;
   return (
-    <aside aria-label="Pendaftaran anggota" className="border-b-4 border-arang bg-merah pt-[84px] text-white">
+    <>
+      {birthdays.length > 0 && <BirthdayRibbon people={birthdays} top />}
+      {registration && <RegistrationRibbon status={registration} top={birthdays.length === 0} />}
+    </>
+  );
+}
+
+/** Daftar nama: "A", "A dan B", "A, B, dan C". */
+function joinNames(names: string[]) {
+  if (names.length <= 2) return names.join(" dan ");
+  return `${names.slice(0, -1).join(", ")}, dan ${names[names.length - 1]}`;
+}
+
+function BirthdayRibbon({ people, top }: { people: PublicBirthday[]; top: boolean }) {
+  const shown = people.slice(0, 4);
+  return (
+    <aside aria-label="Ulang tahun hari ini" className={`border-b-4 border-arang bg-emas text-arang ${top ? "pt-[84px]" : ""}`}>
+      <div className="wrap flex items-center gap-4 py-3 sm:gap-6">
+        <ul aria-hidden="true" className="flex shrink-0 -space-x-4">
+          {shown.map((p, i) => (
+            <li key={i} className="relative size-14 overflow-hidden rounded-full border-[3px] border-arang bg-white sm:size-16" style={{ rotate: `${i % 2 ? 6 : -6}deg` }}>
+              {p.photo_url ? (
+                <Image src={p.photo_url} alt="" fill sizes="64px" className="object-cover" />
+              ) : (
+                <span className="display grid size-full place-items-center bg-merah text-[22px] text-white">{initials(p.full_name)}</span>
+              )}
+            </li>
+          ))}
+        </ul>
+        <p className="min-w-0">
+          <span className="display mr-2 inline-block -rotate-3 border-[3px] border-arang bg-merah px-2 py-0.5 text-[18px] leading-none text-white shadow-[3px_3px_0_var(--color-arang)]">HBD!</span>
+          <strong className="display text-[clamp(22px,3vw,32px)] leading-tight">Selamat ulang tahun, {joinNames(people.map((p) => p.full_name))}!</strong>
+        </p>
+      </div>
+    </aside>
+  );
+}
+
+function RegistrationRibbon({ status, top }: { status: RegistrationStatus; top: boolean }) {
+  const info = describeRegistration(status);
+  return (
+    <aside aria-label="Pendaftaran anggota" className={`border-b-4 border-arang bg-merah text-white ${top ? "pt-[84px]" : ""}`}>
       <div className="wrap flex flex-wrap items-center justify-between gap-x-8 gap-y-3 py-3">
         <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
           <strong className="display text-[clamp(24px,3vw,32px)] leading-none">Pendaftaran {status.period} dibuka!</strong>
@@ -336,7 +405,7 @@ export default function HomePage() {
       {/* Ditarik setinggi ruang navbar (84 px, lihat SiteHeader) supaya pil navbar melayang di atas pembuka. */}
       <div className="-mt-[84px]">
         <Suspense fallback={null}>
-          <RegistrationRibbon />
+          <TopRibbons />
         </Suspense>
         <Hero />
       </div>
@@ -358,18 +427,18 @@ export default function HomePage() {
         }
       />
 
-      <section id="keluarga" aria-labelledby="judul-keluarga" data-mouse className="relative isolate scroll-mt-20 overflow-hidden pt-28 pb-10">
+      <section id="tim" aria-labelledby="judul-tim" data-mouse className="relative isolate scroll-mt-20 overflow-hidden pt-28 pb-10">
         <ComicSticker jenis="petir" className="top-6 right-[6%] rotate-12" depth={26} />
-        <ComicSticker jenis="bintang" className="top-10 left-[2%] -rotate-12" depth={-24} />
+        <ComicSticker jenis="bola" className="top-4 left-[2%] -rotate-12" depth={-24} />
         <div className="wrap">
-          <SectionTitle id="judul-keluarga">
+          <SectionTitle id="judul-tim">
             FABBIS
             <Suspense fallback={null}>
               <FamilyPeriod />
             </Suspense>
           </SectionTitle>
           <div className="mt-6">
-            <Suspense fallback={<div aria-busy="true" aria-label="Memuat keluarga FABBIS" className="h-[420px] animate-pulse rounded-[20px] bg-foto-muda motion-reduce:animate-none" />}>
+            <Suspense fallback={<div aria-busy="true" aria-label="Memuat Tim FABBIS" className="h-[420px] animate-pulse rounded-[20px] bg-foto-muda motion-reduce:animate-none" />}>
               <HomeFamily />
             </Suspense>
           </div>
@@ -411,12 +480,12 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="berita" aria-labelledby="judul-berita" data-mouse className="relative isolate scroll-mt-20 overflow-clip bg-white py-28">
+      <section id="kabar" aria-labelledby="judul-kabar" data-mouse className="relative isolate scroll-mt-20 overflow-clip bg-white py-28">
         <ComicSticker jenis="pow" kata="BARU!" className="top-6 right-[3%] rotate-3" depth={22} />
         <ComicSticker jenis="titik" className="bottom-12 -left-7" depth={-18} />
         <div className="wrap">
           <div className="mb-10 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
-            <SectionTitle id="judul-berita" dir={-1}>News</SectionTitle>
+            <SectionTitle id="judul-kabar" dir={-1}>Kabar</SectionTitle>
             <Link href="/berita" className="py-2 font-semibold underline decoration-merah decoration-2 underline-offset-[6px] transition-[text-underline-offset] hover:underline-offset-[10px]">
               Semua berita
             </Link>
@@ -427,11 +496,11 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="main-bareng" aria-labelledby="judul-main-bareng" data-mouse className="relative isolate scroll-mt-20 overflow-hidden bg-arang text-white">
-        <ComicSticker jenis="bintang" className="top-8 right-[5%] rotate-6" depth={26} />
+      <section id="kegiatan" aria-labelledby="judul-kegiatan" data-mouse className="relative isolate scroll-mt-20 overflow-hidden bg-arang text-white">
+        <ComicSticker jenis="bola" terang className="top-8 right-[5%] rotate-6" depth={26} />
         <ComicSticker jenis="pow" kata="AYO!" className="bottom-8 left-[2%] -rotate-6" depth={-22} />
         <div className="wrap py-28">
-          <SectionTitle id="judul-main-bareng" light>Main bareng</SectionTitle>
+          <SectionTitle id="judul-kegiatan" light>Kegiatan</SectionTitle>
 
           <div id="jadwal" className="mt-14 scroll-mt-24">
             <h3 className="display text-[clamp(36px,4.4vw,56px)] leading-none">Jadwal latihan</h3>

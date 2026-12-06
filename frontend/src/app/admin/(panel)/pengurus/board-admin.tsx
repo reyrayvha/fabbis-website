@@ -467,6 +467,13 @@ function PersonRow({
         </div>
         {!editing && (
           <div className="flex flex-wrap gap-1">
+            <Link
+              href={`/admin/anggota?ubah=${person.member_id}&cari=${encodeURIComponent(person.full_name)}&dari=pengurus`}
+              aria-label={`Ubah data dan foto ${person.full_name}`}
+              className="rounded-lg px-3 py-1.5 text-[15px] font-semibold text-arang hover:underline"
+            >
+              Ubah data/foto
+            </Link>
             <button type="button" disabled={busy} onClick={() => setEditing(true)} className="rounded-lg px-3 py-1.5 text-[15px] font-semibold text-merah hover:underline disabled:opacity-60">
               Ubah jabatan
             </button>

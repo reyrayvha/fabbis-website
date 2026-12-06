@@ -112,6 +112,8 @@ mod tests {
             whatsapp: "6281200000001".into(),
             preferred_position: Some(BasketPosition::PG),
             experience: None,
+            birth_day: None,
+            birth_month: None,
             status: RegistrationStatus::HadirTe,
             member_id: None,
             created_at: datetime!(2026-12-01 17:30 UTC),

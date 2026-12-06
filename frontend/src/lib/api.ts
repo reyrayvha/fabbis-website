@@ -2,6 +2,11 @@
 // saat pengembangan Next.js meneruskannya ke backend (next.config.ts).
 
 import type {
+  AdminBirthdays,
+  BirthdaySettings,
+  BirthdayTemplate,
+  BirthdayTemplateInput,
+  BirthdayTemplates,
   AdminAlbum,
   AdminAlbumItem,
   AdminAlbumPhoto,
@@ -219,8 +224,18 @@ export const adminSchedules = {
 /** Role tambahan yang boleh membaca anggota; yang boleh mengubah hanya PAO. */
 export const MEMBER_READ_ROLES: AdminRole[] = ["pao", "manajerial"];
 export const MEMBER_WRITE_ROLES: AdminRole[] = ["pao"];
-/** Role tambahan yang boleh menetapkan atlet. */
+/** Role tambahan yang boleh mengisi posisi dan nomor punggung (bagian Main basket di formulir Anggota). */
 export const ATHLETE_ROLES: AdminRole[] = ["manajerial"];
+
+/** Ulang tahun anggota: SA dan KOMINFO saja. */
+export const adminBirthdays = {
+  list: () => api<AdminBirthdays>("/admin/birthdays"),
+  templates: () => api<BirthdayTemplates>("/admin/birthday-templates"),
+  createTemplate: (input: BirthdayTemplateInput) => api<BirthdayTemplate>("/admin/birthday-templates", { method: "POST", body: JSON.stringify(input) }),
+  updateTemplate: (id: number, input: BirthdayTemplateInput) => api<BirthdayTemplate>(`/admin/birthday-templates/${id}`, { method: "PUT", body: JSON.stringify(input) }),
+  removeTemplate: (id: number) => api<void>(`/admin/birthday-templates/${id}`, { method: "DELETE" }),
+  saveSettings: (input: BirthdaySettings) => api<BirthdaySettings>("/admin/birthday-settings", { method: "PUT", body: JSON.stringify(input) }),
+};
 
 export const adminMembers = {
   list: (q: string, status: MemberStatus | null, page: number, perPage = 25) => {
@@ -357,6 +372,15 @@ export const adminSite = {
 /** Galeri: SA dan KOMINFO saja. */
 export const adminAlbums = {
   list: (page: number) => api<Paged<AdminAlbumItem>>(`/admin/albums?page=${page}&per_page=24`),
+  /** Semua album (semua halaman), terbaru dulu: untuk pilihan album tujuan. */
+  all: async () => {
+    const out: AdminAlbumItem[] = [];
+    for (let page = 1; ; page++) {
+      const res = await adminAlbums.list(page);
+      out.push(...res.data);
+      if (res.data.length === 0 || out.length >= res.total) return out;
+    }
+  },
   get: (id: number) => api<AdminAlbum>(`/admin/albums/${id}`),
   create: (input: AlbumInput) => api<AdminAlbum>("/admin/albums", { method: "POST", body: JSON.stringify(input) }),
   update: (id: number, input: Partial<AlbumInput>) =>
@@ -369,6 +393,8 @@ export const adminAlbums = {
   removePhoto: (id: number, mediaId: number) => api<void>(`/admin/albums/${id}/photos/${mediaId}`, { method: "DELETE" }),
   setOrder: (id: number, mediaIds: number[]) =>
     api<AdminAlbum>(`/admin/albums/${id}/photo-order`, { method: "PUT", body: JSON.stringify({ media_ids: mediaIds }) }),
+  movePhoto: (id: number, mediaId: number, toAlbumId: number) =>
+    api<void>(`/admin/albums/${id}/photos/${mediaId}/move`, { method: "POST", body: JSON.stringify({ to_album_id: toAlbumId }) }),
 };
 
 export type UploadedMedia ={ id: number; url: string; mime_type: string; size_bytes: number };

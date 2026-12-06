@@ -46,16 +46,21 @@ export function GalleryCoverflow({ items }: { items: GalleryHighlight[] }) {
             const d = i - pos;
             const a = Math.abs(d);
             const s = Math.sign(d);
+            // Tiap kartu berperspektif sendiri (tanpa ruang 3D bersama), jadi urutan tumpuk mengikuti
+            // zIndex: foto tengah selalu di depan dan tidak terpotong kartu samping yang miring.
             gsap.set(card, {
-              x: s * (Math.min(a, 1) * w * 0.62 + Math.max(a - 1, 0) * w * 0.3),
-              z: -Math.min(a, 4) * 120,
-              rotationY: -s * Math.min(a, 1) * 42,
-              scale: 1 - Math.min(a, 3) * 0.05,
+              x: s * (Math.min(a, 1) * w * 0.66 + Math.max(a - 1, 0) * w * 0.3),
+              transformPerspective: 1400,
+              rotationY: -s * Math.min(a, 1) * 40,
+              scale: 1 - Math.min(a, 1) * 0.14 - Math.max(Math.min(a, 3) - 1, 0) * 0.07,
               autoAlpha: a > 3.5 ? 0 : 1 - Math.max(a - 2.5, 0), // 0 juga menyembunyikan dari fokus keyboard
-              zIndex: 50 - Math.round(a * 10),
+              zIndex: 1000 - Math.round(a * 100),
             });
             const shade = card.querySelector<HTMLElement>(".cf-shade");
             if (shade) shade.style.opacity = String(Math.min(a, 1) * 0.55);
+            // Label album hanya di foto tengah; di samping sudah ada di bawah galeri.
+            const label = card.querySelector<HTMLElement>(".cf-label");
+            if (label) label.style.opacity = String(1 - Math.min(a * 2, 1));
           });
         };
 
@@ -136,7 +141,7 @@ export function GalleryCoverflow({ items }: { items: GalleryHighlight[] }) {
                 sizes="(max-width: 768px) 60vw, 560px"
               />
               <span className="cf-shade pointer-events-none absolute inset-0 bg-arang opacity-0" />
-              <span className="absolute bottom-3 left-3 rounded-md bg-merah px-2.5 py-0.5 text-sm font-semibold text-white">{p.album_title}</span>
+              <span className="cf-label absolute bottom-3 left-3 rounded-md bg-merah px-2.5 py-0.5 text-sm font-semibold text-white">{p.album_title}</span>
             </span>
           </button>
         ))}

@@ -242,14 +242,90 @@ pub async fn album_exists(db: &PgPool, id: i64) -> sqlx::Result<bool> {
         .await
 }
 
+/// Berita draf yang dibuatkan dari prestasi (centang Jadikan berita).
+pub struct NewNews {
+    pub slug: String,
+    pub title: String,
+    pub body: String,
+    pub author_id: i64,
+}
+
+/// Album yang dibuatkan dari prestasi (centang Buat album).
+pub struct NewAlbum {
+    pub slug: String,
+    pub title: String,
+}
+
 /// Simpan baru (`id` kosong) atau ganti seluruh isian, termasuk daftar anggota, dalam satu
-/// transaksi. Mengembalikan id, atau `None` bila `id` tidak ada.
+/// transaksi. Berita draf dan album yang diminta ikut dibuat di transaksi yang sama dan
+/// ditautkan. `photo_into`: album yang sudah ada dan baru dipilih; foto prestasi ditambahkan
+/// di urutan paling belakang (dilewati bila sudah ada). Mengembalikan id, atau `None` bila
+/// `id` tidak ada.
 pub async fn save(
     db: &PgPool,
     id: Option<i64>,
     a: &AchievementRecord,
+    new_news: Option<&NewNews>,
+    new_album: Option<&NewAlbum>,
+    photo_into: Option<i64>,
 ) -> sqlx::Result<Option<i64>> {
     let mut tx = db.begin().await?;
+    let mut news_id = a.news_id;
+    if let Some(n) = new_news {
+        news_id = Some(
+            sqlx::query_scalar(
+                "INSERT INTO news (title, slug, body, type, activity_status, cover_id, status,
+                                   author_id)
+                 VALUES ($1, $2, $3, 'lomba', 'selesai', $4, 'draf', $5)
+                 RETURNING id",
+            )
+            .bind(&n.title)
+            .bind(&n.slug)
+            .bind(&n.body)
+            .bind(a.photo_id)
+            .bind(n.author_id)
+            .fetch_one(&mut *tx)
+            .await?,
+        );
+    }
+    let mut album_id = a.album_id;
+    if let Some(al) = new_album {
+        let new_id: i64 = sqlx::query_scalar(
+            "INSERT INTO albums (slug, title, activity_date, news_id) VALUES ($1, $2, $3, $4)
+             RETURNING id",
+        )
+        .bind(&al.slug)
+        .bind(&al.title)
+        .bind(a.achieved_on)
+        .bind(news_id)
+        .fetch_one(&mut *tx)
+        .await?;
+        if let Some(photo) = a.photo_id {
+            sqlx::query(
+                "INSERT INTO album_photos (album_id, media_id, sort_order) VALUES ($1, $2, 0)",
+            )
+            .bind(new_id)
+            .bind(photo)
+            .execute(&mut *tx)
+            .await?;
+        }
+        album_id = Some(new_id);
+    }
+    if let (Some(target), Some(photo)) = (photo_into.filter(|_| new_album.is_none()), a.photo_id) {
+        sqlx::query(
+            "INSERT INTO album_photos (album_id, media_id, sort_order)
+             SELECT $1, $2, COALESCE(MAX(sort_order) + 1, 0) FROM album_photos WHERE album_id = $1
+             ON CONFLICT DO NOTHING",
+        )
+        .bind(target)
+        .bind(photo)
+        .execute(&mut *tx)
+        .await?;
+        sqlx::query("UPDATE albums SET updated_at = now() WHERE id = $1")
+            .bind(target)
+            .execute(&mut *tx)
+            .await?;
+    }
     let saved: Option<i64> = match id {
         None => Some(
             sqlx::query_scalar(
@@ -263,8 +339,8 @@ pub async fn save(
             .bind(a.achieved_on)
             .bind(a.description.as_deref())
             .bind(a.photo_id)
-            .bind(a.news_id)
-            .bind(a.album_id)
+            .bind(news_id)
+            .bind(album_id)
             .fetch_one(&mut *tx)
             .await?,
         ),
@@ -282,8 +358,8 @@ pub async fn save(
             .bind(a.achieved_on)
             .bind(a.description.as_deref())
             .bind(a.photo_id)
-            .bind(a.news_id)
-            .bind(a.album_id)
+            .bind(news_id)
+            .bind(album_id)
             .fetch_optional(&mut *tx)
             .await?
         }

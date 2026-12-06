@@ -46,8 +46,8 @@ function Unavailable() {
     <section className="wrap py-24">
       <h1 className="display text-[clamp(48px,8vw,96px)] leading-[0.9]">Bidang sedang tidak bisa dimuat</h1>
       <p className="mt-4 max-w-[40ch] text-abu">Coba muat ulang halaman sebentar lagi.</p>
-      <Link href="/#keluarga" className="mt-6 inline-block font-semibold text-merah underline">
-        Kembali ke keluarga FABBIS
+      <Link href="/#tim" className="mt-6 inline-block font-semibold text-merah underline">
+        Kembali ke Tim FABBIS
       </Link>
     </section>
   );
@@ -60,7 +60,7 @@ async function BidangContent({ params }: { params: PageProps<"/pengurus/[kode]">
   if (page === null) return <Unavailable />;
 
   const { unit, period } = page;
-  // Seperti halaman Atlet: satu kisi kartu, urut jabatan; pengurus yang juga atlet ikut menampilkan posisinya.
+  // Seperti halaman Tim: satu kisi kartu, urut jabatan; pengurus yang juga atlet ikut menampilkan posisinya.
   const athletes = (await loadAthletes())?.data ?? [];
   const cards = buildFamily(
     athletes.filter((a) => unit.board.some((p) => p.member_id === a.id)),
@@ -85,8 +85,8 @@ async function BidangContent({ params }: { params: PageProps<"/pengurus/[kode]">
               </span>
             </p>
           )}
-          <Link href="/#keluarga" className="inline-block py-2.5 font-semibold underline decoration-emas decoration-2 underline-offset-[6px]">
-            Keluarga FABBIS
+          <Link href="/#tim" className="inline-block py-2.5 font-semibold underline decoration-emas decoration-2 underline-offset-[6px]">
+            Tim FABBIS
           </Link>
           <h1 id="judul-bidang" data-fx="slide" className="display mt-8 text-[clamp(64px,16vw,240px)] leading-[0.8] whitespace-nowrap">
             {unit.short_name}

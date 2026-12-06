@@ -84,6 +84,10 @@ pub struct RegisterInput {
     #[serde(default)]
     experience: Option<String>,
     #[serde(default)]
+    birth_day: Option<i32>,
+    #[serde(default)]
+    birth_month: Option<i32>,
+    #[serde(default)]
     agree: bool,
 }
 
@@ -119,6 +123,8 @@ pub async fn register(
             cohort_year: input.cohort_year,
             whatsapp: &input.whatsapp,
             experience: input.experience.as_deref(),
+            birth_day: input.birth_day,
+            birth_month: input.birth_month,
             agree: input.agree,
         },
         now,

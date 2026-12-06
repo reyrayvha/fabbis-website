@@ -2,13 +2,15 @@
 
 import Link from "next/link";
 import { useId, useRef, useState } from "react";
+import { BirthdayField } from "@/components/birthday-field";
 import { ApiError, register } from "@/lib/api";
+import { checkBirthday } from "@/lib/birthday";
 import { POSITION_LABEL, type Position, type RegistrationInput } from "@/lib/types";
 
 const POSITIONS: Position[] = ["PG", "SG", "SF", "PF", "C"];
 const MAX_EXPERIENCE = 1000;
 
-type Field = "full_name" | "nim" | "major" | "cohort_year" | "whatsapp" | "experience" | "agree";
+type Field = "full_name" | "nim" | "major" | "cohort_year" | "whatsapp" | "birth_day" | "experience" | "agree";
 type Errors = Partial<Record<Field, string>>;
 
 const fieldClass =
@@ -27,12 +29,14 @@ function check(v: RegistrationInput, maxYear: number): Errors {
   const wa = v.whatsapp.trim().replace(/^\+/, "").replace(/[\s.-]/g, "");
   const national = wa.startsWith("62") ? wa.slice(2) : wa.startsWith("0") ? wa.slice(1) : wa;
   if (!/^8\d{8,12}$/.test(national)) e.whatsapp = "Nomor WhatsApp tidak valid. Contoh: 0812 3456 7890.";
+  const birthday = checkBirthday(v.birth_day, v.birth_month);
+  if (birthday) e.birth_day = birthday;
   if (v.experience.length > MAX_EXPERIENCE) e.experience = "Paling banyak 1.000 karakter.";
   if (!v.agree) e.agree = "Centang dulu persetujuan ini.";
   return e;
 }
 
-const ORDER: Field[] = ["full_name", "nim", "major", "cohort_year", "whatsapp", "experience", "agree"];
+const ORDER: Field[] = ["full_name", "nim", "major", "cohort_year", "whatsapp", "birth_day", "experience", "agree"];
 
 export function RegistrationForm({ period, closesText }: { period: string; closesText: string }) {
   const id = useId();
@@ -45,6 +49,8 @@ export function RegistrationForm({ period, closesText }: { period: string; close
     whatsapp: "",
     preferred_position: null as Position | null,
     experience: "",
+    birth_day: null as number | null,
+    birth_month: null as number | null,
     agree: false,
   });
   const [errors, setErrors] = useState<Errors>({});
@@ -172,6 +178,18 @@ export function RegistrationForm({ period, closesText }: { period: string; close
         />
         {msg("whatsapp")}
       </div>
+
+      <BirthdayField
+        day={values.birth_day}
+        month={values.birth_month}
+        onChange={(day, month) => {
+          setValues((v) => ({ ...v, birth_day: day, birth_month: month }));
+          if (errors.birth_day) setErrors((e) => ({ ...e, birth_day: undefined }));
+        }}
+        fieldClass={fieldClass}
+        help="Tanggal dan bulan saja, supaya FABBIS bisa mengucapkan selamat ulang tahun."
+        error={errors.birth_day}
+      />
 
       <fieldset>
         <legend className="font-semibold">

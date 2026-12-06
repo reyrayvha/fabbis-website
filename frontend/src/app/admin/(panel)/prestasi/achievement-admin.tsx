@@ -4,7 +4,8 @@ import Image from "next/image";
 import { useCallback, useEffect, useId, useState } from "react";
 import { NoAccess, useAdmin } from "@/components/admin/admin-shell";
 import { PhotoField, type PickedPhoto } from "@/components/admin/photo-field";
-import { ACHIEVEMENT_ROLES, ApiError, adminAchievements, adminMembers, api, canAccess } from "@/lib/api";
+import Link from "next/link";
+import { ACHIEVEMENT_ROLES, ApiError, adminAchievements, adminAlbums, adminMembers, canAccess } from "@/lib/api";
 import { formatDate } from "@/lib/format";
 import {
   ACHIEVEMENT_LEVELS,
@@ -13,7 +14,6 @@ import {
   type AchievementLevel,
   type AdminAchievement,
   type AdminAlbumItem,
-  type AdminNewsItem,
   type Member,
   type Paged,
 } from "@/lib/types";
@@ -181,26 +181,6 @@ export function AchievementAdmin() {
   );
 }
 
-type Option = { id: number; title: string };
-
-/** Pilihan berita dan album. Hanya untuk SA dan KOMINFO (yang boleh membaca daftar keduanya). */
-function useLinkOptions(enabled: boolean) {
-  const [news, setNews] = useState<Option[] | null>(null);
-  const [albums, setAlbums] = useState<Option[] | null>(null);
-  useEffect(() => {
-    if (!enabled) return;
-    api<Paged<AdminNewsItem>>("/admin/news?per_page=50").then(
-      (r) => setNews(r.data.map((n) => ({ id: n.id, title: n.title }))),
-      () => setNews([]),
-    );
-    api<Paged<AdminAlbumItem>>("/admin/albums?per_page=50").then(
-      (r) => setAlbums(r.data.map((a) => ({ id: a.id, title: a.title }))),
-      () => setAlbums([]),
-    );
-  }, [enabled]);
-  return { news, albums };
-}
-
 function AchievementForm({
   achievement,
   canLink,
@@ -219,18 +199,26 @@ function AchievementForm({
   const [date, setDate] = useState(achievement?.achieved_on ?? "");
   const [description, setDescription] = useState(achievement?.description ?? "");
   const [photo, setPhoto] = useState<PickedPhoto>(achievement?.photo_id && achievement.photo_url ? { id: achievement.photo_id, url: achievement.photo_url } : null);
-  const [newsId, setNewsId] = useState(achievement?.news_id ? String(achievement.news_id) : "");
-  const [albumId, setAlbumId] = useState(achievement?.album_id ? String(achievement.album_id) : "");
+  const [makeNews, setMakeNews] = useState(false);
+  const [toAlbum, setToAlbum] = useState(false);
+  // "baru" = buatkan album baru; angka = id album yang sudah ada. Manajerial hanya bisa album baru.
+  const [albumChoice, setAlbumChoice] = useState(canLink ? "" : "baru");
+  const [albums, setAlbums] = useState<AdminAlbumItem[] | null>(null);
   const [members, setMembers] = useState(achievement?.members ?? []);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const options = useLinkOptions(canLink);
+
+  useEffect(() => {
+    if (!toAlbum || !canLink || albums !== null) return;
+    adminAlbums.all().then(setAlbums, () => setAlbums([]));
+  }, [toAlbum, canLink, albums]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (title.trim().length < 2) return setError("Gelar prestasi minimal 2 karakter, misalnya Juara 1.");
     if (competition.trim().length < 2) return setError("Nama kejuaraan minimal 2 karakter.");
     if (!date) return setError("Tanggal prestasi wajib diisi.");
+    if (toAlbum && !albumChoice) return setError("Pilih dulu album tujuannya.");
     const input: AchievementInput = {
       title: title.trim(),
       competition: competition.trim(),
@@ -240,11 +228,9 @@ function AchievementForm({
       photo_id: photo?.id ?? null,
       member_ids: members.map((m) => m.id),
     };
-    // Manajerial tidak bisa membaca daftar berita dan album: tautan tidak dikirim, jadi tidak berubah.
-    if (canLink) {
-      input.news_id = newsId ? Number(newsId) : null;
-      input.album_id = albumId ? Number(albumId) : null;
-    }
+    if (makeNews) input.make_news = true;
+    if (toAlbum && albumChoice === "baru") input.make_album = true;
+    else if (toAlbum) input.album_id = Number(albumChoice);
     setBusy(true);
     setError(null);
     try {
@@ -290,39 +276,54 @@ function AchievementForm({
         <textarea id={`${id}-keterangan`} value={description} onChange={(e) => setDescription(e.target.value)} maxLength={1000} rows={3} className={`${fieldClass} resize-y`} />
       </div>
       <MemberPicker members={members} onChange={setMembers} />
-      {canLink ? (
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label htmlFor={`${id}-berita`} className="font-semibold">
-              Berita terkait <span className="font-normal text-abu">(boleh kosong)</span>
-            </label>
-            <select id={`${id}-berita`} value={newsId} onChange={(e) => setNewsId(e.target.value)} disabled={options.news === null} className={fieldClass}>
-              <option value="">{options.news === null ? "Memuat berita…" : "Tanpa berita"}</option>
-              {options.news?.map((n) => (
-                <option key={n.id} value={n.id}>
-                  {n.title}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label htmlFor={`${id}-album`} className="font-semibold">
-              Album terkait <span className="font-normal text-abu">(boleh kosong)</span>
-            </label>
-            <select id={`${id}-album`} value={albumId} onChange={(e) => setAlbumId(e.target.value)} disabled={options.albums === null} className={fieldClass}>
-              <option value="">{options.albums === null ? "Memuat album…" : "Tanpa album"}</option>
-              {options.albums?.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.title}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-      ) : (
-        <p className="text-[14px] text-abu">Tautan ke berita dan album galeri diisi KOMINFO.</p>
-      )}
       <PhotoField label="Foto" help="Boleh kosong. Foto tim atau piala, JPEG, PNG, atau WebP, maksimal 5 MB." value={photo} onChange={setPhoto} disabled={busy} />
+      <fieldset>
+        <legend className="font-semibold">Bagikan juga</legend>
+        <div className="mt-1.5 flex flex-wrap gap-2">
+          {achievement?.news_id ? (
+            <LinkedItem label="Sudah jadi berita" href={canLink ? `/admin/berita/${achievement.news_id}` : null} />
+          ) : (
+            <Check checked={makeNews} onChange={setMakeNews} label="Jadikan berita" />
+          )}
+          {achievement?.album_id ? (
+            <LinkedItem label="Sudah ada albumnya" href={canLink ? `/admin/galeri/${achievement.album_id}` : null} />
+          ) : (
+            <Check checked={toAlbum} onChange={setToAlbum} label="Masukkan ke album" />
+          )}
+        </div>
+        {toAlbum && !achievement?.album_id && canLink && (
+          <div className="mt-3 max-w-[420px]">
+            <label htmlFor={`${id}-album`} className="font-semibold">
+              Album tujuan
+            </label>
+            <select id={`${id}-album`} value={albumChoice} onChange={(e) => setAlbumChoice(e.target.value)} className={fieldClass}>
+              <option value="">{albums === null ? "Memuat album…" : "Pilih album"}</option>
+              <option value="baru">+ Album baru{competition.trim() ? `: ${competition.trim()}` : ""}</option>
+              {(albums ?? []).map((a) => (
+                <option key={a.id} value={a.id} disabled={a.photo_count >= 100}>
+                  {a.title} · {formatDate(a.activity_date)}
+                  {a.photo_count >= 100 ? " (penuh)" : ""}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+        {(makeNews || toAlbum) && (
+          <p className="mt-1.5 text-[14px] text-abu">
+            {makeNews && "Berita disimpan sebagai draf dan tampil setelah KOMINFO menerbitkannya. "}
+            {toAlbum &&
+              (albumChoice === "baru"
+                ? photo
+                  ? `Dibuatkan album baru "${competition.trim() || "nama kejuaraan"}" berisi foto prestasi ini.`
+                  : "Album baru masih kosong sampai fotonya ditambah di menu Galeri."
+                : albumChoice
+                  ? photo
+                    ? "Foto prestasi ini ditambahkan ke album itu."
+                    : "Prestasi ditautkan ke album itu; belum ada foto yang ditambahkan."
+                  : "")}
+          </p>
+        )}
+      </fieldset>
       <div aria-live="polite">
         {error && (
           <p role="alert" className="rounded-lg bg-blush px-4 py-3 font-semibold text-merah">
@@ -428,5 +429,29 @@ function MemberPicker({ members, onChange }: { members: { id: number; full_name:
         )}
       </div>
     </fieldset>
+  );
+}
+
+function Check({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
+  return (
+    <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border-2 border-garis px-4 font-semibold has-checked:border-arang has-checked:bg-blush">
+      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="size-4 accent-merah" />
+      {label}
+    </label>
+  );
+}
+
+/** Berita atau album yang sudah dibuat. Manajerial tidak bisa membuka panel Berita dan Galeri, jadi tanpa tautan. */
+function LinkedItem({ label, href }: { label: string; href: string | null }) {
+  return (
+    <span className="flex min-h-11 items-center gap-2 rounded-lg bg-[#eaf6ec] px-4 font-semibold text-[#1d5b2a]">
+      <span aria-hidden="true">✓</span>
+      {label}
+      {href && (
+        <Link href={href} className="underline">
+          Buka
+        </Link>
+      )}
+    </span>
   );
 }

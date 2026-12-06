@@ -77,7 +77,7 @@ async fn prestasi_dengan_anggota_dan_tautan(db: PgPool) {
         json!({
             "title": " Juara  1 ", "competition": "Liga Basket Contoh", "level": "kota",
             "achieved_on": "2026-11-20", "description": "Final dramatis.\r\nSkor tipis.",
-            "photo_id": photo, "news_id": news, "album_id": album,
+            "photo_id": photo, "news_id": news,
             "member_ids": [budi, ani, budi]
         }),
     )
@@ -126,13 +126,32 @@ async fn prestasi_dengan_anggota_dan_tautan(db: PgPool) {
         &ki,
     )
     .await;
-    post(
-        &app,
-        &ki,
-        &format!("/api/admin/albums/{album}/photos"),
-        json!({ "media_id": photo }),
-    )
-    .await;
+    // Memilih album yang sudah ada: Manajerial tidak boleh (mengubah galeri); KOMINFO boleh,
+    // dan foto prestasi ikut masuk ke album itu.
+    let res = app
+        .json(
+            Method::PATCH,
+            &format!("/api/admin/achievements/{id}"),
+            json!({ "album_id": album }),
+            &man,
+        )
+        .await;
+    assert_eq!(res.status, StatusCode::FORBIDDEN);
+    let res = app
+        .json(
+            Method::PATCH,
+            &format!("/api/admin/achievements/{id}"),
+            json!({ "album_id": album }),
+            &ki,
+        )
+        .await;
+    assert_eq!(res.status, StatusCode::OK, "{}", res.body);
+    let al = app
+        .get(&format!("/api/admin/albums/{album}"), Some(&ki))
+        .await
+        .body;
+    assert_eq!(al["photo_count"], 1);
+    assert_eq!(al["photos"][0]["media_id"], photo);
     let res = app.get("/api/achievements?level=kota", None).await;
     assert_eq!(res.body["total"], 1);
     assert_eq!(res.body["data"][0]["news"]["title"], "Juara Liga Contoh");
@@ -241,4 +260,105 @@ async fn prestasi_isian_salah_dan_hak_akses(db: PgPool) {
     let res = app.get("/api/achievements?per_page=3", None).await;
     assert_eq!(res.body["total"], 1);
     assert_eq!(res.body["per_page"], 3);
+}
+
+#[sqlx::test(migrations = "../migrations")]
+async fn prestasi_membuatkan_berita_draf_dan_album(db: PgPool) {
+    let app = TestApp::new(state_with(db.clone()));
+    let ki = login_as(&app, &db, "ki@contoh.id", AdminRole::Kominfo).await;
+    let man = login_as(&app, &db, "man@contoh.id", AdminRole::Manajerial).await;
+    let photo = app.upload(JPEG, &ki).await.body["id"].as_i64().unwrap();
+
+    // Manajerial mencentang keduanya; berita draf dan album dibuat bersama prestasinya.
+    let res = post(
+        &app,
+        &man,
+        "/api/admin/achievements",
+        json!({
+            "title": "Juara 1", "competition": "Liga Basket Contoh", "level": "kota",
+            "achieved_on": "2026-11-20", "photo_id": photo,
+            "make_news": true, "make_album": true,
+        }),
+    )
+    .await;
+    assert_eq!(res.status, StatusCode::CREATED, "{}", res.body);
+    let id = res.body["id"].as_i64().unwrap();
+    let news = res.body["news_id"].as_i64().expect("berita dibuatkan");
+    let album = res.body["album_id"].as_i64().expect("album dibuatkan");
+
+    let n = app.get(&format!("/api/admin/news/{news}"), Some(&ki)).await;
+    assert_eq!(n.body["title"], "Juara 1 Liga Basket Contoh");
+    assert_eq!(n.body["status"], "draf");
+    assert_eq!(n.body["type"], "lomba");
+    assert_eq!(n.body["activity_status"], "selesai");
+    assert_eq!(n.body["cover_id"], photo);
+    assert_eq!(
+        n.body["body"],
+        "FABBIS meraih Juara 1 di Liga Basket Contoh."
+    );
+    // Draf belum tampil di situs.
+    let public = app.get("/api/news/juara-1-liga-basket-contoh", None).await;
+    assert_eq!(public.status, StatusCode::NOT_FOUND);
+
+    let a = app
+        .get(&format!("/api/admin/albums/{album}"), Some(&ki))
+        .await;
+    assert_eq!(a.body["title"], "Liga Basket Contoh");
+    assert_eq!(a.body["activity_date"], "2026-11-20");
+    assert_eq!(a.body["news_id"], news);
+    assert_eq!(a.body["photos"].as_array().unwrap().len(), 1);
+
+    // Sudah bertaut: centang lagi tidak membuat berita atau album kedua.
+    let res = app
+        .json(
+            Method::PATCH,
+            &format!("/api/admin/achievements/{id}"),
+            json!({ "description": "Final dramatis.", "make_news": true, "make_album": true }),
+            &man,
+        )
+        .await;
+    assert_eq!(res.status, StatusCode::OK, "{}", res.body);
+    assert_eq!(res.body["news_id"], news);
+    assert_eq!(res.body["album_id"], album);
+    let counts: (i64, i64) =
+        sqlx::query_as("SELECT (SELECT count(*) FROM news), (SELECT count(*) FROM albums)")
+            .fetch_one(&db)
+            .await
+            .unwrap();
+    assert_eq!(counts, (1, 1));
+
+    // Prestasi lama tanpa tautan bisa dibuatkan lewat PATCH; isi dari keterangan, judul bentrok diberi angka.
+    let res = post(
+        &app,
+        &man,
+        "/api/admin/achievements",
+        json!({
+            "title": "Juara 1", "competition": "Liga Basket Contoh", "level": "kota",
+            "achieved_on": "2026-11-21", "description": "Cerita contoh.",
+        }),
+    )
+    .await;
+    let second = id_of(res).await;
+    let res = app
+        .json(
+            Method::PATCH,
+            &format!("/api/admin/achievements/{second}"),
+            json!({ "make_news": true }),
+            &man,
+        )
+        .await;
+    assert_eq!(res.status, StatusCode::OK, "{}", res.body);
+    assert!(res.body["album_id"].is_null());
+    let row: (String, String) = sqlx::query_as("SELECT slug, body FROM news WHERE id = $1")
+        .bind(res.body["news_id"].as_i64().unwrap())
+        .fetch_one(&db)
+        .await
+        .unwrap();
+    assert_eq!(
+        row,
+        (
+            "juara-1-liga-basket-contoh-2".into(),
+            "Cerita contoh.".into()
+        )
+    );
 }

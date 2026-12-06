@@ -10,8 +10,8 @@ use crate::{
     extract::{ApiJson, ApiPath, ApiQuery, double_option, paging},
     repositories::{
         gallery::{
-            self as repo, AdminAlbum, AdminAlbumItem, AdminPhoto, Highlight, PublicAlbum,
-            PublicAlbumItem,
+            self as repo, AdminAlbum, AdminAlbumItem, AdminPhoto, Highlight, MoveResult,
+            PublicAlbum, PublicAlbumItem,
         },
         media as media_repo,
         sessions::CurrentAdmin,
@@ -249,6 +249,41 @@ pub async fn remove_photo(
         return Err(AppError::NotFound);
     }
     Ok(StatusCode::NO_CONTENT)
+}
+
+#[derive(Deserialize)]
+pub struct MoveInput {
+    to_album_id: i64,
+}
+
+/// Pindahkan satu foto ke album lain (dengan keterangannya), dalam satu transaksi.
+pub async fn move_photo(
+    State(state): State<AppState>,
+    admin: CurrentAdmin,
+    ApiPath((id, media_id)): ApiPath<(i64, i64)>,
+    ApiJson(input): ApiJson<MoveInput>,
+) -> Result<StatusCode, AppError> {
+    admin.require(&[])?;
+    if input.to_album_id == id {
+        return Err(AppError::InvalidInput("Pilih album lain sebagai tujuan."));
+    }
+    match repo::move_photo(&state.db, id, media_id, input.to_album_id, MAX_PHOTOS).await? {
+        MoveResult::Moved => {
+            tracing::info!(
+                admin_id = admin.id,
+                from = id,
+                to = input.to_album_id,
+                media_id,
+                "foto dipindah ke album lain"
+            );
+            Ok(StatusCode::NO_CONTENT)
+        }
+        MoveResult::NotFound => Err(AppError::NotFound),
+        MoveResult::AlreadyThere => Err(PHOTO_IN_ALBUM),
+        MoveResult::Full => Err(AppError::InvalidInput(
+            "Album tujuan sudah berisi 100 foto. Pilih album lain.",
+        )),
+    }
 }
 
 #[derive(Deserialize)]

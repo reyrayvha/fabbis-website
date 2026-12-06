@@ -234,16 +234,11 @@ async fn atlet_per_periode(db: PgPool) {
             .await
         }
     };
-    let res = put(
-        budi,
-        json!({ "position": "C", "squad": "inti", "jersey_number": 7 }),
-    )
-    .await;
+    let res = put(budi, json!({ "position": "C", "jersey_number": 7 })).await;
     assert_eq!(res.status, StatusCode::OK, "{}", res.body);
-    assert_eq!(res.body["squad"], "inti");
+    assert!(res.body.get("squad").is_none(), "kelompok sudah dihapus");
     assert_eq!(res.body["nim"], "0000000001");
     let res = put(ani, json!({ "position": "PG" })).await;
-    assert_eq!(res.body["squad"], "pembinaan", "bawaan");
     assert_eq!(res.body["jersey_number"], Value::Null);
     put(cici, json!({ "position": "SF" })).await;
     // PUT kedua mengubah, bukan menambah.
@@ -261,7 +256,7 @@ async fn atlet_per_periode(db: PgPool) {
         .collect();
     assert_eq!(names, ["Ani Contoh", "Cici Contoh", "Budi Contoh"]);
     let first = res.body["data"][0].as_object().unwrap();
-    for hidden in ["nim", "squad", "whatsapp"] {
+    for hidden in ["nim", "whatsapp"] {
         assert!(!first.contains_key(hidden), "{hidden} tidak boleh publik");
     }
     assert_eq!(first["id"], ani);
@@ -309,10 +304,11 @@ async fn atlet_per_periode(db: PgPool) {
     );
     assert_eq!(res.body["tiktok"], Value::Null);
 
-    // Admin: inti dulu.
+    // Admin: urut posisi (SG, SF, C).
     let res = app.get("/api/admin/athletes", Some(&man)).await;
     assert_eq!(res.body["period"]["name"], "2027");
-    assert_eq!(res.body["data"][0]["member_id"], budi);
+    assert_eq!(res.body["data"][0]["member_id"], ani);
+    assert_eq!(res.body["data"][2]["member_id"], budi);
     assert_eq!(res.body["data"].as_array().unwrap().len(), 3);
 
     // Isian salah dan data tidak ada.

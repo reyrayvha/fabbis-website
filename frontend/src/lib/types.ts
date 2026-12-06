@@ -50,6 +50,8 @@ export type Member = {
   graduation_year: number | null;
   instagram: string | null;
   tiktok: string | null;
+  birth_day: number | null;
+  birth_month: number | null;
   /** Pernah tercatat di susunan pengurus (syarat demisioner). */
   was_board: boolean;
   created_at: string;
@@ -123,14 +125,8 @@ export type MemberInput = {
   graduation_year: number | null;
   instagram: string | null;
   tiktok: string | null;
-};
-
-/** Kelompok atlet, hanya untuk admin. */
-export type Squad = "inti" | "pembinaan";
-
-export const SQUAD_LABEL: Record<Squad, string> = {
-  inti: "Tim inti",
-  pembinaan: "Pembinaan",
+  birth_day: number | null;
+  birth_month: number | null;
 };
 
 /** GET /admin/athletes */
@@ -141,14 +137,13 @@ export type AdminAthlete = {
   major: string;
   photo_url: string | null;
   position: Position;
-  squad: Squad;
   jersey_number: number | null;
 };
 
 export type AdminAthleteList = { period: { id: number; name: string } | null; data: AdminAthlete[] };
 
 /** PUT /admin/athletes/{period_id}/{member_id} */
-export type AthleteInput = { position: Position; squad: Squad; jersey_number: number | null };
+export type AthleteInput = { position: Position; jersey_number: number | null };
 
 export type NewsType = "umum" | "lomba" | "sparring";
 export type ActivityStatus = "direncanakan" | "berlangsung" | "selesai";
@@ -250,6 +245,10 @@ export type AchievementInput = {
   news_id?: number | null;
   album_id?: number | null;
   member_ids: number[];
+  /** Buatkan berita draf dari prestasi ini (diabaikan bila sudah bertaut berita). */
+  make_news?: boolean;
+  /** Buatkan album berisi foto prestasi (diabaikan bila sudah bertaut album). */
+  make_album?: boolean;
 };
 
 /** Status moderasi komentar. */
@@ -496,6 +495,8 @@ export type RegistrationInput = {
   whatsapp: string;
   preferred_position: Position | null;
   experience: string;
+  birth_day: number | null;
+  birth_month: number | null;
   agree: boolean;
 };
 
@@ -534,6 +535,8 @@ export type AdminRegistration = {
   whatsapp: string;
   preferred_position: Position | null;
   experience: string | null;
+  birth_day: number | null;
+  birth_month: number | null;
   status: RegistrationState;
   member_id: number | null;
   created_at: string;
@@ -571,3 +574,17 @@ export type PublicMessage = {
 export type AdminMessage = PublicMessage & { status: ReviewStatus; reviewed_at: string | null };
 
 export type AdminMessagePage = Paged<AdminMessage> & { counts: Record<ReviewStatus, number> };
+
+/** GET /admin/birthdays (SA, KOMINFO). `today` dalam WIB. */
+export type AdminBirthday = { id: number; full_name: string; photo_url: string | null; birth_day: number; birth_month: number; in_team: boolean };
+export type AdminBirthdays = { today: string; data: AdminBirthday[]; missing: { id: number; full_name: string }[] };
+
+/** Template = gambar latar dari Canva; foto, nama, dan tanggal ditaruh situs di posisi tetap. */
+export type BirthdayTemplate = { id: number; name: string; background_id: number; background_url: string; updated_at: string };
+export type BirthdayTemplateInput = { name: string; background_id: number };
+/** `active_id` null = Bawaan FABBIS. */
+export type BirthdaySettings = { active_id: number | null };
+export type BirthdayTemplates = BirthdaySettings & { data: BirthdayTemplate[] };
+
+/** GET /birthdays/today: nama dan foto saja. */
+export type PublicBirthday = { full_name: string; photo_url: string | null };

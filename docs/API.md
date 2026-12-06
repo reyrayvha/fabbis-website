@@ -47,6 +47,7 @@ Status: disetujui pemilik (2026-12-03). Belum diimplementasikan.
 | POST | `/referee-requests` | Ajukan permintaan wasit (dibatasi lajunya) (Rilis 2) |
 | GET | `/fun-games` | Fun game yang belum lewat (Rilis 2) |
 | POST | `/fun-games/{id}/participants` | Daftar fun game, balasan berisi tautan grup (dibatasi lajunya) (Rilis 2) |
+| GET | `/birthdays/today` | Orang di Tim yang berulang tahun hari ini (WIB): nama dan foto saja (Rilis 2) |
 
 ### Contoh: daftar anggota
 
@@ -125,6 +126,7 @@ SA = super admin, KI = KOMINFO. Keduanya boleh semua baris kecuali yang disebut 
 | POST | `/admin/albums/{id}/photos` | Tambah foto ke album | |
 | PATCH, DELETE | `/admin/albums/{id}/photos/{media_id}` | Ubah keterangan atau lepas foto | |
 | PUT | `/admin/albums/{id}/photo-order` | Atur urutan foto | |
+| POST | `/admin/albums/{id}/photos/{media_id}/move` | Pindah foto ke album lain | |
 | GET, POST | `/admin/periods` | Periode | PAO |
 | PATCH | `/admin/periods/{id}` | Jadwal pendaftaran, aktifkan periode | PAO |
 | GET | `/admin/registrations?period_id=&status=` | Daftar pendaftar | PAO |
@@ -140,9 +142,13 @@ SA = super admin, KI = KOMINFO. Keduanya boleh semua baris kecuali yang disebut 
 | POST | `/admin/alumni/{id}/merge` | Gabungkan kiriman ke data alumni lama | PAO |
 | GET | `/admin/alumni/export` | Unduh alumni sebagai Excel `.xlsx` | PAO |
 | GET | `/admin/alumni-messages?status=` | Pesan dan kesan | PAO |
+| GET | `/admin/birthdays` | Ulang tahun anggota (Rilis 2) | |
+| GET, POST | `/admin/birthday-templates` | Template kartu ulang tahun dan pengaturannya | |
+| PUT, DELETE | `/admin/birthday-templates/{id}` | Ubah atau hapus template | |
+| PUT | `/admin/birthday-settings` | Template yang dipakai | |
 | PATCH, DELETE | `/admin/alumni-messages/{id}` | Sembunyikan, tampilkan, atau hapus pesan | PAO |
 | GET | `/admin/athletes?period_id=` | Atlet per periode | Manajerial |
-| PUT, DELETE | `/admin/athletes/{period_id}/{member_id}` | Tetapkan atau cabut atlet | Manajerial |
+| PUT, DELETE | `/admin/athletes/{period_id}/{member_id}` | Isi atau kosongkan posisi dan nomor punggung (dipakai bagian Main basket di formulir Anggota sejak 2026-12-06) | Manajerial |
 | GET | `/admin/units` | Unit beserta jabatannya | |
 | PATCH | `/admin/units/{id}` | Nama, deskripsi, tugas utama unit | |
 | GET | `/admin/board?period_id=` | Susunan pengurus satu periode | |
@@ -190,6 +196,7 @@ Waktu dikirim dan diterima dalam ISO 8601 dengan zona (contoh `2027-01-10T00:00:
   - `cohort_year`: 2000 sampai tahun depan.
   - `whatsapp`: 10–15 digit setelah dirapikan. Awalan `0` atau `+62` disimpan sebagai `62`, supaya bisa dibuka lewat `wa.me`.
   - `experience`: paling banyak 1.000 karakter; kosong disimpan `null`.
+  - `birth_day`, `birth_month` (sejak 2026-12-07): tanggal dan bulan lahir tanpa tahun, boleh kosong; diisi berdua atau tidak sama sekali; harus tanggal yang ada (29 Februari boleh).
   - `agree` harus `true`, bila tidak `422 invalid_input`.
   - `409 registration_closed`, `409 already_registered`.
   - `429 too_many_requests`: lebih dari 20 kiriman dari satu alamat IP dalam 10 menit. Batasnya longgar karena banyak mahasiswa memakai Wi-Fi kampus yang sama.
@@ -199,9 +206,9 @@ Waktu dikirim dan diterima dalam ISO 8601 dengan zona (contoh `2027-01-10T00:00:
 - `GET /admin/periods`: semua periode, terbaru dulu. Tiap item: `id`, `name`, `registration_opens_at`, `registration_closes_at`, `is_active`, `registration_count`, `created_at`.
 - `POST /admin/periods`: `{ "name", "registration_opens_at", "registration_closes_at" }`. Nama 1–20 karakter dan unik (`409 period_name_taken`). Tanggal boleh kosong, tetapi harus terisi berdua dan tutup sesudah buka. Periode baru tidak aktif. `201` → satu item.
 - `PATCH /admin/periods/{id}`: field mana saja dari `POST` ditambah `is_active`. Tanggal bisa dikosongkan dengan `null`. `is_active: true` menonaktifkan periode lain.
-- `GET /admin/registrations?period_id=&status=&q=&page=&per_page=`: pendaftar satu periode, terbaru dulu. Tanpa `period_id` dipakai periode aktif. `q` mencari nama atau NIM. Balasan berhalaman ditambah `counts: { "terdaftar", "hadir_te", "anggota" }` untuk periode itu (tanpa saringan status dan `q`). Tiap item: `id`, `nim`, `full_name`, `major`, `cohort_year`, `whatsapp`, `preferred_position`, `experience`, `status`, `member_id`, `created_at`.
+- `GET /admin/registrations?period_id=&status=&q=&page=&per_page=`: pendaftar satu periode, terbaru dulu. Tanpa `period_id` dipakai periode aktif. `q` mencari nama atau NIM. Balasan berhalaman ditambah `counts: { "terdaftar", "hadir_te", "anggota" }` untuk periode itu (tanpa saringan status dan `q`). Tiap item: `id`, `nim`, `full_name`, `major`, `cohort_year`, `whatsapp`, `preferred_position`, `experience`, `birth_day`, `birth_month`, `status`, `member_id`, `created_at`.
 - `PATCH /admin/registrations/{id}`: `{ "status": "hadir_te" }` atau `{ "status": "terdaftar" }` (batal hadir). Yang sudah `anggota` tidak bisa diubah (`409 already_member`).
-- `POST /admin/registrations/{id}/accept`: hanya dari `hadir_te` (`409 not_attended`). Mengembalikan pendaftaran yang sudah berstatus `anggota`.
+- `POST /admin/registrations/{id}/accept`: hanya dari `hadir_te` (`409 not_attended`). Mengembalikan pendaftaran yang sudah berstatus `anggota`. Tanggal dan bulan lahir ikut tersalin ke anggota bila anggotanya belum punya.
 - `DELETE /admin/registrations/{id}`: hapus permanen, hanya yang `terdaftar` (`409 cannot_delete`). `204`.
 - `GET /admin/registrations/export?period_id=&status=&q=` (Rilis 2, 2026-12-06): saringan sama dengan daftar, tanpa halaman, urut tanggal daftar terlama dulu, paling banyak 5000 baris (`409 export_too_large` bila lebih). Tanpa `period_id` dipakai periode aktif; tidak ada periode `404`. `200` dengan `Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`, `Content-Disposition: attachment; filename="pendaftar-<periode>-<YYYY-MM-DD>.xlsx"`, `Cache-Control: no-store`. Satu lembar "Pendaftar": No, Tanggal daftar (WIB), NIM, Nama, Jurusan, Angkatan, WhatsApp (`+62...`), Posisi, Pengalaman, Status; baris judul tebal, terkunci saat scroll, dan bersaring.
 
@@ -219,7 +226,7 @@ Jam ditulis `HH:MM` dan berarti WIB. `day_of_week`: 1 = Senin sampai 7 = Minggu.
 
 ## Anggota dan atlet (diimplementasikan 2026-12-03)
 
-`photo_url` berupa `/api/media/{path}` atau `null`. Posisi: `PG`, `SG`, `SF`, `PF`, `C`. Kelompok (`squad`): `inti` atau `pembinaan`, hanya untuk admin.
+`photo_url` berupa `/api/media/{path}` atau `null`. Posisi: `PG`, `SG`, `SF`, `PF`, `C`. Kelompok (`squad`) dihapus 2026-12-07.
 
 **Publik**
 
@@ -227,8 +234,8 @@ Jam ditulis `HH:MM` dan berarti WIB. `day_of_week`: 1 = Senin sampai 7 = Minggu.
 
 **Anggota** (baca: SA, KI, PAO, Manajerial; ubah: SA, KI, PAO; role lain `403 forbidden`)
 
-- `GET /admin/members?q=&status=&page=&per_page=`: anggota yang belum dihapus, urut nama. `q` mencari nama atau NIM. Tiap item: `id`, `nim`, `full_name`, `major`, `cohort_year`, `whatsapp`, `photo_id`, `photo_url`, `status`, `graduation_year`, `instagram`, `tiktok`, `was_board` (pernah tercatat di susunan pengurus, sejak Rilis 2), `created_at`, `updated_at`.
-- `POST /admin/members`: `{ "nim", "full_name", "major", "cohort_year", "whatsapp", "photo_id", "status", "graduation_year", "instagram", "tiktok" }`. Hanya `full_name` dan `major` yang wajib; `status` bawaan `aktif` (sejak Rilis 2 hanya `aktif` yang diterima saat membuat). `201` → satu item.
+- `GET /admin/members?q=&status=&page=&per_page=`: anggota yang belum dihapus, urut nama. `q` mencari nama atau NIM. Tiap item: `id`, `nim`, `full_name`, `major`, `cohort_year`, `whatsapp`, `photo_id`, `photo_url`, `status`, `graduation_year`, `instagram`, `tiktok`, `birth_day`, `birth_month`, `was_board` (pernah tercatat di susunan pengurus, sejak Rilis 2), `created_at`, `updated_at`.
+- `POST /admin/members`: `{ "nim", "full_name", "major", "cohort_year", "whatsapp", "photo_id", "status", "graduation_year", "instagram", "tiktok", "birth_day", "birth_month" }`. Hanya `full_name` dan `major` yang wajib; `status` bawaan `aktif` (sejak Rilis 2 hanya `aktif` yang diterima saat membuat). `201` → satu item.
 - `PATCH /admin/members/{id}`: field mana saja dari `POST`; field yang boleh kosong bisa dikosongkan dengan `null`. `200` → satu item.
 - `DELETE /admin/members/{id}`: hapus lunak (`deleted_at`), `204`. Anggota hilang dari daftar admin dan dari halaman atlet; riwayat pendaftaran tetap.
 - Aturan isian (`422 invalid_input`):
@@ -238,13 +245,29 @@ Jam ditulis `HH:MM` dan berarti WIB. `day_of_week`: 1 = Senin sampai 7 = Minggu.
   - `whatsapp`: dirapikan ke `62...` seperti pendaftaran, boleh kosong.
   - `photo_id`: foto publik yang ada.
   - `instagram`, `tiktok` (sejak 2026-12-06): boleh kosong. Boleh dikirim sebagai username, `@username`, atau tautan profil (`instagram.com/username`, `tiktok.com/@username`); disimpan sebagai username huruf kecil. Instagram 1–30 karakter, TikTok 2–24 karakter; hanya huruf, angka, titik, dan garis bawah. Tampil di publik pada kartu atlet dan pengurus.
+  - `birth_day`, `birth_month` (sejak 2026-12-07): seperti pendaftaran; boleh kosong, diisi berdua.
   - `status` (Rilis 2): `aktif`, `demisioner`, atau `alumni`. `demisioner` hanya untuk anggota yang pernah tercatat di susunan pengurus periode mana pun. `alumni` tidak bisa dipilih lewat `PATCH`; pakai `POST /admin/members/{id}/alumni`. Anggota berstatus `alumni` tidak bisa diubah statusnya: `409 member_is_alumni` (hapus data alumninya dulu bila salah).
 
 **Atlet** (SA, KI, Manajerial; role lain `403 forbidden`)
 
-- `GET /admin/athletes?period_id=`: tanpa `period_id` dipakai periode aktif. → `{ "period": { "id", "name" } atau null, "data": [...] }`. Tiap item: `member_id`, `nim`, `full_name`, `major`, `photo_url`, `position`, `squad`, `jersey_number`. Urut kelompok (inti dulu), posisi, lalu nama.
-- `PUT /admin/athletes/{period_id}/{member_id}`: `{ "position", "squad", "jersey_number" }`. Menetapkan atau mengubah atlet. `squad` bawaan `pembinaan`; `jersey_number` 0–99 atau `null`. `404` bila periode atau anggota tidak ada (atau anggota sudah dihapus). `200` → satu item.
+- `GET /admin/athletes?period_id=`: tanpa `period_id` dipakai periode aktif. → `{ "period": { "id", "name" } atau null, "data": [...] }`. Tiap item: `member_id`, `nim`, `full_name`, `major`, `photo_url`, `position`, `jersey_number`. Urut posisi, lalu nama.
+- `PUT /admin/athletes/{period_id}/{member_id}`: `{ "position", "jersey_number" }`. Menetapkan atau mengubah atlet. `jersey_number` 0–99 atau `null`. `404` bila periode atau anggota tidak ada (atau anggota sudah dihapus). `200` → satu item.
 - `DELETE /admin/athletes/{period_id}/{member_id}`: mencabut status atlet di periode itu, `204`. Data anggota tidak berubah.
+
+**Ulang tahun** (sejak 2026-12-07)
+
+- `GET /birthdays/today` (publik): `{ "data": [{ "full_name", "photo_url" }] }`. Anggota yang belum dihapus, berstatus aktif atau demisioner, tercatat sebagai atlet atau pengurus periode aktif, dan tanggal serta bulan lahirnya hari ini (WIB; lahir 29 Februari dirayakan 28 Februari di tahun bukan kabisat). Urut nama. Tanggal lahir tidak dikirim.
+- `GET /admin/birthdays` (SA, KI; role lain `403 forbidden`): `{ "today": "YYYY-MM-DD" (WIB), "data": [...], "missing": [{ "id", "full_name" }] }`. `data`: anggota aktif dan demisioner yang sudah mengisi, tiap item `id`, `full_name`, `photo_url`, `birth_day`, `birth_month`, `in_team` (atlet atau pengurus periode aktif); urut bulan lalu tanggal. `missing`: anggota aktif yang belum mengisi, urut nama.
+
+**Template kartu ulang tahun** (sejak 2026-12-07; SA, KI; role lain `403 forbidden`)
+
+Template = gambar latar 1080×1920 yang didesain KOMINFO di Canva lalu diunggah lewat `POST /admin/media`. Kartu digambar di browser: foto berbingkai, nama di kotak arang, dan tanggal selalu di posisi tetap yang sama dengan desain bawaan (tidak ada tata letak yang disimpan).
+
+- `GET /admin/birthday-templates`: `{ "active_id": id|null, "data": [{ "id", "name", "background_id", "background_url", "updated_at" }] }`. `active_id` null = desain Bawaan FABBIS (tidak tersimpan). Urut nama.
+- `POST /admin/birthday-templates`: `{ "name" (1–60), "background_id" }` → `201` template. `422` bila latar bukan gambar publik yang ada atau nama kosong; `409 too_many_templates` bila sudah 20.
+- `PUT /admin/birthday-templates/{id}`: isian sama (ganti nama atau gambar) → `200`. `DELETE` → `204`; bila template itu sedang dipakai, kembali ke bawaan dalam transaksi yang sama.
+- `PUT /admin/birthday-settings`: `{ "active_id": id|null }` → `200 { active_id }`. `404` bila `active_id` tidak ada. Disimpan di `site_settings` kunci `birthday_template_id`. Teks Salin ucapan tetap di kode frontend dan tidak bisa diubah dari panel (pemilik, 2026-12-07).
+
 
 ## Unit, jabatan, dan pengurus (diimplementasikan 2026-12-03)
 
@@ -344,8 +367,9 @@ Tingkat (`level`): `kampus`, `kota`, `provinsi`, `nasional`, `internasional`. Ta
 
 - `GET /admin/achievements?page=&per_page=`: tanggal terbaru dulu. Tiap item: `id`, `title`, `competition`, `level`, `achieved_on`, `description`, `photo_id`, `photo_url`, `news_id`, `album_id`, `members` (`[{ "id", "full_name" }]`), `created_at`, `updated_at`.
 - `GET /admin/achievements/{id}`: satu item.
-- `POST /admin/achievements`: `{ "title", "competition", "level", "achieved_on", "description", "photo_id", "news_id", "album_id", "member_ids" }`. `description`, `photo_id`, `news_id`, `album_id` boleh kosong; `member_ids` boleh kosong (prestasi tim). `201` → satu item.
-- `PATCH /admin/achievements/{id}`: field mana saja dari `POST`; yang boleh kosong bisa dikosongkan dengan `null`. `member_ids` mengganti seluruh daftar. `200` → satu item.
+- `POST /admin/achievements`: `{ "title", "competition", "level", "achieved_on", "description", "photo_id", "news_id", "album_id", "member_ids", "make_news", "make_album" }`. `description`, `photo_id`, `news_id`, `album_id` boleh kosong; `member_ids` boleh kosong (prestasi tim). `201` → satu item.
+- `make_news: true` (sejak 2026-12-06; diabaikan bila prestasi sudah bertaut berita): membuat berita **draf** jenis `lomba`, status kegiatan `selesai`, judul "{title} {competition}" (dipotong 200 karakter), isi = `description` atau "FABBIS meraih {title} di {competition}.", sampul = `photo_id`, penulis = admin yang menyimpan; slug seperti berita biasa. `make_album: true` (diabaikan bila sudah bertaut album): membuat album berjudul `competition`, tanggal `achieved_on`, bertaut berita prestasi itu bila ada, berisi `photo_id` bila ada. Keduanya disimpan dalam satu transaksi dengan prestasinya. Boleh dipakai Manajerial. `album_id` berisi album yang sudah ada dan berbeda dari sebelumnya (sejak 2026-12-07): foto prestasi (bila ada) ikut ditambahkan di urutan terakhir album itu dalam transaksi yang sama; `403` untuk Manajerial; `422` bila album itu sudah berisi 100 foto.
+- `PATCH /admin/achievements/{id}`: field mana saja dari `POST` (termasuk `make_news`, `make_album`); yang boleh kosong bisa dikosongkan dengan `null`. `member_ids` mengganti seluruh daftar. `200` → satu item.
 - `DELETE /admin/achievements/{id}`: hapus permanen, `204`. Foto tetap tersimpan di `media`.
 - Aturan isian (`422 invalid_input`): `title` 2–80 karakter; `competition` 2–120 karakter; `achieved_on` tanggal sah dari 1980 sampai hari ini (WIB); `description` paling banyak 1000 karakter, kosong menjadi `null`; `photo_id` foto publik yang ada; `news_id` berita yang belum dihapus; `album_id` album yang ada; `member_ids` paling banyak 30, anggota yang ada dan belum dihapus, ganda diabaikan.
 
@@ -425,6 +449,7 @@ Album berisi foto satu kegiatan. Foto diunggah dulu lewat `POST /admin/media`, l
 - `PATCH /admin/albums/{id}/photos/{media_id}`: `{ "caption" }`, `null` mengosongkan. `200` → satu foto.
 - `DELETE /admin/albums/{id}/photos/{media_id}`: lepas foto dari album, `204`.
 - `PUT /admin/albums/{id}/photo-order`: `{ "media_ids": [...] }` berisi semua foto album tepat sekali, dalam urutan baru. `200` → isi lengkap.
+- `POST /admin/albums/{id}/photos/{media_id}/move` (sejak 2026-12-07): `{ "to_album_id" }`. Foto dilepas dari album ini dan ditaruh di urutan terakhir album tujuan beserta keterangannya, dalam satu transaksi. `204`. `422` bila tujuan sama dengan asal atau album tujuan sudah berisi 100 foto; `404` bila album tujuan tidak ada atau foto tidak ada di album asal; `409 photo_in_album` bila foto itu sudah ada di album tujuan.
 
 Aturan isian (`422 invalid_input`):
 - `title`: 1–120 karakter.

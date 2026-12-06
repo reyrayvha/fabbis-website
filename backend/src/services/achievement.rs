@@ -63,6 +63,25 @@ pub fn clean_members(ids: &[i64]) -> Result<Vec<i64>, AppError> {
     Ok(out)
 }
 
+/// Judul berita yang dibuatkan dari prestasi: "{gelar} {kejuaraan}", paling banyak 200 karakter
+/// (batas judul berita).
+pub fn news_title(title: &str, competition: &str) -> String {
+    let full = format!("{title} {competition}");
+    full.chars()
+        .take(crate::services::news::TITLE_MAX)
+        .collect::<String>()
+        .trim_end()
+        .to_owned()
+}
+
+/// Isi berita draf: keterangan prestasi, atau satu kalimat bawaan bila keterangan kosong.
+pub fn news_body(title: &str, competition: &str, description: Option<&str>) -> String {
+    match description {
+        Some(d) => d.to_owned(),
+        None => format!("FABBIS meraih {title} di {competition}."),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -99,5 +118,23 @@ mod tests {
         assert_eq!(clean_members(&[3, 1, 3, 2]).unwrap(), vec![3, 1, 2]);
         let many: Vec<i64> = (1..=31).collect();
         assert!(clean_members(&many).is_err());
+    }
+
+    #[test]
+    fn berita_dari_prestasi() {
+        assert_eq!(
+            news_title("Juara 1", "Liga Basket Kampus 2026"),
+            "Juara 1 Liga Basket Kampus 2026"
+        );
+        let long = news_title(&"a".repeat(80), &"b".repeat(120));
+        assert_eq!(long.chars().count(), 200);
+        assert_eq!(
+            news_body("Juara 1", "Liga Kampus", None),
+            "FABBIS meraih Juara 1 di Liga Kampus."
+        );
+        assert_eq!(
+            news_body("Juara 1", "Liga Kampus", Some("Cerita.")),
+            "Cerita."
+        );
     }
 }
