@@ -1,3 +1,5 @@
+-- TIDAK DIPAKAI (2026-12-06): Rilis 3 ditiadakan, pendaftaran event pindah ke aplikasi terpisah.
+-- Disimpan hanya sebagai catatan rancangan.
 -- Rilis 3: event KOMPER dan pendaftaran tim.
 
 CREATE TYPE event_level AS ENUM ('kampus', 'sma');

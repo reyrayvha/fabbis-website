@@ -128,6 +128,25 @@ pub async fn list(
     Ok((items, total))
 }
 
+/// Semua pendaftar sesuai saringan untuk ekspor, terlama dulu, paling banyak `limit` baris.
+pub async fn list_all(
+    db: &PgPool,
+    filter: &ListFilter<'_>,
+    limit: i64,
+) -> sqlx::Result<Vec<AdminRegistration>> {
+    sqlx::query_as::<_, AdminRegistration>(concat!(
+        registration_select!(),
+        list_where!(),
+        "ORDER BY created_at, id LIMIT $4"
+    ))
+    .bind(filter.period_id)
+    .bind(filter.status)
+    .bind(filter.q)
+    .bind(limit)
+    .fetch_all(db)
+    .await
+}
+
 #[derive(Debug, Default, Serialize)]
 pub struct StatusCounts {
     pub terdaftar: i64,

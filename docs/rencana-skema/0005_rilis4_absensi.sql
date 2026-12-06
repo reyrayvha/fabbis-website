@@ -1,3 +1,5 @@
+-- TIDAK DIPAKAI (2026-12-06): Rilis 4 ditiadakan, absensi pindah ke aplikasi terpisah.
+-- Disimpan hanya sebagai catatan rancangan.
 -- Rilis 4: absensi latihan. Statistik pemain ditiadakan (2026-12-04).
 
 CREATE TYPE attendance_status AS ENUM ('hadir', 'izin', 'sakit', 'alpa');

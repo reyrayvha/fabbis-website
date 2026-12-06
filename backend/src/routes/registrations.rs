@@ -1,6 +1,14 @@
 //! Pendaftaran anggota: formulir publik dan pengelolaan oleh admin (SA, KOMINFO, PAO).
 
-use axum::{Json, extract::State, http::StatusCode};
+use axum::{
+    Json,
+    extract::State,
+    http::{
+        StatusCode,
+        header::{CACHE_CONTROL, CONTENT_DISPOSITION, CONTENT_TYPE},
+    },
+    response::IntoResponse,
+};
 use serde::{Deserialize, Serialize};
 use time::OffsetDateTime;
 
@@ -17,7 +25,10 @@ use crate::{
         },
         sessions::CurrentAdmin,
     },
-    services::registration::{self as rules, RawRegistration},
+    services::{
+        registration::{self as rules, RawRegistration},
+        registration_export,
+    },
 };
 
 const ROLES: &[AdminRole] = &[AdminRole::Pao];
@@ -197,6 +208,69 @@ pub async fn list_admin(
         total,
         counts,
     }))
+}
+
+#[derive(Deserialize)]
+pub struct ExportQuery {
+    period_id: Option<i64>,
+    status: Option<RegistrationStatus>,
+    q: Option<String>,
+}
+
+const XLSX: &str = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+
+/// Unduh pendaftar sesuai saringan sebagai file Excel.
+pub async fn export(
+    State(state): State<AppState>,
+    admin: CurrentAdmin,
+    ApiQuery(q): ApiQuery<ExportQuery>,
+) -> Result<impl IntoResponse, AppError> {
+    admin.require(ROLES)?;
+    let period = match q.period_id {
+        Some(id) => periods::find(&state.db, id).await?,
+        None => periods::find_active(&state.db).await?,
+    }
+    .ok_or(AppError::NotFound)?;
+
+    let search =
+        q.q.as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(escape_like);
+    let filter = ListFilter {
+        period_id: period.id,
+        status: q.status,
+        q: search.as_deref(),
+    };
+    let max = registration_export::MAX_ROWS;
+    let rows = repo::list_all(&state.db, &filter, max as i64 + 1).await?;
+    if rows.len() > max {
+        return Err(AppError::Conflict {
+            code: "export_too_large",
+            message: "Lebih dari 5000 pendaftar. Saring per status dulu, lalu unduh.",
+        });
+    }
+    let bytes = registration_export::build(&rows)
+        .map_err(|_| AppError::Internal("gagal membuat file Excel"))?;
+    let name = registration_export::file_name(&period.name, OffsetDateTime::now_utc());
+    // Data pribadi tidak dicatat, hanya siapa dan berapa baris.
+    tracing::info!(
+        admin_id = admin.id,
+        period_id = period.id,
+        rows = rows.len(),
+        "ekspor pendaftar"
+    );
+    Ok((
+        [
+            (CONTENT_TYPE, XLSX.to_owned()),
+            (
+                CONTENT_DISPOSITION,
+                format!("attachment; filename=\"{name}\""),
+            ),
+            (CACHE_CONTROL, "no-store".to_owned()),
+        ],
+        bytes,
+    ))
 }
 
 #[derive(Deserialize)]

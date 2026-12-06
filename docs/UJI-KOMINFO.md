@@ -1,6 +1,6 @@
-# Uji bersama KOMINFO (Rilis 1)
+# Uji bersama KOMINFO (Rilis 1 dan 2)
 
-Daftar uji ini dipakai sebelum situs dipasang di VPS. Tujuannya: KOMINFO, yang nanti mengurus isi situs, mencoba semua fitur Rilis 1 seperti pemakaian sehari-hari, lalu mencatat apa yang membingungkan, salah, atau kurang. Hasilnya diperbaiki sebelum deploy.
+Daftar uji ini dipakai sebelum situs dipasang di VPS. Tujuannya: KOMINFO, yang nanti mengurus isi situs, mencoba semua fitur website (Rilis 1 dan 2; Rilis 3 dan 4 ditiadakan) seperti pemakaian sehari-hari, lalu mencatat apa yang membingungkan, salah, atau kurang. Hasilnya diperbaiki sebelum deploy.
 
 Pengujian dilakukan di komputer pengembang. Pengembang menyiapkan server (bagian "Persiapan"); penguji cukup memakai browser.
 
@@ -55,7 +55,7 @@ Login sebagai super admin dari langkah persiapan.
 - [ ] A1. Buka `/admin` tanpa login. Harapan: langsung dibawa ke halaman Masuk.
 - [ ] A2. Login dengan password salah. Harapan: pesan "Email atau password salah.", tidak masuk.
 - [ ] A3. Login dengan password benar. Harapan: masuk ke beranda admin, menu atas lengkap termasuk **Akun**.
-- [ ] A4. Menu **Akun**: buat tiga akun, satu KOMINFO, satu PAO, satu Manajerial. Catat password awalnya. Harapan: ketiganya muncul di daftar dengan label role.
+- [ ] A4. Menu **Akun**: buat empat akun, satu KOMINFO, satu PAO, satu Manajerial, satu Pembinaan. Catat password awalnya. Harapan: keempatnya muncul di daftar dengan label role.
 - [ ] A5. Coba buat akun dengan email yang sudah dipakai. Harapan: ditolak, "Email itu sudah dipakai akun lain."
 - [ ] A6. Keluar, lalu login sebagai akun KOMINFO. Harapan: menu Akun tidak ada; menu lain lengkap.
 - [ ] A7. Klik **Password** di pojok kanan atas, ganti password akun KOMINFO. Harapan: "Password diganti." Keluar, lalu login lagi dengan password baru.
@@ -105,7 +105,7 @@ Bisa dikerjakan sebagai KOMINFO atau PAO. Sebaiknya sebagian dicoba sebagai PAO.
 ## F. Anggota dan atlet
 
 - [ ] F1. Menu **Anggota**: tambah dua anggota dengan foto contoh (gambar apa saja, bukan foto orang asli). NIM dan WhatsApp boleh kosong.
-- [ ] F2. Ubah satu anggota menjadi alumni. Harapan: label berubah, bisa disaring dengan tombol Alumni.
+- [ ] F2. Klik **Jadikan alumni** pada satu anggota. Harapan: label berubah menjadi Alumni, tombolnya hilang, dan orang itu muncul di menu **Alumni** (lihat bagian K).
 - [ ] F3. Login sebagai **Manajerial**, menu **Atlet**: tetapkan satu anggota aktif sebagai atlet (posisi, kelompok, nomor punggung). Harapan: tampil di `/atlet` dan deret atlet Beranda, tanpa NIM, kelompok, atau nomor punggung.
 - [ ] F4. Coba nomor punggung 120. Harapan: ditolak.
 - [ ] F5. **Cabut** atlet itu. Harapan: hilang dari `/atlet`.
@@ -121,18 +121,82 @@ Login sebagai KOMINFO.
 
 ## H. Hak akses per role
 
-- [ ] H1. Sebagai **PAO**: menu hanya Pendaftaran, Periode, Anggota. Buka `/admin/berita` lewat alamat. Harapan: "Tidak ada akses".
-- [ ] H2. Sebagai **Manajerial**: menu hanya Anggota dan Atlet. Daftar anggota hanya bisa dibaca (tanpa tombol Tambah, Ubah, Hapus).
-- [ ] H3. Sebagai **KOMINFO**: buka `/admin/akun` lewat alamat. Harapan: "Tidak ada akses".
+Semua admin selalu punya menu Beranda dan Komentar.
+
+- [ ] H1. Sebagai **PAO**: menu Komentar, Pendaftaran, Periode, Anggota, Alumni. Buka `/admin/berita` lewat alamat. Harapan: "Tidak ada akses".
+- [ ] H2. Sebagai **Manajerial**: menu Komentar, Anggota, Atlet, Prestasi. Daftar anggota hanya bisa dibaca (tanpa tombol Tambah, Ubah, Hapus).
+- [ ] H3. Sebagai **Pembinaan**: menu Komentar, Wasit, Fun game. Buka `/admin/pendaftaran` lewat alamat. Harapan: "Tidak ada akses".
+- [ ] H4. Sebagai **KOMINFO**: buka `/admin/akun` lewat alamat. Harapan: "Tidak ada akses".
 
 ## I. Tampilan situs publik
 
 Bisa dikerjakan tanpa login.
 
 - [ ] I1. Klik semua menu atas: Beranda, Berita, Jadwal, Atlet, Pengurus, Tentang. Harapan: semuanya membuka bagian yang benar.
+- [ ] I1b. Klik semua tautan di footer, termasuk Galeri, Alumni, Prestasi, Minta wasit, Fun game. Harapan: semuanya terbuka; tidak ada tautan mati.
 - [ ] I2. Perkecil jendela browser sampai selebar ponsel (atau pakai mode perangkat di DevTools). Harapan: tidak ada yang terpotong atau harus digeser ke samping, kecuali baris menu.
 - [ ] I3. Buka alamat yang tidak ada, misalnya `/abc`. Harapan: halaman "tidak ditemukan" berbahasa Indonesia.
 - [ ] I4. Baca semua tulisan di situs dan panel admin dengan sudut pandang pengurus. Catat kata atau kalimat yang aneh, salah ketik, atau membingungkan.
+
+## J. Galeri
+
+Login sebagai KOMINFO. Siapkan 3–4 gambar contoh (bukan foto orang asli).
+
+- [ ] J1. Menu **Galeri**: buat album baru (judul, tanggal kegiatan), boleh ditautkan ke berita dari bagian C. Harapan: album masuk daftar, tetapi belum tampil di `/galeri` karena belum berfoto.
+- [ ] J2. **Tambah foto**: pilih beberapa gambar sekaligus, ditambah satu file bukan gambar. Harapan: gambar masuk, file lain dilewati dengan pesan.
+- [ ] J3. Isi keterangan satu foto, **Jadikan sampul** foto lain, lalu **Lepas foto** satu foto. Harapan: perubahan tersimpan.
+- [ ] J4. Buka `/galeri`, album tadi, dan galeri di Beranda (geser, klik, panah keyboard). Harapan: sampul sesuai pilihan, keterangan tampil, tautan berita bisa diklik.
+- [ ] J5. **Hapus album**. Harapan: hilang dari situs.
+
+## K. Alumni dan demisioner
+
+Login sebagai PAO.
+
+- [ ] K1. Menu **Anggota**: ubah status satu anggota yang pernah jadi pengurus (dari bagian G) menjadi Demisioner. Coba juga pada anggota yang bukan pengurus. Harapan: pengurus bisa, bukan pengurus terkunci.
+- [ ] K2. Menu **Alumni**: **Tambah alumni** lama (nama, angkatan, tahun lulus). Coba tahun lulus sebelum angkatan. Harapan: yang salah ditolak, yang benar masuk daftar.
+- [ ] K3. Buka `/alumni`. Harapan: bagian Demisioner dan alumni per angkatan tampil, hanya nama dan angkatan (tanpa NIM).
+- [ ] K4. Hapus data alumni dari F2. Harapan: anggotanya kembali berstatus aktif atau demisioner.
+
+## L. Komentar berita
+
+- [ ] L1. Tanpa login, buka berita terbit dari bagian C, kirim komentar kosong lalu komentar contoh dengan **Kirim komentar**. Harapan: kosong ditolak; komentar contoh belum tampil (menunggu disetujui).
+- [ ] L2. Login sebagai admin mana pun, menu **Komentar**: **Setujui** satu, **Tolak** satu. Harapan: yang disetujui tampil di berita, yang ditolak tidak.
+- [ ] L3. Pada komentar ditolak: **Kembalikan ke antrean**, lalu tolak lagi dan **Hapus permanen**. Harapan: hilang dari semua tab.
+
+## M. Prestasi
+
+Login sebagai Manajerial.
+
+- [ ] M1. Menu **Prestasi**: **Tambah prestasi** (gelar, nama kejuaraan, tingkat, tanggal, foto contoh, pilih dua anggota). Harapan: tampil di `/prestasi` dan bagian Prestasi di Beranda dengan nama anggota.
+- [ ] M2. Login sebagai KOMINFO, ubah prestasi itu dan tautkan berita dan album. Harapan: tautan "Baca berita" dan "Lihat foto" muncul di kartu.
+- [ ] M3. Di `/prestasi`, saring per tingkat. Harapan: hanya tingkat yang dipilih yang tampil.
+- [ ] M4. Hapus prestasi. Harapan: hilang dari situs; bagian Prestasi di Beranda hilang bila kosong.
+
+## N. Permintaan wasit
+
+- [ ] N1. Tanpa login, buka `/wasit` (dari footer, Minta wasit). Isi jumlah match dan wasit per match. Harapan: perkiraan biaya berubah langsung (tarif awal Rp35.000 per wasit per match).
+- [ ] N2. Pilih tanggal acara besok. Harapan: ditolak (minimal 3 hari lagi). Ganti tanggal, isi data contoh, **Kirim permintaan**. Harapan: pesan terkirim.
+- [ ] N3. Login sebagai Pembinaan, menu **Wasit**: lihat permintaan, klik **Hubungi lewat WhatsApp**. Harapan: WhatsApp terbuka ke nomor pemohon dengan pesan siap kirim.
+- [ ] N4. **Setujui**, lalu ubah tarif. Harapan: permintaan lama tetap memakai tarif lama; perkiraan di `/wasit` memakai tarif baru.
+- [ ] N5. **Tolak** dan **Hapus** satu permintaan lain. Harapan: status dan daftar berubah.
+
+## O. Fun game
+
+Login sebagai Pembinaan.
+
+- [ ] O1. Menu **Fun game**: isi tautan grup dengan alamat yang bukan undangan WhatsApp. Harapan: ditolak. Lalu isi tautan undangan contoh `https://chat.whatsapp.com/ContohUji12345`.
+- [ ] O2. Buat fun game dengan kuota 1. Harapan: tampil di `/fun-game` dan di Beranda (bagian Fun game).
+- [ ] O3. Tanpa login, **Daftar** di kartu fun game dengan data contoh. Harapan: tombol "Gabung grup WhatsApp" muncul; kartu menjadi Penuh setelah dimuat ulang.
+- [ ] O4. Di panel, **Lihat peserta**, hapus peserta, lalu **Tutup pendaftaran**. Harapan: kartu publik menampilkan pendaftaran ditutup.
+- [ ] O5. Hapus fun game. Harapan: hilang dari `/fun-game`; bagian Fun game di Beranda hilang bila tidak ada acara.
+
+## P. Ekspor pendaftar ke Excel
+
+Login sebagai PAO. Pakai pendaftar contoh dari bagian E (tambah dua lagi bila perlu).
+
+- [ ] P1. Menu **Pendaftaran**, klik **Unduh Excel**. Harapan: file `pendaftar-2027-<tanggal>.xlsx` terunduh dan terbuka di Excel atau Google Sheets; NIM dan nomor WhatsApp utuh (angka nol di depan tidak hilang).
+- [ ] P2. Pilih tab **Hadir TE**, unduh lagi. Harapan: hanya pendaftar hadir TE.
+- [ ] P3. Cari nama yang tidak ada. Harapan: tombol Unduh Excel tidak bisa diklik.
 
 ## Temuan
 

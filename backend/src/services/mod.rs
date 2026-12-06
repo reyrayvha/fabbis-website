@@ -14,6 +14,7 @@ pub mod password;
 pub mod rate_limiter;
 pub mod referee;
 pub mod registration;
+pub mod registration_export;
 pub mod schedule;
 pub mod session_token;
 pub mod site;

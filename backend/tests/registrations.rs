@@ -406,3 +406,95 @@ async fn kiriman_dibatasi(db: PgPool) {
     assert_eq!(res.status, StatusCode::TOO_MANY_REQUESTS);
     assert_eq!(res.body["error"]["code"], "too_many_requests");
 }
+
+/// Isi `xl/sharedStrings.xml` (semua teks di lembar) dari file .xlsx.
+fn xlsx_text(bytes: &[u8]) -> String {
+    use std::io::Read;
+    let mut zip = zip::ZipArchive::new(std::io::Cursor::new(bytes)).unwrap();
+    let mut text = String::new();
+    zip.by_name("xl/sharedStrings.xml")
+        .unwrap()
+        .read_to_string(&mut text)
+        .unwrap();
+    text
+}
+
+#[sqlx::test(migrations = "../migrations")]
+async fn ekspor_excel(db: PgPool) {
+    let app = TestApp::new(state_with(db.clone()));
+    let pao = login_as(&app, &db, "pao@contoh.id", AdminRole::Pao).await;
+    let other = login_as(&app, &db, "mj@contoh.id", AdminRole::Manajerial).await;
+
+    // Tanpa periode: 404.
+    let res = app.get("/api/admin/registrations/export", Some(&pao)).await;
+    assert_eq!(res.status, StatusCode::NOT_FOUND);
+
+    let period = open_period(&app, &pao, "2027").await;
+    let mut a = form("0000000007");
+    a["full_name"] = json!("Andi Contoh");
+    let mut b = form("0000000008");
+    b["full_name"] = json!("=HYPERLINK(\"https://contoh.id\")");
+    register(&app, &a).await;
+    register(&app, &b).await;
+    let list = app.get("/api/admin/registrations?q=andi", Some(&pao)).await;
+    let andi = list.body["data"][0]["id"].as_i64().unwrap();
+    let res = app
+        .json(
+            Method::PATCH,
+            &format!("/api/admin/registrations/{andi}"),
+            json!({ "status": "hadir_te" }),
+            &pao,
+        )
+        .await;
+    assert_eq!(res.status, StatusCode::OK);
+
+    let res = app.get("/api/admin/registrations/export", Some(&pao)).await;
+    assert_eq!(res.status, StatusCode::OK);
+    assert_eq!(
+        res.content_type.as_deref(),
+        Some("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    );
+    assert_eq!(res.cache_control.as_deref(), Some("no-store"));
+    let text = xlsx_text(&res.bytes);
+    for expected in [
+        "Tanggal daftar (WIB)",
+        "0000000007",
+        "Andi Contoh",
+        "+6280000000001",
+        "Hadir Tour and Exhibition",
+        "Terdaftar",
+        // Isian berbentuk rumus tersimpan sebagai teks biasa.
+        r#"<t>=HYPERLINK("https://contoh.id")</t>"#,
+    ] {
+        assert!(text.contains(expected), "tidak ada {expected} di {text}");
+    }
+    assert!(!res.bytes.is_empty());
+
+    // Saringan status dan pencarian ikut dipakai.
+    let res = app
+        .get(
+            &format!("/api/admin/registrations/export?period_id={period}&status=hadir_te"),
+            Some(&pao),
+        )
+        .await;
+    let text = xlsx_text(&res.bytes);
+    assert!(text.contains("Andi Contoh"));
+    assert!(!text.contains("HYPERLINK"));
+    let res = app
+        .get("/api/admin/registrations/export?q=zzz", Some(&pao))
+        .await;
+    assert_eq!(res.status, StatusCode::OK);
+    assert!(!xlsx_text(&res.bytes).contains("Contoh"));
+
+    // Periode tidak ada, role lain, dan belum login ditolak.
+    let res = app
+        .get("/api/admin/registrations/export?period_id=999", Some(&pao))
+        .await;
+    assert_eq!(res.status, StatusCode::NOT_FOUND);
+    let res = app
+        .get("/api/admin/registrations/export", Some(&other))
+        .await;
+    assert_eq!(res.status, StatusCode::FORBIDDEN);
+    let res = app.get("/api/admin/registrations/export", None).await;
+    assert_eq!(res.status, StatusCode::UNAUTHORIZED);
+}
