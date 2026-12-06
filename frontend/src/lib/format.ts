@@ -22,6 +22,18 @@ const hariTanggalJam = new Intl.DateTimeFormat("id-ID", {
   timeZone: "Asia/Jakarta",
 });
 
+const tanggalPendek = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Jakarta" });
+
+/** Waktu singkat untuk komentar: "baru saja", "5 menit", "3 jam", "2 hari", lalu "3 Des 2026". */
+export function timeAgo(iso: string, now: number = Date.now()): string {
+  const s = Math.max(0, (now - new Date(iso).getTime()) / 1000);
+  if (s < 60) return "baru saja";
+  if (s < 3600) return `${Math.floor(s / 60)} menit`;
+  if (s < 86400) return `${Math.floor(s / 3600)} jam`;
+  if (s < 7 * 86400) return `${Math.floor(s / 86400)} hari`;
+  return tanggalPendek.format(new Date(iso));
+}
+
 /** "Sabtu, 12 Desember 2026 pukul 15.00 WIB" */
 export function formatEventTime(iso: string): string {
   return `${hariTanggalJam.format(new Date(iso))} WIB`;

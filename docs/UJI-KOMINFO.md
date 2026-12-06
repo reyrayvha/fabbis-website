@@ -159,9 +159,10 @@ Login sebagai PAO.
 
 ## L. Komentar berita
 
-- [ ] L1. Tanpa login, buka berita terbit dari bagian C, kirim komentar kosong lalu komentar contoh dengan **Kirim komentar**. Harapan: kosong ditolak; komentar contoh belum tampil (menunggu disetujui).
-- [ ] L2. Login sebagai admin mana pun, menu **Komentar**: **Setujui** satu, **Tolak** satu. Harapan: yang disetujui tampil di berita, yang ditolak tidak.
-- [ ] L3. Pada komentar ditolak: **Kembalikan ke antrean**, lalu tolak lagi dan **Hapus permanen**. Harapan: hilang dari semua tab.
+- [ ] L1. Tanpa login, buka **Berita**. Harapan: berita terbaru tampil sebagai panel besar (foto dan kotak emas berisi jenis, tanggal, judul, cuplikan, **Baca berita**, jumlah komentar), berita lain sebagai panel komik di bawah tombol saring; klik panel membuka beritanya.
+- [ ] L2. Di berita terbit dari bagian C, tulis nama dan komentar contoh di balon **Tulis komentarmu…**, klik **Kirim**. Harapan: tombol mati saat komentar kosong; komentar contoh langsung tampil sebagai balon kata dan jumlah komentar di daftar berita bertambah.
+- [ ] L3. Login sebagai admin mana pun, menu **Komentar**: **Sembunyikan** komentar tadi. Harapan: hilang dari berita; tampil di tab Disembunyikan.
+- [ ] L4. Di tab Disembunyikan: **Tampilkan** lalu sembunyikan lagi dan **Hapus permanen**. Harapan: tampil lagi di berita, lalu hilang dari semua tab.
 
 ## M. Prestasi
 

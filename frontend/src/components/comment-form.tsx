@@ -4,10 +4,9 @@ import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import { ApiError, sendComment } from "@/lib/api";
 
-const fieldClass =
-  "mt-1.5 block w-full rounded-lg border-2 border-garis bg-white px-3.5 py-2.5 text-[16px] outline-none transition-colors focus:border-arang";
+const fieldClass = "block w-full bg-transparent text-[16px] outline-none placeholder:text-abu";
 
-/** Formulir komentar. Komentar langsung tampil; pengurus bisa menyembunyikan yang tidak pantas. */
+/** Formulir komentar berupa balon kata kosong bergaris putus-putus. Komentar langsung tampil; pengurus bisa menyembunyikan yang tidak pantas. */
 export function CommentForm({ slug }: { slug: string }) {
   const id = useId();
   const router = useRouter();
@@ -35,36 +34,36 @@ export function CommentForm({ slug }: { slug: string }) {
   }
 
   return (
-    <form onSubmit={submit} noValidate className="mt-6 space-y-4 rounded-[14px] border-2 border-arang p-5">
-      <h3 className="display text-[26px]">Tulis komentar</h3>
-      <div>
-        <label htmlFor={`${id}-nama`} className="font-semibold">Nama</label>
-        <input id={`${id}-nama`} value={name} onChange={(e) => setName(e.target.value)} maxLength={60} autoComplete="name" className={fieldClass} />
-      </div>
-      <div>
-        <label htmlFor={`${id}-isi`} className="font-semibold">Komentar</label>
-        <textarea id={`${id}-isi`} value={body} onChange={(e) => setBody(e.target.value)} maxLength={1000} rows={4} className={`${fieldClass} resize-y`} />
-        <p className="mt-1 text-right text-[13px] text-abu">{body.length}/1000</p>
+    <form onSubmit={submit} noValidate className="mt-8">
+      <div className="relative rounded-[22px] border-[3px] border-dashed border-arang bg-white px-5 py-3 focus-within:border-solid focus-within:shadow-[4px_4px_0_var(--color-arang)]">
+        <label htmlFor={`${id}-isi`} className="sr-only">
+          Komentar
+        </label>
+        <textarea id={`${id}-isi`} value={body} onChange={(e) => setBody(e.target.value)} maxLength={1000} rows={3} placeholder="Tulis komentarmu…" className={`${fieldClass} min-h-16 resize-y text-[17px] leading-relaxed`} />
+        {body.length > 800 && <span className="block text-right text-[13px] text-abu">{body.length}/1000</span>}
+        <span aria-hidden="true" className="absolute -bottom-[19px] left-8 h-0 w-0 border-x-[11px] border-t-[18px] border-x-transparent border-t-arang" />
+        <span aria-hidden="true" className="absolute -bottom-[12px] left-[35px] h-0 w-0 border-x-[8px] border-t-[13px] border-x-transparent border-t-white" />
       </div>
       <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
         <label htmlFor={`${id}-web`}>Jangan diisi</label>
         <input id={`${id}-web`} tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
       </div>
-      <div aria-live="polite">
-        {state.kind === "sent" && (
-          <p className="rounded-lg bg-[#eaf6ec] px-4 py-3 font-semibold text-[#1d5b2a]">Terima kasih! Komentarmu sudah tampil.</p>
-        )}
+      <div className="mt-5 flex flex-wrap items-center gap-3 pl-4">
+        <label htmlFor={`${id}-nama`} className="sr-only">
+          Nama
+        </label>
+        <input id={`${id}-nama`} value={name} onChange={(e) => setName(e.target.value)} maxLength={60} autoComplete="name" placeholder="Namamu" className="min-h-11 min-w-0 flex-1 border-b-[3px] border-arang bg-transparent px-1 text-[16px] font-bold outline-none placeholder:font-normal placeholder:text-abu focus:border-merah sm:max-w-[280px]" />
+        <button type="submit" disabled={state.kind === "sending" || body.trim().length === 0} className="min-h-11 border-[3px] border-arang bg-merah px-6 font-bold text-white shadow-[3px_3px_0_var(--color-arang)] transition hover:-translate-y-0.5 disabled:opacity-40 disabled:hover:translate-y-0">
+          {state.kind === "sending" ? "Mengirim…" : "Kirim"}
+        </button>
+      </div>
+      <div aria-live="polite" className="pl-4">
+        {state.kind === "sent" && <p className="mt-2 text-[15px] font-semibold text-[#1d5b2a]">Komentarmu sudah tampil.</p>}
         {state.kind === "error" && (
-          <p role="alert" className="rounded-lg bg-blush px-4 py-3 font-semibold text-merah">
+          <p role="alert" className="mt-2 text-[15px] font-semibold text-merah">
             {state.text}
           </p>
         )}
-      </div>
-      <div className="flex flex-wrap items-center gap-4">
-        <button type="submit" disabled={state.kind === "sending"} className="rounded-lg bg-merah px-5 py-2.5 font-semibold text-white transition-colors hover:bg-merah-tua disabled:opacity-60">
-          {state.kind === "sending" ? "Mengirim…" : "Kirim komentar"}
-        </button>
-        <p className="text-[14px] text-abu">Komentar langsung tampil. Jaga sopan santun: pengurus bisa menyembunyikan komentar yang tidak pantas.</p>
       </div>
     </form>
   );

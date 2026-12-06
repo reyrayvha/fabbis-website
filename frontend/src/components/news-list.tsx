@@ -1,11 +1,6 @@
-"use client";
-
 import Link from "next/link";
-import { useRef } from "react";
-import { gsap, useGSAP } from "@/lib/gsap";
 import { NEWS_FILTERS, newsHref } from "@/lib/news-links";
-import { NEWS_TYPE_LABEL, type NewsItem, type NewsType } from "@/lib/types";
-import { NewsCard } from "./news-card";
+import { NEWS_TYPE_LABEL, type NewsType } from "@/lib/types";
 
 /** Pilihan jenis berita. Berupa tautan, jadi filter ikut tersimpan di alamat dan bisa dibagikan. */
 export function NewsFilter({ active }: { active: NewsType | null }) {
@@ -23,27 +18,5 @@ export function NewsFilter({ active }: { active: NewsType | null }) {
         </Link>
       ))}
     </nav>
-  );
-}
-
-/** Kisi kartu berita; kartu muncul berurutan setiap isinya berganti. */
-export function NewsGrid({ items }: { items: NewsItem[] }) {
-  const grid = useRef<HTMLDivElement>(null);
-  const key = items.map((n) => n.slug).join();
-
-  useGSAP(
-    () => {
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      gsap.from(grid.current?.children ?? [], { y: 40, opacity: 0, rotate: 1.5, duration: 0.6, ease: "back.out(1.4)", stagger: 0.08 });
-    },
-    { dependencies: [key], scope: grid },
-  );
-
-  return (
-    <div ref={grid} className="grid grid-cols-[repeat(auto-fill,minmax(min(320px,100%),1fr))] gap-x-7 gap-y-9">
-      {items.map((n) => (
-        <NewsCard key={n.slug} item={n} />
-      ))}
-    </div>
   );
 }

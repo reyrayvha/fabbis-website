@@ -20,6 +20,8 @@ use crate::{
 
 #[derive(Serialize)]
 pub struct BoardPerson {
+    /// Sama dengan `id` di GET /api/athletes, supaya orang yang atlet sekaligus pengurus cukup satu kartu.
+    member_id: i64,
     full_name: String,
     photo_url: Option<String>,
     position: String,
@@ -48,6 +50,7 @@ fn public_unit(unit: Unit, rows: &mut Vec<PublicBoardRow>) -> PublicUnit {
         board: mine
             .into_iter()
             .map(|r| BoardPerson {
+                member_id: r.member_id,
                 full_name: r.full_name,
                 photo_url: r.photo_url,
                 position: r.position,

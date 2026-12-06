@@ -9,6 +9,11 @@ import { gsap, MOTION_OK, ScrollTrigger, useGSAP } from "@/lib/gsap";
  *  data-fx="slide"    judul besar bergeser mendatar mengikuti scroll (data-dir="-1" untuk arah balik)
  *  data-fx="parallax" bergerak lebih lambat/cepat dari scroll (data-speed, misalnya 0.2)
  *  data-fx="clip"     foto terbuka dari tengah saat masuk layar
+ *  data-fx="pop"      stiker komik meletup saat masuk layar, lalu bergoyang pelan
+ *
+ * Efek mouse (hanya perangkat bermouse), lewat satu pendengar di document supaya isi yang dimuat belakangan ikut:
+ *  data-tilt          elemen miring sedikit ke arah mouse (tilt 3D)
+ *  data-mouse         area (section); stiker di dalamnya bergeser sejauh data-depth px mengikuti mouse
  *
  * Pasang <ScrollFx /> di akhir tiap halaman (bukan di layout). Halaman di-hydrate terpisah dari layout,
  * jadi efek ini harus menunggu halamannya hidup dulu; kalau tidak, React melihat gaya GSAP dan protes (hydration mismatch).
@@ -51,11 +56,106 @@ export function ScrollFx() {
             { clipPath: "inset(0% 0% 0% 0% round 20px)", ease: "none", scrollTrigger: { trigger: el, start: "top 95%", end: "top 35%", scrub: true } },
           );
         });
+        gsap.utils.toArray<HTMLElement>('[data-fx="pop"]').forEach((el, i) => {
+          gsap.from(el, { scale: 0, rotation: -25, duration: 0.7, ease: "back.out(2.2)", scrollTrigger: { trigger: el, start: "top 92%" } });
+          const goyang = el.firstElementChild;
+          if (goyang) gsap.to(goyang, { rotation: i % 2 ? 5 : -5, duration: 2.4 + (i % 3) * 0.5, ease: "sine.inOut", yoyo: true, repeat: -1 });
+        });
         ScrollTrigger.refresh();
       });
+      mm.add(`${MOTION_OK} and (hover: hover) and (pointer: fine)`, () => mouseFx());
     },
     [],
   );
 
   return null;
+}
+
+/** Tilt 3D untuk [data-tilt] dan parallax mouse untuk stiker di [data-mouse]. Mengembalikan pembersih. */
+function mouseFx() {
+  type Move = { x: (v: number) => void; y: (v: number) => void; depth: number };
+  const tilts = new WeakMap<HTMLElement, { rx: (v: number) => void; ry: (v: number) => void }>();
+  const stickers = new WeakMap<HTMLElement, Move[]>();
+  let tilted: HTMLElement | null = null;
+  let area: HTMLElement | null = null;
+  let frame = 0;
+  let last: PointerEvent | null = null;
+
+  const tiltOf = (el: HTMLElement) => {
+    let t = tilts.get(el);
+    if (!t) {
+      gsap.set(el, { transformPerspective: 900 });
+      t = { rx: gsap.quickTo(el, "rotationX", { duration: 0.5, ease: "power3" }), ry: gsap.quickTo(el, "rotationY", { duration: 0.5, ease: "power3" }) };
+      tilts.set(el, t);
+    }
+    return t;
+  };
+  const stickersOf = (el: HTMLElement) => {
+    let m = stickers.get(el);
+    if (!m) {
+      m = gsap.utils.toArray<HTMLElement>(".stiker", el).map((s) => ({
+        x: gsap.quickTo(s, "x", { duration: 0.9, ease: "power3" }),
+        y: gsap.quickTo(s, "y", { duration: 0.9, ease: "power3" }),
+        depth: Number(s.dataset.depth ?? 20),
+      }));
+      stickers.set(el, m);
+    }
+    return m;
+  };
+
+  const update = () => {
+    frame = 0;
+    const e = last;
+    if (!e) return;
+    const target = e.target instanceof Element ? e.target : null;
+
+    const nextTilt = target?.closest<HTMLElement>("[data-tilt]") ?? null;
+    if (tilted && tilted !== nextTilt) {
+      const t = tiltOf(tilted);
+      t.rx(0);
+      t.ry(0);
+    }
+    tilted = nextTilt;
+    if (nextTilt) {
+      const r = nextTilt.getBoundingClientRect();
+      const t = tiltOf(nextTilt);
+      t.ry(gsap.utils.clamp(-1, 1, (e.clientX - r.left) / r.width * 2 - 1) * 7);
+      t.rx(-gsap.utils.clamp(-1, 1, (e.clientY - r.top) / r.height * 2 - 1) * 7);
+    }
+
+    const nextArea = target?.closest<HTMLElement>("[data-mouse]") ?? null;
+    if (area && area !== nextArea) stickersOf(area).forEach((m) => (m.x(0), m.y(0)));
+    area = nextArea;
+    if (nextArea) {
+      const r = nextArea.getBoundingClientRect();
+      const nx = gsap.utils.clamp(-1, 1, ((e.clientX - r.left) / r.width) * 2 - 1);
+      const ny = gsap.utils.clamp(-1, 1, ((e.clientY - r.top) / r.height) * 2 - 1);
+      stickersOf(nextArea).forEach((m) => (m.x(nx * m.depth), m.y(ny * m.depth)));
+    }
+  };
+
+  const move = (e: PointerEvent) => {
+    if (e.pointerType !== "mouse") return;
+    last = e;
+    if (!frame) frame = requestAnimationFrame(update);
+  };
+  const leave = () => {
+    last = null;
+    if (tilted) {
+      const t = tiltOf(tilted);
+      t.rx(0);
+      t.ry(0);
+      tilted = null;
+    }
+    if (area) stickersOf(area).forEach((m) => (m.x(0), m.y(0)));
+    area = null;
+  };
+
+  document.addEventListener("pointermove", move, { passive: true });
+  document.documentElement.addEventListener("pointerleave", leave);
+  return () => {
+    cancelAnimationFrame(frame);
+    document.removeEventListener("pointermove", move);
+    document.documentElement.removeEventListener("pointerleave", leave);
+  };
 }

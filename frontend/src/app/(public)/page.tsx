@@ -5,14 +5,15 @@ import { AchievementCard } from "@/components/achievement-card";
 import { FunGameCard } from "@/components/fun-game-card";
 import { GalleryCoverflow } from "@/components/gallery-coverflow";
 import { Hero } from "@/components/hero";
-import { JoinMap } from "@/components/join-map";
-import { AthleteCarousel } from "@/components/athlete-carousel";
-import { HeroCard } from "@/components/hero-card";
-import { NewsCard, NewsFeature } from "@/components/news-card";
+import { JoinCard } from "@/components/join-card";
+import { ComicSticker } from "@/components/comic-sticker";
+import { FamilySection } from "@/components/family-section";
+import { NewsLead, NewsPanel } from "@/components/news-card";
 import { ScrollFx } from "@/components/scroll-fx";
 import { describeRegistration, getRegistrationStatus } from "@/lib/registration-status";
 import { loadAthletes } from "@/lib/athletes";
-import { EX_OFFICIO, badgeOf, loadOrganization } from "@/lib/organization";
+import { buildFamily, familyFilters } from "@/lib/family";
+import { EX_OFFICIO, loadOrganization } from "@/lib/organization";
 import { paragraphs } from "@/lib/format";
 import { DEFAULT_INTRO, loadAbout, loadSettings } from "@/lib/site";
 import { dayName, nextSession, timeRange } from "@/lib/schedule";
@@ -21,17 +22,6 @@ import type { Achievement, FunGame, GalleryHighlight, NewsItem, Paged, Registrat
 
 // Satu permintaan jadwal dipakai bersama oleh kartu "Latihan berikutnya" dan daftar jadwal.
 const getSchedules = cache(() => serverGet<Schedule[]>("/schedules"));
-
-const TILE_COLORS = [
-  "bg-merah text-white",
-  "bg-arang text-white",
-  "bg-emas text-arang",
-  "bg-blush text-arang",
-  "bg-arang text-white",
-  "bg-white text-arang",
-  "bg-merah text-white",
-  "bg-blush text-arang",
-];
 
 const GROUP_STYLE: Record<string, string> = {
   "Tim inti": "bg-merah text-white",
@@ -116,7 +106,7 @@ async function AboutVision() {
   return (await loadSettings()).vision || "Visi FABBIS segera diumumkan pengurus.";
 }
 
-/** Tiga berita terbaru: satu utama, dua kartu. Diambil saat halaman diminta, jadi berita baru langsung tampil. */
+/** Tiga berita terbaru: panel besar lalu dua panel kecil. Diambil saat halaman diminta, jadi berita baru langsung tampil. */
 async function LatestNews() {
   let items: NewsItem[];
   try {
@@ -128,12 +118,12 @@ async function LatestNews() {
   if (!first) return <p className="rounded-2xl border-2 border-dashed border-garis p-8 font-semibold">Belum ada berita. Nantikan kabar dari FABBIS.</p>;
   return (
     <>
-      <NewsFeature item={first} />
+      <NewsLead item={first} level={3} />
       {rest.length > 0 && (
-        <ul className="mt-9 grid items-stretch gap-x-7 gap-y-9 md:grid-cols-2">
+        <ul className="mt-9 grid gap-7 md:grid-cols-2">
           {rest.map((n) => (
-            <li key={n.slug}>
-              <NewsCard item={n} level={3} />
+            <li key={n.slug} data-tilt>
+              <NewsPanel item={n} level={3} />
             </li>
           ))}
         </ul>
@@ -168,7 +158,7 @@ async function AchievementTrail() {
           <ul className="relative grid items-start gap-6 border-l-4 border-arang pl-6 sm:grid-cols-2 md:pl-10">
             <span aria-hidden="true" className="absolute top-4 -left-[14px] size-6 rounded-full border-4 border-arang bg-emas" />
             {list.map((a) => (
-              <li key={a.id}>
+              <li key={a.id} data-tilt>
                 <AchievementCard item={a} />
               </li>
             ))}
@@ -256,71 +246,26 @@ async function ScheduleList() {
   );
 }
 
-async function AthletePeriod() {
-  const period = (await loadAthletes())?.period;
+const JOIN_STEPS = ["Isi formulir online", "Hadir di Tour and Exhibition", "Resmi jadi anggota FABBIS"];
+
+async function JoinCardLoaded() {
+  return <JoinCard steps={JOIN_STEPS} period={(await loadRegistration())?.period ?? ""} />;
+}
+
+async function FamilyPeriod() {
+  const [athletes, org] = await Promise.all([loadAthletes(), loadOrganization()]);
+  const period = athletes?.period ?? org?.period;
   return period ? ` ${period}` : null;
 }
 
-async function HomeAthletes() {
-  const list = await loadAthletes();
-  if (!list) return <p className="rounded-2xl border-2 border-dashed border-garis p-8 text-abu">Daftar atlet sedang tidak bisa dimuat.</p>;
-  if (list.data.length === 0) return <p className="rounded-2xl border-2 border-dashed border-garis p-8 font-semibold">Daftar atlet periode ini segera diumumkan.</p>;
-  return <AthleteCarousel athletes={list.data} period={list.period ?? ""} />;
-}
-
-async function BoardPeriod() {
-  const period = (await loadOrganization())?.period;
-  return period ? ` ${period}` : null;
-}
-
-/** Ex-officio sebagai kartu besar, lalu ubin tiap bidang. */
-async function HomeBoard() {
-  const org = await loadOrganization();
-  if (!org) return <p className="rounded-2xl border-2 border-dashed border-garis bg-white/80 p-8 text-abu">Daftar pengurus sedang tidak bisa dimuat.</p>;
-  const exOfficio = org.units.find((u) => u.code === EX_OFFICIO);
-  const bidang = org.units.filter((u) => u.code !== EX_OFFICIO);
-  return (
-    <>
-      {exOfficio && exOfficio.board.length > 0 ? (
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(260px,100%),1fr))] gap-6">
-          {exOfficio.board.map((m, i) => (
-            <div key={`${m.position}-${m.full_name}-${i}`} className={`transition duration-300 hover:-translate-y-1.5 ${i % 2 ? "rotate-[1.5deg]" : "-rotate-[1.5deg]"}`}>
-              <HeroCard name={m.full_name} role={m.position} badge={badgeOf(m.position)} photo={m.photo_url} index={i} period={org.period ?? ""} size="besar" sizes="(max-width: 768px) 100vw, 33vw" />
-            </div>
-          ))}
-        </div>
-      ) : (
-        <p className="max-w-[560px] rounded-2xl border-2 border-dashed border-garis bg-white/80 p-8 font-semibold">Susunan pengurus periode ini segera diumumkan.</p>
-      )}
-
-      {bidang.length > 0 && (
-        <>
-          <h3 className="display mt-24 mb-6 inline-block rounded-lg bg-white px-3 py-1 text-[clamp(40px,5vw,64px)] leading-[0.9]">Bidang</h3>
-          <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(240px,100%),1fr))] gap-3">
-            {bidang.map((u, i) => (
-              <li key={u.code}>
-                <Link
-                  href={`/pengurus/${u.code}`}
-                  className={`flex min-h-[180px] flex-col justify-between gap-6 rounded-2xl p-5.5 shadow-[0_18px_40px_-24px_rgb(40_8_8/0.5)] transition duration-300 hover:-translate-y-1.5 hover:rotate-[-1deg] ${TILE_COLORS[i % TILE_COLORS.length]}`}
-                >
-                  <span className="display text-[clamp(36px,3.6vw,52px)] leading-[0.9]">{u.short_name}</span>
-                  <span className="text-sm font-medium">{u.name !== u.short_name ? u.name : u.main_duty}</span>
-                </Link>
-              </li>
-            ))}
-            {exOfficio && (
-              <li>
-                <Link href={`/pengurus/${EX_OFFICIO}`} className="flex min-h-[180px] flex-col justify-between gap-6 rounded-2xl border-2 border-dashed border-arang/40 bg-white/70 p-5.5 transition duration-300 hover:-translate-y-1.5">
-                  <span className="display text-[clamp(36px,3.6vw,52px)] leading-[0.9]">{exOfficio.short_name}</span>
-                  <span className="text-sm font-medium">{exOfficio.name}</span>
-                </Link>
-              </li>
-            )}
-          </ul>
-        </>
-      )}
-    </>
-  );
+/** Atlet dan pengurus dalam satu deret kartu bersaring; satu orang satu kartu. */
+async function HomeFamily() {
+  const [athletes, org] = await Promise.all([loadAthletes(), loadOrganization()]);
+  if (!athletes && !org) return <p className="rounded-2xl border-2 border-dashed border-garis bg-white/80 p-8 text-abu">Keluarga FABBIS sedang tidak bisa dimuat.</p>;
+  const units = org?.units ?? [];
+  const cards = buildFamily(athletes?.data ?? [], units);
+  if (cards.length === 0) return <p className="rounded-2xl border-2 border-dashed border-garis bg-white/80 p-8 font-semibold">Atlet dan pengurus periode ini segera diumumkan.</p>;
+  return <FamilySection cards={cards} filters={familyFilters(cards, units)} period={athletes?.period ?? org?.period ?? ""} />;
 }
 
 /** Status pendaftaran, atau null bila backend sedang tidak bisa dihubungi. */
@@ -440,28 +385,30 @@ export default function HomePage() {
         }
       />
 
-      <section id="atlet" aria-labelledby="judul-atlet" className="scroll-mt-20 overflow-hidden pt-28 pb-10">
+      <section id="keluarga" aria-labelledby="judul-keluarga" data-mouse className="relative isolate scroll-mt-20 overflow-hidden pt-28 pb-10">
+        <ComicSticker jenis="petir" className="top-6 right-[6%] rotate-12" depth={26} />
+        <ComicSticker jenis="bintang" className="top-10 left-[2%] -rotate-12" depth={-24} />
         <div className="wrap">
-          <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
-            <SectionTitle id="judul-atlet">
-              Atlet
-              <Suspense fallback={null}>
-                <AthletePeriod />
-              </Suspense>
-            </SectionTitle>
-            <Link href="/atlet" className="py-2 font-semibold underline decoration-merah decoration-2 underline-offset-[6px] transition-[text-underline-offset] hover:underline-offset-[10px]">
-              Semua atlet
-            </Link>
-          </div>
+          <SectionTitle id="judul-keluarga">
+            FABBIS
+            <Suspense fallback={null}>
+              <FamilyPeriod />
+            </Suspense>
+          </SectionTitle>
           <div className="mt-6">
-            <Suspense fallback={<div aria-busy="true" aria-label="Memuat atlet" className="h-[420px] animate-pulse rounded-[20px] bg-foto-muda motion-reduce:animate-none" />}>
-              <HomeAthletes />
+            <Suspense fallback={<div aria-busy="true" aria-label="Memuat keluarga FABBIS" className="h-[420px] animate-pulse rounded-[20px] bg-foto-muda motion-reduce:animate-none" />}>
+              <HomeFamily />
             </Suspense>
           </div>
         </div>
       </section>
 
-      <section id="prestasi" aria-labelledby="judul-prestasi" className="scroll-mt-20 overflow-x-clip bg-blush py-28">
+      <section id="prestasi" aria-labelledby="judul-prestasi" data-mouse className="relative isolate scroll-mt-20 overflow-clip bg-emas py-28">
+        {/* Panggung juara: sinar komik berputar pelan, titik halftone merah di tepi. */}
+        <div aria-hidden="true" className="sinar absolute top-1/2 left-1/2 -z-10 size-[220vmax] -translate-x-1/2 -translate-y-1/2 bg-[repeating-conic-gradient(#ffd23f_0deg_9deg,#f2b705_9deg_18deg)]" />
+        <div aria-hidden="true" className="halftone absolute inset-0 -z-10 [--ht:rgb(209_7_0/0.35)] [mask-image:radial-gradient(ellipse_at_center,transparent_45%,#000_95%)]" />
+        <ComicSticker jenis="pow" kata="JUARA!" terang className="top-6 right-[4%] -rotate-6" depth={24} />
+        <ComicSticker jenis="petir" className="bottom-10 left-[3%] rotate-12" depth={-28} />
         <div className="wrap">
           <div className="mb-12 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
             <SectionTitle id="judul-prestasi">Jejak prestasi</SectionTitle>
@@ -475,7 +422,9 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="galeri" aria-labelledby="judul-galeri" className="flex min-h-svh scroll-mt-20 flex-col justify-center overflow-hidden bg-arang-2 py-16 text-white">
+      <section id="galeri" aria-labelledby="judul-galeri" data-mouse className="relative isolate flex min-h-svh scroll-mt-20 flex-col justify-center overflow-hidden bg-arang-2 py-16 text-white">
+        <ComicSticker jenis="titik" terang className="top-8 -left-6" depth={-20} />
+        <ComicSticker jenis="petir" className="right-[5%] bottom-8 -rotate-12" depth={26} />
         <div className="wrap">
           <div className="mb-10 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
             <SectionTitle id="judul-galeri" light dir={-1}>Galeri</SectionTitle>
@@ -489,7 +438,9 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="berita" aria-labelledby="judul-berita" className="scroll-mt-20 overflow-hidden bg-white py-28">
+      <section id="berita" aria-labelledby="judul-berita" data-mouse className="relative isolate scroll-mt-20 overflow-clip bg-white py-28">
+        <ComicSticker jenis="pow" kata="BARU!" className="top-6 right-[3%] rotate-3" depth={22} />
+        <ComicSticker jenis="titik" className="bottom-12 -left-7" depth={-18} />
         <div className="wrap">
           <div className="mb-10 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
             <SectionTitle id="judul-berita" dir={-1}>News</SectionTitle>
@@ -497,16 +448,17 @@ export default function HomePage() {
               Semua berita
             </Link>
           </div>
-          <Suspense fallback={<div aria-busy="true" aria-label="Memuat berita" className="aspect-[16/8] min-h-[420px] animate-pulse rounded-[20px] bg-foto-muda motion-reduce:animate-none" />}>
+          <Suspense fallback={<div aria-busy="true" aria-label="Memuat berita" className="h-[420px] animate-pulse rounded-[20px] bg-foto-muda motion-reduce:animate-none" />}>
             <LatestNews />
           </Suspense>
         </div>
       </section>
 
-      <section id="main-bareng" aria-labelledby="judul-main-bareng" className="scroll-mt-20 overflow-hidden bg-arang text-white">
+      <section id="main-bareng" aria-labelledby="judul-main-bareng" data-mouse className="relative isolate scroll-mt-20 overflow-hidden bg-arang text-white">
+        <ComicSticker jenis="bintang" className="top-8 right-[5%] rotate-6" depth={26} />
+        <ComicSticker jenis="pow" kata="AYO!" className="bottom-8 left-[2%] -rotate-6" depth={-22} />
         <div className="wrap py-28">
           <SectionTitle id="judul-main-bareng" light>Main bareng</SectionTitle>
-          <p className="mt-4 max-w-[60ch] text-[18px] text-[#e9dcda]">Latihan rutin untuk anggota, fun game untuk siapa saja, dan wasit untuk acaramu.</p>
 
           <div id="jadwal" className="mt-14 scroll-mt-24">
             <h3 className="display text-[clamp(36px,4.4vw,56px)] leading-none">Jadwal latihan</h3>
@@ -550,24 +502,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="pengurus" aria-labelledby="judul-pengurus" className="scroll-mt-20 overflow-hidden py-28">
-        <div className="wrap">
-          <div className="mb-10 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
-            <SectionTitle id="judul-pengurus">
-              Pengurus
-              <Suspense fallback={null}>
-                <BoardPeriod />
-              </Suspense>
-            </SectionTitle>
-            <Link href={`/pengurus/${EX_OFFICIO}`} className="rounded-md bg-white/80 px-3 py-2 font-semibold underline decoration-merah decoration-2 underline-offset-[6px]">
-              Lihat Ex-officio
-            </Link>
-          </div>
-          <Suspense fallback={<div aria-busy="true" aria-label="Memuat pengurus" className="h-[420px] animate-pulse rounded-[20px] bg-foto-muda motion-reduce:animate-none" />}>
-            <HomeBoard />
-          </Suspense>
-        </div>
-      </section>
       <section id="daftar" aria-labelledby="judul-daftar" className="relative scroll-mt-20 overflow-hidden border-y-[6px] border-arang bg-merah text-white">
         <div aria-hidden="true" className="halftone absolute inset-0 [--ht:rgb(0_0_0/0.22)] [mask-image:linear-gradient(115deg,#000,transparent_65%)]" />
         <div className="wrap relative py-24">
@@ -590,7 +524,9 @@ export default function HomePage() {
             </div>
           </div>
           <div className="mt-12">
-            <JoinMap steps={["Isi formulir online", "Hadir di Tour and Exhibition", "Resmi jadi anggota FABBIS"]} />
+            <Suspense fallback={<JoinCard steps={JOIN_STEPS} period="" />}>
+              <JoinCardLoaded />
+            </Suspense>
           </div>
         </div>
       </section>

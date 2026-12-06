@@ -67,12 +67,16 @@ async fn komentar_langsung_tampil_dan_bisa_disembunyikan(db: PgPool) {
     )
     .await;
 
-    // Langsung tampil tanpa menunggu persetujuan.
+    // Langsung tampil tanpa menunggu persetujuan, dan terhitung di daftar berita.
     assert_eq!(
         app.get(&path, None).await.body["data"]
             .as_array()
             .unwrap()
             .len(),
+        2
+    );
+    assert_eq!(
+        app.get("/api/news", None).await.body["data"][0]["comment_count"],
         2
     );
 
@@ -106,6 +110,10 @@ async fn komentar_langsung_tampil_dan_bisa_disembunyikan(db: PgPool) {
     assert!(res.body["reviewed_at"].is_string());
 
     // Publik: hanya yang tidak disembunyikan, tanpa status atau data lain.
+    assert_eq!(
+        app.get("/api/news", None).await.body["data"][0]["comment_count"],
+        1
+    );
     let res = app.get(&path, None).await;
     let data = res.body["data"].as_array().unwrap();
     assert_eq!(data.len(), 1);

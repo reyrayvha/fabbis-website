@@ -9,16 +9,15 @@ import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 /** Menu menggulir ke bagian Beranda. `paths`: halaman lengkap yang membuat menu itu menyala. */
 const NAV = [
   { id: "tentang", label: "Tentang", paths: ["/tentang"] },
-  { id: "atlet", label: "Atlet", paths: ["/atlet"] },
+  { id: "keluarga", label: "Keluarga", paths: ["/atlet", "/pengurus", "/alumni"] },
   { id: "prestasi", label: "Prestasi", paths: ["/prestasi"] },
   { id: "berita", label: "News", paths: ["/berita"] },
   { id: "main-bareng", label: "Main bareng", paths: ["/fun-game", "/wasit"] },
-  { id: "pengurus", label: "Pengurus", paths: ["/pengurus", "/alumni"] },
   { id: "daftar", label: "Gabung", paths: ["/daftar"] },
 ];
 
 /** Bagian Beranda yang dipantau, urut dari atas. Galeri tidak punya menu, jadi tidak menyalakan apa pun. */
-const SPY = ["tentang", "atlet", "prestasi", "galeri", "berita", "main-bareng", "pengurus", "daftar"];
+const SPY = ["tentang", "keluarga", "prestasi", "galeri", "berita", "main-bareng", "daftar"];
 
 const linkClass =
   "bg-[linear-gradient(var(--color-merah),var(--color-merah))] bg-[length:0_3px] bg-left-bottom bg-no-repeat py-2.5 text-[15px] font-semibold whitespace-nowrap transition-[background-size] duration-300 hover:bg-[length:100%_3px] aria-[current=location]:bg-[length:100%_3px] aria-[current=page]:bg-[length:100%_3px]";

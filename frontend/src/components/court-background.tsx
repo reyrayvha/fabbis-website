@@ -2,7 +2,6 @@
 
 import { useRef } from "react";
 import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
-import { BouncingBall } from "./bouncing-ball";
 import { CourtLines } from "./court-lines";
 
 /**
@@ -35,13 +34,12 @@ export function CourtBackground() {
   );
 
   return (
-    <div ref={root} aria-hidden="true" className="kayu pointer-events-none fixed inset-0 -z-10 overflow-hidden [--bola:clamp(110px,18vw,210px)]">
+    <div ref={root} aria-hidden="true" className="kayu pointer-events-none fixed inset-0 -z-10 overflow-hidden">
       <div className="lapangan absolute inset-[-8%] flex items-center justify-center">
         <CourtLines className="h-full w-full" />
       </div>
       {/* Lapisan terang supaya kayu tidak terlalu ramai di belakang teks. */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgb(255_250_242/0.55),rgb(255_250_242/0.25))]" />
-      <BouncingBall />
     </div>
   );
 }

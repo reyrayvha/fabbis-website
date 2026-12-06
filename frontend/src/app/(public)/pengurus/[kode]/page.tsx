@@ -4,7 +4,9 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { HeroCard } from "@/components/hero-card";
 import { ScrollFx } from "@/components/scroll-fx";
-import { UNIT_CODES, badgeOf, isLead, loadOrganization, loadUnit } from "@/lib/organization";
+import { loadAthletes } from "@/lib/athletes";
+import { buildFamily } from "@/lib/family";
+import { UNIT_CODES, loadOrganization, loadUnit } from "@/lib/organization";
 
 export function generateStaticParams() {
   return Object.keys(UNIT_CODES).map((kode) => ({ kode }));
@@ -42,8 +44,8 @@ function Unavailable() {
     <section className="wrap py-24">
       <h1 className="display text-[clamp(48px,8vw,96px)] leading-[0.9]">Bidang sedang tidak bisa dimuat</h1>
       <p className="mt-4 max-w-[40ch] text-abu">Coba muat ulang halaman sebentar lagi.</p>
-      <Link href="/#pengurus" className="mt-6 inline-block font-semibold text-merah underline">
-        Kembali ke daftar pengurus
+      <Link href="/#keluarga" className="mt-6 inline-block font-semibold text-merah underline">
+        Kembali ke keluarga FABBIS
       </Link>
     </section>
   );
@@ -56,8 +58,13 @@ async function BidangContent({ params }: { params: PageProps<"/pengurus/[kode]">
   if (page === null) return <Unavailable />;
 
   const { unit, period } = page;
-  const leads = unit.board.filter(isLead);
-  const members = unit.board.filter((p) => !isLead(p));
+  // Seperti halaman Atlet: satu kisi kartu, urut jabatan; pengurus yang juga atlet ikut menampilkan posisinya.
+  const athletes = (await loadAthletes())?.data ?? [];
+  const cards = buildFamily(
+    athletes.filter((a) => unit.board.some((p) => p.member_id === a.id)),
+    [unit],
+    false,
+  );
   const others = ((await loadOrganization())?.units ?? []).filter((u) => u.code !== unit.code);
   const showFullName = unit.name.trim().toLowerCase() !== unit.short_name.trim().toLowerCase();
 
@@ -65,8 +72,8 @@ async function BidangContent({ params }: { params: PageProps<"/pengurus/[kode]">
     <>
       <section aria-labelledby="judul-bidang" className="overflow-hidden bg-merah text-white">
         <div className="wrap pt-12 pb-18">
-          <Link href="/#pengurus" className="inline-block py-2.5 font-semibold underline decoration-emas decoration-2 underline-offset-[6px]">
-            Semua pengurus
+          <Link href="/#keluarga" className="inline-block py-2.5 font-semibold underline decoration-emas decoration-2 underline-offset-[6px]">
+            Keluarga FABBIS
           </Link>
           <h1 id="judul-bidang" data-fx="slide" className="display mt-8 text-[clamp(64px,16vw,240px)] leading-[0.8] whitespace-nowrap">
             {unit.short_name}
@@ -96,30 +103,15 @@ async function BidangContent({ params }: { params: PageProps<"/pengurus/[kode]">
         </section>
       )}
 
-      {leads.length > 0 && (
-        <section aria-labelledby="judul-pimpinan" className="wrap pt-24">
-          <h2 id="judul-pimpinan" className="display mb-8 inline-block rounded-lg bg-white px-3 py-1 text-[clamp(48px,6vw,88px)] leading-[0.9]">
-            Pimpinan
+      {cards.length > 0 && (
+        <section aria-labelledby="judul-orang" className="wrap pt-24">
+          <h2 id="judul-orang" className="display mb-8 inline-block rounded-lg bg-white px-3 py-1 text-[clamp(48px,6vw,88px)] leading-[0.9]">
+            Tim {unit.short_name}
           </h2>
-          <div className="grid max-w-[900px] grid-cols-[repeat(auto-fit,minmax(min(280px,100%),1fr))] gap-6">
-            {leads.map((m, i) => (
-              <div key={`${m.position}-${m.full_name}-${i}`} data-fx="parallax" data-speed={0.05 * (i + 1)} className={`transition duration-300 hover:-translate-y-1.5 ${i % 2 ? "rotate-[1.5deg]" : "-rotate-[1.5deg]"}`}>
-                <HeroCard name={m.full_name} role={m.position} badge={badgeOf(m.position)} photo={m.photo_url} index={i} period={period ?? ""} size="besar" sizes="(max-width: 768px) 100vw, 33vw" />
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {members.length > 0 && (
-        <section aria-labelledby="judul-anggota" className="wrap pt-24">
-          <h2 id="judul-anggota" className="display mb-8 inline-block rounded-lg bg-white px-3 py-1 text-[clamp(48px,6vw,88px)] leading-[0.9]">
-            Anggota bidang
-          </h2>
-          <ul data-fx="stagger" className="grid grid-cols-[repeat(auto-fill,minmax(min(190px,100%),1fr))] gap-5">
-            {members.map((m, i) => (
-              <li key={`${m.full_name}-${i}`} className="transition duration-300 hover:-translate-y-1.5 hover:-rotate-[1.5deg]">
-                <HeroCard name={m.full_name} role={m.position} photo={m.photo_url} index={i} size="kecil" period={unit.short_name} sizes="(max-width: 768px) 50vw, 20vw" />
+          <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(230px,100%),1fr))] gap-6">
+            {cards.map((c, i) => (
+              <li key={c.id} data-tilt>
+                <HeroCard name={c.name} role={c.role} badge={c.badge} sub={c.sub} photo={c.photo} number={c.number} index={i} period={period ?? ""} sizes="(max-width: 768px) 50vw, 25vw" />
               </li>
             ))}
           </ul>

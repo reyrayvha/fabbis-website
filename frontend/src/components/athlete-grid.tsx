@@ -1,14 +1,14 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
-import { Flip, gsap, useGSAP } from "@/lib/gsap";
+import { Flip, gsap } from "@/lib/gsap";
 import { POSITION_LABEL, type Athlete, type Position } from "@/lib/types";
 import { HeroCard } from "./hero-card";
 
 type Filter = "semua" | Position;
 const FILTERS: Filter[] = ["semua", "PG", "SG", "SF", "PF", "C"];
 
-/** Grid atlet: filter posisi dengan animasi Flip, kartu miring mengikuti kursor. */
+/** Grid atlet: filter posisi dengan animasi Flip. Kartu miring mengikuti kursor lewat data-tilt (ScrollFx). */
 export function AthleteGrid({ athletes, period }: { athletes: Athlete[]; period: string }) {
   const root = useRef<HTMLDivElement>(null);
   const flipState = useRef<Flip.FlipState | null>(null);
@@ -35,35 +35,6 @@ export function AthleteGrid({ athletes, period }: { athletes: Athlete[]; period:
     });
   }, [filter]);
 
-  // Kartu sedikit miring mengikuti posisi kursor.
-  useGSAP(
-    (_, contextSafe) => {
-      if (!contextSafe || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      const cards = gsap.utils.toArray<HTMLElement>("[data-tilt]");
-      const cleanups = cards.map((card) => {
-        const rx = gsap.quickTo(card, "rotationX", { duration: 0.4, ease: "power3" });
-        const ry = gsap.quickTo(card, "rotationY", { duration: 0.4, ease: "power3" });
-        const move = contextSafe((e: PointerEvent) => {
-          const r = card.getBoundingClientRect();
-          ry(((e.clientX - r.left) / r.width - 0.5) * 14);
-          rx(-((e.clientY - r.top) / r.height - 0.5) * 14);
-        });
-        const leave = contextSafe(() => {
-          rx(0);
-          ry(0);
-        });
-        card.addEventListener("pointermove", move);
-        card.addEventListener("pointerleave", leave);
-        return () => {
-          card.removeEventListener("pointermove", move);
-          card.removeEventListener("pointerleave", leave);
-        };
-      });
-      return () => cleanups.forEach((c) => c());
-    },
-    { scope: root },
-  );
-
   const shown = athletes.filter((a) => filter === "semua" || a.position === filter);
 
   return (
@@ -84,7 +55,7 @@ export function AthleteGrid({ athletes, period }: { athletes: Athlete[]; period:
       <p className="mt-10 text-[15px] text-white/80" aria-live="polite">
         {shown.length} atlet ditampilkan.
       </p>
-      <ul className="mt-5 grid grid-cols-[repeat(auto-fill,minmax(min(230px,100%),1fr))] gap-6 [perspective:900px]">
+      <ul className="mt-5 grid grid-cols-[repeat(auto-fill,minmax(min(230px,100%),1fr))] gap-6">
         {athletes.map((a, i) => {
           const hidden = !(filter === "semua" || a.position === filter);
           return (

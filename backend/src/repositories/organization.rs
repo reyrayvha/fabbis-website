@@ -129,10 +129,11 @@ pub async fn delete_position(db: &PgPool, id: i64) -> sqlx::Result<bool> {
 
 // ---------- Susunan pengurus ----------
 
-/// Satu pengurus untuk publik: hanya nama, foto, dan jabatan.
+/// Satu pengurus untuk publik: id anggota (untuk menyatukan kartu dengan atlet), nama, foto, dan jabatan.
 #[derive(Debug, sqlx::FromRow)]
 pub struct PublicBoardRow {
     pub unit_id: i64,
+    pub member_id: i64,
     pub full_name: String,
     pub photo_url: Option<String>,
     pub position: String,
@@ -168,7 +169,7 @@ pub async fn public_board(
     unit_id: Option<i64>,
 ) -> sqlx::Result<Vec<PublicBoardRow>> {
     sqlx::query_as(concat!(
-        "SELECT p.unit_id, mb.full_name,",
+        "SELECT p.unit_id, mb.id AS member_id, mb.full_name,",
         photo_url!(),
         ", p.name AS position",
         board_from!(),

@@ -20,7 +20,10 @@ type HeroCardProps = {
 };
 
 const NAME_SIZE = { besar: "text-[clamp(30px,3.4vw,44px)]", sedang: "text-[28px]", kecil: "text-[22px]" };
-const BADGE_SIZE = { besar: "size-[86px] text-[24px]", sedang: "size-[72px] text-[20px]", kecil: "size-[58px] text-[16px]" };
+const BADGE_SIZE = { besar: "size-[86px]", sedang: "size-[72px]", kecil: "size-[58px]" };
+const BADGE_TEXT = { besar: "text-[24px]", sedang: "text-[20px]", kecil: "text-[16px]" };
+/** Teks panjang seperti "Sekretaris" diperkecil supaya muat di ledakan. */
+const BADGE_TEXT_LONG = { besar: "text-[15px]", sedang: "text-[12.5px]", kecil: "text-[10px]" };
 
 /**
  * Kartu foto bergaya komik pahlawan: panel bergaris tebal, titik halftone merah di foto,
@@ -40,7 +43,7 @@ export function HeroCard({ name, role, badge, sub, photo, number, index = 0, per
         {badge && (
           <span
             aria-hidden="true"
-            className={`ledakan display absolute top-2 right-2 grid place-items-center leading-none ${BADGE_SIZE[size]} ${merah ? "bg-emas text-arang" : "bg-merah text-white"}`}
+            className={`ledakan display absolute top-2 right-2 grid place-items-center leading-none ${BADGE_SIZE[size]} ${badge.length > 6 ? BADGE_TEXT_LONG[size] : BADGE_TEXT[size]} ${merah ? "bg-emas text-arang" : "bg-merah text-white"}`}
           >
             {badge}
           </span>

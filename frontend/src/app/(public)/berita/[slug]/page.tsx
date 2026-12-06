@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense, cache } from "react";
-import { NewsMeta } from "@/components/news-card";
+import { NewsCaption } from "@/components/news-card";
 import { CommentsSkeleton, NewsComments } from "@/components/news-comments";
 import { Photo } from "@/components/photo";
 import { ShareButtons } from "@/components/share-buttons";
@@ -60,27 +60,30 @@ async function Article({ params }: { params: PageProps<"/berita/[slug]">["params
 
   return (
     <article>
-      <header className="wrap pt-14 pb-10">
-        <Link href="/berita" className="inline-block rounded-md bg-white/80 px-2 py-1 text-[15px] font-semibold hover:underline">
+      <header className="wrap pt-12 pb-10">
+        <Link href="/berita" className="inline-block rounded-md bg-white/85 px-2 py-1 text-[15px] font-semibold hover:underline">
           ← Semua berita
         </Link>
         <div className="mt-8 max-w-[1100px]">
-          <div className="[&_time]:rounded-md [&_time]:bg-white/80 [&_time]:px-2 [&_time]:py-0.5">
-            <NewsMeta item={news} />
-          </div>
-          <h1 className="display mt-5 text-[clamp(44px,7vw,104px)] leading-[0.88] text-balance">{news.title}</h1>
+          <NewsCaption item={news} />
+          <h1 className="display mt-5 text-[clamp(44px,7vw,100px)] leading-[0.88] text-balance">{news.title}</h1>
         </div>
       </header>
 
       <div className="rounded-t-[32px] bg-white">
         <div className="wrap pt-10 pb-28">
           {news.cover_url && (
-            <Photo src={news.cover_url} alt={`Foto sampul berita ${news.title}`} label="" className="aspect-[16/9] max-h-[70vh] w-full rounded-[20px]" sizes="(max-width: 1440px) 100vw, 1312px" />
+            <div className="komik blok mx-auto max-w-[1100px] overflow-hidden">
+              <Photo src={news.cover_url} alt={`Foto sampul berita ${news.title}`} label="" className="aspect-[16/9] max-h-[70vh] w-full" sizes="(max-width: 1200px) 100vw, 1100px" />
+            </div>
           )}
           <div className="mx-auto mt-12 max-w-[68ch]">
             <div className="space-y-6 text-[18px] leading-[1.75]">
               {paragraphs(news.body).map((p, i) => (
-                <p key={i} className="whitespace-pre-line">
+                <p
+                  key={i}
+                  className={`whitespace-pre-line ${i === 0 ? "first-letter:float-left first-letter:mt-1.5 first-letter:mr-2.5 first-letter:font-[family-name:var(--font-display)] first-letter:text-[74px] first-letter:leading-[0.75] first-letter:text-merah" : ""}`}
+                >
                   {p}
                 </p>
               ))}

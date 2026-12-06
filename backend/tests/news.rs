@@ -66,6 +66,12 @@ async fn draf_tidak_tampil_publik_sampai_diterbitkan(db: PgPool) {
     assert_eq!(list.body["total"], 1);
     assert_eq!(list.body["data"][0]["type"], "sparring");
     assert!(list.body["data"][0].get("body").is_none());
+    // Cuplikan: baris baru dirapikan jadi satu spasi; belum ada komentar.
+    assert_eq!(
+        list.body["data"][0]["excerpt"],
+        "Paragraf satu. Paragraf dua."
+    );
+    assert_eq!(list.body["data"][0]["comment_count"], 0);
     let detail = app.get("/api/news/sparring-vs-kampus-contoh", None).await;
     assert_eq!(detail.status, StatusCode::OK);
     assert_eq!(detail.body["body"], "Paragraf satu.\n\nParagraf dua.");
