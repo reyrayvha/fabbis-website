@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { NewsFeature } from "@/components/news-card";
-import { NewsFilter, NewsGrid } from "@/components/news-list";
+import { NewsLead, NewsPanels } from "@/components/news-card";
+import { NewsFilter } from "@/components/news-list";
 import { ScrollFx } from "@/components/scroll-fx";
 import { NEWS_FILTERS, newsHref } from "@/lib/news-links";
 import { serverGet } from "@/lib/server-api";
@@ -65,8 +65,8 @@ async function NewsResults({ searchParams }: { searchParams: PageProps<"/berita"
   const items = result?.data ?? [];
   const total = result?.total ?? 0;
   const pages = Math.max(1, Math.ceil(total / PER_PAGE));
-  // Berita terbaru tampil besar hanya di halaman pertama tanpa filter.
-  const [featured, rest] = page === 1 && !type && items.length > 0 ? [items[0], items.slice(1)] : [null, items];
+  // Berita terbaru jadi panel besar hanya di halaman pertama tanpa saringan.
+  const [lead, rest] = page === 1 && !type && items.length > 0 ? [items[0], items.slice(1)] : [null, items];
 
   if (total === 0) {
     return (
@@ -95,15 +95,17 @@ async function NewsResults({ searchParams }: { searchParams: PageProps<"/berita"
 
   return (
     <>
-      {featured && <NewsFeature item={featured} />}
-      <div className={featured ? "mt-12" : ""}>
-        <NewsFilter active={type} />
-        {rest.length > 0 && (
-          <div className="mt-6">
-            <NewsGrid items={rest} />
-          </div>
-        )}
-      </div>
+      {lead && (
+        <div className="mb-12">
+          <NewsLead item={lead} />
+        </div>
+      )}
+      <NewsFilter active={type} />
+      {rest.length > 0 && (
+        <div className="mt-6">
+          <NewsPanels items={rest} />
+        </div>
+      )}
       {pages > 1 && (
         <nav aria-label="Halaman berita" className="mt-12 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
           {page > 1 ? (
@@ -132,11 +134,10 @@ async function NewsResults({ searchParams }: { searchParams: PageProps<"/berita"
 function NewsSkeleton() {
   return (
     <div aria-busy="true" aria-label="Memuat berita">
-      <div className="aspect-[16/8] min-h-[420px] animate-pulse rounded-[20px] bg-foto-muda motion-reduce:animate-none" />
-      <div className="mt-12 grid grid-cols-[repeat(auto-fit,minmax(min(420px,100%),1fr))] gap-4">
-        {[0, 1].map((i) => (
-          <div key={i} className="aspect-[4/3] animate-pulse rounded-2xl bg-foto-muda motion-reduce:animate-none" />
-        ))}
+      <div className="h-[400px] animate-pulse rounded-[14px] bg-foto-muda motion-reduce:animate-none" />
+      <div className="mt-12 grid gap-7 md:grid-cols-3">
+        <div className="h-72 animate-pulse rounded-[14px] bg-foto-muda motion-reduce:animate-none md:col-span-2" />
+        <div className="h-72 animate-pulse rounded-[14px] bg-foto-muda motion-reduce:animate-none" />
       </div>
     </div>
   );

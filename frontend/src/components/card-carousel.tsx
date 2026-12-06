@@ -3,15 +3,15 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { Draggable, gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
-import { POSITION_LABEL, type Athlete } from "@/lib/types";
+import type { FamilyCard } from "@/lib/family";
 import { HeroCard } from "./hero-card";
 
 /**
- * Deret kartu komik atlet yang bisa digeser: seret (mouse) atau swipe (sentuh), dengan inersia,
+ * Deret kartu komik (atlet dan pengurus) yang bisa digeser: seret (mouse) atau swipe (sentuh), dengan inersia,
  * berhenti tepat di kartu. Kartu miring mengikuti kecepatan geser. Tombol panah dan keyboard juga bisa.
  * Tanpa JS: deret biasa yang bisa digulir mendatar.
  */
-export function AthleteCarousel({ athletes, period }: { athletes: Athlete[]; period: string }) {
+export function CardCarousel({ cards: people, period, more }: { cards: FamilyCard[]; period: string; more: { href: string; label: string } }) {
   const root = useRef<HTMLDivElement>(null);
   const goRef = useRef<((i: number) => void) | null>(null);
   // Indeks aktif juga disimpan di ref supaya klik beruntun memakai nilai terbaru, bukan nilai render sebelumnya.
@@ -22,7 +22,7 @@ export function AthleteCarousel({ athletes, period }: { athletes: Athlete[]; per
     setActiveState(i);
   };
   const [ready, setReady] = useState(false);
-  const [count, setCount] = useState(athletes.length);
+  const [count, setCount] = useState(people.length);
 
   useGSAP(
     () => {
@@ -122,7 +122,7 @@ export function AthleteCarousel({ athletes, period }: { athletes: Athlete[]; per
         tabIndex={0}
         role="region"
         aria-roledescription="deret geser"
-        aria-label="Kartu atlet. Gunakan panah kiri dan kanan untuk menggeser."
+        aria-label="Kartu keluarga FABBIS. Gunakan panah kiri dan kanan untuk menggeser."
         onKeyDown={(e) => {
           if (e.key === "ArrowRight") {
             e.preventDefault();
@@ -135,9 +135,9 @@ export function AthleteCarousel({ athletes, period }: { athletes: Athlete[]; per
         }}
       >
         <ul className="car-track flex w-max gap-6 select-none">
-          {athletes.map((a, i) => (
-            <li key={a.id} className="car-card w-[clamp(220px,24vw,270px)] shrink-0">
-              <HeroCard name={a.full_name} role={POSITION_LABEL[a.position]} badge={a.position} sub={a.major} photo={a.photo_url} number={a.jersey_number} index={i} period={period} sizes="270px" />
+          {people.map((c, i) => (
+            <li key={c.id} className="car-card w-[clamp(220px,24vw,270px)] shrink-0">
+              <HeroCard name={c.name} role={c.role} badge={c.badge} sub={c.sub} photo={c.photo} number={c.number} index={i} period={period} sizes="270px" />
             </li>
           ))}
         </ul>
@@ -145,18 +145,15 @@ export function AthleteCarousel({ athletes, period }: { athletes: Athlete[]; per
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-2">
-          <button type="button" onClick={() => step(-1)} disabled={active === 0} aria-label="Atlet sebelumnya" className="komik blok grid size-12 place-items-center !rounded-full font-bold transition hover:-translate-y-0.5 disabled:opacity-40">
+          <button type="button" onClick={() => step(-1)} disabled={active === 0} aria-label="Kartu sebelumnya" className="komik blok grid size-12 place-items-center !rounded-full font-bold transition hover:-translate-y-0.5 disabled:opacity-40">
             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18"><path d="M11 3 5 9l6 6" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </button>
-          <button type="button" onClick={() => step(1)} disabled={active >= count - 1} aria-label="Atlet berikutnya" className="grid size-12 place-items-center rounded-full border-4 border-arang bg-merah text-white shadow-[8px_8px_0_var(--color-arang)] transition hover:-translate-y-0.5 disabled:opacity-40">
+          <button type="button" onClick={() => step(1)} disabled={active >= count - 1} aria-label="Kartu berikutnya" className="grid size-12 place-items-center rounded-full border-4 border-arang bg-merah text-white shadow-[8px_8px_0_var(--color-arang)] transition hover:-translate-y-0.5 disabled:opacity-40">
             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18"><path d="m7 3 6 6-6 6" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </button>
-          <span aria-hidden="true" className="ml-2 rounded-md bg-white/85 px-2.5 py-1 text-[15px] font-semibold">
-            Geser kartunya
-          </span>
         </div>
-        <Link href="/atlet" className="komik blok inline-flex min-h-12 items-center px-5 font-bold transition hover:-translate-y-0.5 hover:bg-emas">
-          Lihat semua atlet
+        <Link href={more.href} className="komik blok inline-flex min-h-12 items-center px-5 font-bold transition hover:-translate-y-0.5 hover:bg-emas">
+          {more.label}
         </Link>
       </div>
     </div>

@@ -150,10 +150,14 @@ export type NewsItem = {
   activity_status: ActivityStatus | null;
   published_at: string;
   cover_url: string | null;
+  /** Cuplikan isi (paling banyak 280 karakter). */
+  excerpt: string;
+  /** Jumlah komentar yang tampil. */
+  comment_count: number;
 };
 
 /** GET /news/{slug} */
-export type NewsDetail = NewsItem & { body: string; updated_at: string };
+export type NewsDetail = Omit<NewsItem, "excerpt" | "comment_count"> & { body: string; updated_at: string };
 
 /** Tingkat kejuaraan. */
 export type AchievementLevel = "kampus" | "kota" | "provinsi" | "nasional" | "internasional";
@@ -365,6 +369,8 @@ export type ScheduleInput = {
 
 /** Satu pengurus di halaman publik: hanya nama, foto, dan jabatan. */
 export type BoardPerson = {
+  /** Sama dengan `id` atlet, untuk menyatukan orang yang atlet sekaligus pengurus. */
+  member_id: number;
   full_name: string;
   photo_url: string | null;
   position: string;

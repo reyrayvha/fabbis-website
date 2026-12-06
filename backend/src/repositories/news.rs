@@ -65,6 +65,10 @@ pub struct PublicNewsItem {
     #[serde(with = "time::serde::rfc3339")]
     pub published_at: OffsetDateTime,
     pub cover_url: Option<String>,
+    /// Cuplikan isi untuk kartu berita: spasi dan baris baru dirapikan, paling banyak 280 karakter.
+    pub excerpt: String,
+    /// Jumlah komentar yang tampil (disetujui).
+    pub comment_count: i64,
 }
 
 #[derive(Debug, Serialize, sqlx::FromRow)]
@@ -97,6 +101,8 @@ pub async fn list_public(
     let items = sqlx::query_as::<_, PublicNewsItem>(concat!(
         "SELECT n.slug, n.title, n.type, n.activity_status, n.published_at,",
         cover_url!(),
+        ", left(btrim(regexp_replace(n.body, '\\s+', ' ', 'g')), 280) AS excerpt,
+         (SELECT count(*) FROM comments c WHERE c.news_id = n.id AND c.status = 'disetujui') AS comment_count",
         cover_join!(),
         public_where!(),
         "ORDER BY n.published_at DESC, n.id DESC LIMIT $3 OFFSET $4"

@@ -103,7 +103,7 @@ async function Results({ searchParams }: { searchParams: SP }) {
       {items.length > 0 && (
         <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(300px,100%),1fr))] items-start gap-6">
           {items.map((a) => (
-            <li key={a.id}>
+            <li key={a.id} data-tilt>
               <AchievementCard item={a} full />
             </li>
           ))}

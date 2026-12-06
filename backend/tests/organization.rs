@@ -253,7 +253,7 @@ async fn susunan_pengurus_per_periode(db: PgPool) {
     assert_eq!(assign(anggota, 999_999).await.status, StatusCode::NOT_FOUND);
     assert_eq!(assign(999_999, ani).await.status, StatusCode::NOT_FOUND);
 
-    // Publik: urut jabatan lalu nama, hanya nama, foto, jabatan.
+    // Publik: urut jabatan lalu nama, hanya id anggota, nama, foto, jabatan.
     let res = app.get("/api/organization/pao", None).await;
     assert_eq!(res.body["period"], "2027");
     let board_pao = res.body["unit"]["board"].as_array().unwrap();
@@ -275,7 +275,8 @@ async fn susunan_pengurus_per_periode(db: PgPool) {
         ]
     );
     let keys: Vec<&String> = board_pao[0].as_object().unwrap().keys().collect();
-    assert_eq!(keys, ["full_name", "photo_url", "position"]);
+    assert_eq!(keys, ["full_name", "member_id", "photo_url", "position"]);
+    assert_eq!(board_pao[1]["member_id"], ani);
     let all = app.get("/api/organization", None).await.body;
     assert_eq!(all["units"][0]["board"][0]["position"], "Ketua Umum");
     assert_eq!(all["units"][2]["board"], json!([]));

@@ -79,7 +79,7 @@ async function AlbumResults({ searchParams }: { searchParams: PageProps<"/galeri
     <>
       <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(300px,100%),1fr))] gap-6">
         {items.map((a, i) => (
-          <li key={a.slug}>
+          <li key={a.slug} data-tilt>
             <Link href={`/galeri/${a.slug}`} className="group komik blok flex h-full flex-col overflow-hidden transition hover:-translate-y-1">
               <div className="relative">
                 <Photo src={a.cover_url} alt="" label="" tone={i % 2 ? "terang" : "gelap"} className="aspect-[4/3] transition-transform duration-500 group-hover:scale-[1.03]" sizes="(max-width: 768px) 100vw, 33vw" />

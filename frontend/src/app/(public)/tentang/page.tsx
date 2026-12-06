@@ -145,8 +145,8 @@ async function Units() {
   const org = await loadOrganization();
   if (!org || org.units.length === 0) {
     return (
-      <Link href="/#pengurus" className="mt-6 inline-block font-semibold underline decoration-merah decoration-2 underline-offset-[6px]">
-        Lihat pengurus di Beranda
+      <Link href="/#keluarga" className="mt-6 inline-block font-semibold underline decoration-merah decoration-2 underline-offset-[6px]">
+        Lihat keluarga FABBIS di Beranda
       </Link>
     );
   }

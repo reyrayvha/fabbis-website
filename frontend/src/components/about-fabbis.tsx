@@ -1,3 +1,4 @@
+import { ComicSticker } from "./comic-sticker";
 import type { ReactNode } from "react";
 
 const KEGIATAN = ["Latihan rutin", "Sparring", "Kejuaraan", "Tour and Exhibition", "Fun game"];
@@ -9,7 +10,9 @@ const KEGIATAN = ["Latihan rutin", "Sparring", "Kejuaraan", "Tour and Exhibition
  */
 export function AboutFabbis({ story, vision }: { story: ReactNode; vision: ReactNode }) {
   return (
-    <section id="tentang" aria-labelledby="judul-tentang" className="relative scroll-mt-20 overflow-hidden border-y-[6px] border-arang bg-white">
+    <section id="tentang" aria-labelledby="judul-tentang" data-mouse className="relative isolate scroll-mt-20 overflow-hidden border-y-[6px] border-arang bg-white">
+      <ComicSticker jenis="pow" kata="WOW!" className="top-6 right-[3%] rotate-6" depth={22} />
+      <ComicSticker jenis="titik" className="bottom-8 -left-8" depth={-18} />
       <div aria-hidden="true" className="halftone absolute inset-0 [--ht:rgb(209_7_0/0.12)] [mask-image:linear-gradient(200deg,#000,transparent_55%)]" />
       <div className="wrap relative grid items-start gap-x-14 gap-y-14 py-24 lg:grid-cols-[0.9fr_1.1fr]">
         <div data-fx="reveal">

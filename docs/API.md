@@ -153,7 +153,7 @@ Tanggal dikirim dalam format ISO 8601 (UTC), ditampilkan frontend sebagai WIB. `
 
 **Publik**
 
-- `GET /news?type=&activity_status=&page=&per_page=`: berita berstatus `terbit` dan belum dihapus, terbaru dulu. Tiap item: `slug`, `title`, `type`, `activity_status`, `published_at`, `cover_url`. Nilai `type` atau `activity_status` yang tidak dikenal memberi `400 bad_request`.
+- `GET /news?type=&activity_status=&page=&per_page=`: berita berstatus `terbit` dan belum dihapus, terbaru dulu. Tiap item: `slug`, `title`, `type`, `activity_status`, `published_at`, `cover_url`, `excerpt` (isi dengan spasi dan baris baru dirapikan jadi satu spasi, paling banyak 280 karakter), `comment_count` (jumlah komentar yang tampil). Nilai `type` atau `activity_status` yang tidak dikenal memberi `400 bad_request`.
 - `GET /news/{slug}`: tambah `body` dan `updated_at`. `404 not_found` bila tidak ada, masih draf, diarsipkan, atau dihapus.
 - `GET /media/{path}`: isi file dengan `Content-Type` sesuai jenisnya dan cache satu tahun (nama file acak tidak pernah dipakai ulang). `404` bila file privat atau tidak ada.
 
@@ -247,7 +247,7 @@ Unit punya `code` (huruf kecil, dipakai di alamat `/pengurus/{code}`, tidak bisa
 
 **Publik** (hanya nama, foto, dan jabatan; anggota yang dihapus tidak tampil)
 
-- `GET /organization` → `{ "period": "2027", "units": [{ "code", "short_name", "name", "description", "main_duty", "board": [{ "full_name", "photo_url", "position" }] }] }`. `board` berisi pengurus periode aktif, urut jabatan lalu nama. Tanpa periode aktif: `period` null dan semua `board` kosong.
+- `GET /organization` → `{ "period": "2027", "units": [{ "code", "short_name", "name", "description", "main_duty", "board": [{ "member_id", "full_name", "photo_url", "position" }] }] }`. `board` berisi pengurus periode aktif, urut jabatan lalu nama. `member_id` sama dengan `id` di `GET /athletes`, untuk menyatukan orang yang atlet sekaligus pengurus. Tanpa periode aktif: `period` null dan semua `board` kosong.
 - `GET /organization/{code}` → `{ "period", "unit": { ...satu unit seperti di atas } }`. `404` bila kode tidak ada.
 
 **Admin** (SA dan KI; role lain `403 forbidden`)

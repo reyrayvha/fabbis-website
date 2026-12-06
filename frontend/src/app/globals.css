@@ -92,9 +92,33 @@ body {
 @media (hover: none) { .kartu-info { transform: none; } }
 
 /* Gaya komik pahlawan: titik halftone, ledakan bintang, bayangan blok. */
+/* Jari-jari titik halftone; didaftarkan supaya bisa dianimasikan (titik bernapas). */
+@property --ht-r {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 1.6px;
+}
 @utility halftone {
-  background-image: radial-gradient(circle at center, var(--ht, rgb(209 7 0 / 0.55)) 1.6px, transparent 2.2px);
+  background-image: radial-gradient(circle at center, var(--ht, rgb(209 7 0 / 0.55)) var(--ht-r), transparent calc(var(--ht-r) + 0.6px));
   background-size: 9px 9px;
+}
+/* Titik bergerak terus tanpa scroll: bergeser satu petak (mulus berulang) dan membesar-mengecil. */
+@keyframes halftone-geser {
+  to { background-position: 9px 9px; }
+}
+@keyframes halftone-napas {
+  from { --ht-r: 1.2px; }
+  to { --ht-r: 2.2px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .halftone { animation: halftone-geser 2.4s linear infinite, halftone-napas 2.2s ease-in-out infinite alternate; }
+}
+/* Sinar komik di latar Jejak prestasi, berputar sangat pelan. */
+@keyframes sinar-putar {
+  to { rotate: 360deg; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sinar { animation: sinar-putar 140s linear infinite; }
 }
 @utility ledakan {
   clip-path: polygon(50% 0%, 61% 18%, 82% 8%, 78% 30%, 100% 34%, 84% 50%, 100% 66%, 78% 70%, 82% 92%, 61% 82%, 50% 100%, 39% 82%, 18% 92%, 22% 70%, 0% 66%, 16% 50%, 0% 34%, 22% 30%, 18% 8%, 39% 18%);
