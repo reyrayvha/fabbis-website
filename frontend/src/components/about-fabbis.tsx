@@ -6,9 +6,9 @@ const KEGIATAN = ["Latihan rutin", "Sparring", "Kejuaraan", "Tour and Exhibition
 /**
  * Kenalan sama FABBIS: tepat di bawah layar pertama.
  * Kiri: judul, arti nama, cerita singkat (paragraf pertama halaman Tentang). Kanan: strip komik
- * 3 panel (siapa, apa, visi). Cerita dan visi diisi pengurus lewat panel admin.
+ * 3 panel (siapa, apa, visi). Kenalan singkat, cerita, dan visi diisi pengurus lewat panel admin.
  */
-export function AboutFabbis({ story, vision }: { story: ReactNode; vision: ReactNode }) {
+export function AboutFabbis({ intro, story, vision }: { intro: ReactNode; story: ReactNode; vision: ReactNode }) {
   return (
     <section id="tentang" aria-labelledby="judul-tentang" data-mouse className="relative isolate scroll-mt-20 overflow-hidden border-y-[6px] border-arang bg-white">
       <ComicSticker jenis="pow" kata="WOW!" className="top-6 right-[3%] rotate-6" depth={22} />
@@ -36,7 +36,7 @@ export function AboutFabbis({ story, vision }: { story: ReactNode; vision: React
 
         <ol data-fx="stagger" className="grid gap-5 sm:grid-cols-2">
           <Panel no={1} title="Siapa kami" className="bg-merah text-white sm:col-span-2" art={<ArtTim />}>
-            UKM bola basket UIN Sunan Gunung Djati Bandung. Terbuka untuk semua jurusan dan angkatan, pemula juga.
+            {intro}
           </Panel>
           <Panel no={2} title="Yang kami lakukan" className="bg-emas text-arang" art={<ArtRing />}>
             <span className="flex flex-wrap gap-1.5">

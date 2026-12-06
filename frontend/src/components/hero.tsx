@@ -1,28 +1,19 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
-import { type ReactNode, useRef } from "react";
+import { useRef } from "react";
 import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
+import { CourtLines } from "./court-lines";
 
-const KEGIATAN = ["Latihan rutin", "Sparring", "Kejuaraan", "Fun game"];
-
-type Props = {
-  /** Kenalan singkat dari pengaturan situs. */
-  intro: ReactNode;
-  /** Fakta singkat (berdiri, atlet, bidang) dari data asli. */
-  facts: ReactNode;
-  /** Teks tombol daftar, misalnya "Gabung 2027". */
-  joinLabel: ReactNode;
-  /** Stempel "Sejak 2010!" di samping logo; kosong bila tahun berdiri belum diisi. */
-  stamp: ReactNode;
-};
+/** Huruf yang dicat di lantai: merah bergaris putih, seperti cat tim di lapangan. */
+const PAINT = "display block leading-[0.78] text-[rgb(209_7_0/0.88)] [paint-order:stroke_fill] [-webkit-text-stroke:6px_#fff]";
 
 /**
- * Pembuka Beranda: pengenalan FABBIS (siapa kami, apa yang kami lakukan), lalu logo.
- * Bagian yang datang dari backend dikirim sebagai props dari halaman (komponen server dalam Suspense).
+ * Pembuka Beranda: lantai lapangan FABBIS seperti gedung basket yang mengecat timnya di lantai.
+ * Logo di lingkaran tengah, "FAB" dan "BIS" dicat di kiri-kanan (ponsel: atas-bawah) logo,
+ * dan tulisan di garis samping. Sengaja tanpa teks lain supaya pengunjung penasaran dan menggulir.
  */
-export function Hero({ intro, facts, joinLabel, stamp }: Props) {
+export function Hero() {
   const root = useRef<HTMLElement>(null);
 
   useGSAP(
@@ -30,18 +21,10 @@ export function Hero({ intro, facts, joinLabel, stamp }: Props) {
       const mm = gsap.matchMedia();
       mm.add(MOTION_OK, () => {
         const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-        tl.from(".intro-logo", { x: -30, opacity: 0, duration: 0.7 })
-          .from(".intro-baris > span", { yPercent: 110, duration: 1, stagger: 0.08 }, "-=0.5")
-          .from(".intro-muncul", { y: 20, opacity: 0, duration: 0.7, stagger: 0.07 }, "-=0.6")
-          .from(".intro-foto", { scale: 0.7, opacity: 0, duration: 1.1, ease: "back.out(1.5)" }, "-=0.9");
-
-        // Saat scroll keluar: logo naik sedikit lebih cepat dari teks (parallax lembut).
-        const st = { trigger: root.current, start: "top top", end: "bottom top", scrub: 1 };
-        gsap.to(".intro-teks", { y: 60, ease: "none", scrollTrigger: st });
-        gsap.to(".intro-foto", { y: -60, ease: "none", scrollTrigger: st });
-
-        // Ledakan di belakang logo berputar sangat pelan.
-        gsap.to(".logo-ledakan", { rotation: 360, duration: 60, repeat: -1, ease: "none" });
+        tl.from(".cat-kiri", { xPercent: -40, opacity: 0, duration: 0.9 })
+          .from(".cat-kanan", { xPercent: 40, opacity: 0, duration: 0.9 }, "<")
+          .from(".intro-foto", { scale: 0.6, rotation: -20, opacity: 0, duration: 1, ease: "back.out(1.6)" }, "<0.15")
+          .from(".cat-samping", { opacity: 0, y: 12, duration: 0.6 }, "-=0.5");
 
         const section = root.current;
         const logo = section?.querySelector<HTMLElement>(".logo-miring");
@@ -49,7 +32,7 @@ export function Hero({ intro, facts, joinLabel, stamp }: Props) {
         if (!section || !logo || !glare) return;
 
         if (window.matchMedia("(hover: hover)").matches) {
-          // Logo miring 3D ke arah mouse; kilau mengikuti posisi mouse.
+          // Logo miring 3D ke arah mouse; kilau mengikuti posisi mouse. Layar sentuh: logo diam.
           const rx = gsap.quickTo(logo, "rotationX", { duration: 0.6, ease: "power3" });
           const ry = gsap.quickTo(logo, "rotationY", { duration: 0.6, ease: "power3" });
           const move = (e: PointerEvent) => {
@@ -75,69 +58,43 @@ export function Hero({ intro, facts, joinLabel, stamp }: Props) {
             section.removeEventListener("pointerleave", leave);
           };
         }
-        // Layar sentuh: logo bergoyang pelan.
-        gsap.to(logo, { rotationY: 14, rotationX: -6, duration: 2.6, ease: "sine.inOut", yoyo: true, repeat: -1 });
       });
     },
     { scope: root },
   );
 
   return (
-    <section ref={root} aria-labelledby="judul-hero" className="relative overflow-hidden">
-      <div className="wrap grid min-h-[calc(100svh-80px)] items-center gap-x-14 gap-y-12 pt-12 pb-20 lg:grid-cols-[1.05fr_1fr]">
-        <div className="intro-teks">
-          <div className="intro-muncul mb-6 flex items-center gap-4">
-            <p className="intro-logo border-l-[5px] border-merah pl-3 text-[15px] leading-snug font-semibold">
-              UKM Bola Basket
-              <br />
-              <span className="font-medium text-abu">UIN Sunan Gunung Djati Bandung</span>
-            </p>
-          </div>
+    <section ref={root} aria-labelledby="judul-hero" className="relative">
+      {/* Lantai lapangan. */}
+      <div className="kayu relative isolate h-[max(540px,calc(100svh-270px))] overflow-hidden sm:h-[clamp(540px,calc(100svh-150px),860px)]">
+        <CourtLines vertical glow className="absolute inset-0 h-full w-full sm:hidden" />
+        <CourtLines glow className="absolute inset-0 hidden h-full w-full sm:block" />
+        <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgb(255_250_242/0.35),rgb(255_250_242/0.1))]" />
 
-          <h1 id="judul-hero" className="display leading-[0.82]">
-            <span className="intro-baris block overflow-hidden text-[clamp(84px,14vw,200px)]">
-              <span className="block">FABBIS</span>
+        <h1 id="judul-hero" className="sr-only">
+          FABBIS, Family of Basketball. UKM Bola Basket UIN Sunan Gunung Djati Bandung
+        </h1>
+
+        {/* "FAB" (logo) "BIS": di layar lebar berjajar, di ponsel bertumpuk. */}
+        <div aria-hidden="true" className="absolute inset-0 flex flex-col items-center justify-center gap-2 pb-14 sm:flex-row sm:gap-[1.5vw] sm:pb-10">
+          <span className={`cat-kiri ${PAINT} text-[clamp(104px,30vw,130px)] sm:text-[clamp(110px,17vw,260px)]`}>FAB</span>
+          <span className="intro-foto relative z-10 grid size-[200px] shrink-0 place-items-center [perspective:1100px] sm:size-[clamp(220px,25vw,330px)]">
+            <span className="logo-miring relative block size-full [transform-style:preserve-3d]">
+              <span className="absolute inset-0 rounded-full border-[6px] border-arang bg-white shadow-[10px_10px_0_var(--color-arang)]" />
+              <Image src="/logo-fabbis.png" alt="" fill priority sizes="(max-width: 640px) 200px, 330px" className="rounded-full object-contain p-[7%] [transform:translateZ(40px)]" />
+              <span className="logo-kilau pointer-events-none absolute inset-0 rounded-full opacity-0 mix-blend-soft-light" />
             </span>
-            <span className="intro-baris block overflow-hidden text-[clamp(30px,4.2vw,58px)]">
-              <span className="block text-merah">Family of Basketball</span>
-            </span>
-          </h1>
-
-          <p className="intro-muncul mt-6 max-w-[34em] text-[19px] leading-relaxed">{intro}</p>
-
-          <ul aria-label="Kegiatan FABBIS" className="intro-muncul mt-5 flex flex-wrap gap-2">
-            {KEGIATAN.map((k) => (
-              <li key={k} className="rounded-full border-[1.5px] border-arang/15 bg-white/80 px-3.5 py-1 text-[15px] font-semibold">
-                {k}
-              </li>
-            ))}
-          </ul>
-
-          <div className="intro-muncul mt-8 max-w-[520px]">{facts}</div>
-
-          <div className="intro-muncul mt-8 flex flex-wrap gap-3">
-            <Link href="/#tentang" className="inline-flex min-h-[52px] items-center rounded-lg bg-arang px-7 font-semibold text-white transition hover:-translate-y-0.5 hover:bg-arang-2">
-              Kenalan dulu
-            </Link>
-            <Link href="/#daftar" className="inline-flex min-h-[52px] items-center rounded-lg bg-merah px-7 font-semibold text-white transition hover:-translate-y-0.5 hover:bg-merah-tua">
-              {joinLabel}
-            </Link>
-          </div>
+          </span>
+          <span className={`cat-kanan ${PAINT} text-[clamp(104px,30vw,130px)] sm:text-[clamp(110px,17vw,260px)]`}>BIS</span>
         </div>
 
-        <div className="intro-foto relative mx-auto grid w-full max-w-[560px] place-items-center [perspective:1100px]">
-          {/* Ledakan halftone di belakang logo */}
-          <div aria-hidden="true" className="logo-ledakan ledakan absolute inset-[-6%] bg-merah">
-            <div className="halftone absolute inset-0 [--ht:rgb(255_255_255/0.35)]" />
-          </div>
-          <div className="logo-miring relative aspect-square w-[86%] [transform-style:preserve-3d]">
-            <div className="absolute inset-0 rounded-full border-[6px] border-arang bg-white shadow-[14px_14px_0_var(--color-arang)]" />
-            <Image src="/logo-fabbis.png" alt="Logo FABBIS, UKM Bola Basket UIN Sunan Gunung Djati Bandung" fill priority sizes="(max-width: 1024px) 80vw, 480px" className="rounded-full object-contain p-[7%] [transform:translateZ(40px)]" />
-            <div aria-hidden="true" className="logo-kilau pointer-events-none absolute inset-0 rounded-full opacity-0 mix-blend-soft-light" />
-          </div>
-          {stamp}
-        </div>
+        {/* Tulisan di sepanjang garis samping. */}
+        <p aria-hidden="true" className="cat-samping absolute inset-x-0 bottom-3 flex flex-col items-center gap-0.5 px-4 text-center text-white sm:bottom-5 lg:flex-row lg:justify-between lg:px-[6%]">
+          <span className="display text-[clamp(22px,2.6vw,34px)] tracking-[0.12em] [text-shadow:2px_2px_0_rgb(21_17_18/0.35)]">Family of Basketball</span>
+          <span className="text-[11px] font-bold tracking-[0.1em] uppercase [text-shadow:1px_1px_0_rgb(21_17_18/0.4)] sm:text-[13px] sm:tracking-[0.18em]">UKM Bola Basket · UIN Sunan Gunung Djati Bandung</span>
+        </p>
       </div>
+
     </section>
   );
 }
