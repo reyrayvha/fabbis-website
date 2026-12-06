@@ -48,12 +48,14 @@ export function BoardAdmin() {
   const units = data.kind === "ready" ? data.units : [];
   const unit = units.find((u) => u.id === unitId) ?? units[0];
   const period = data.kind === "ready" ? data.board.period : null;
+  const positionIds = new Set(unit?.positions.map((p) => p.id) ?? []);
+  const people = data.kind === "ready" ? data.board.data.filter((b) => positionIds.has(b.position_id)) : [];
 
   return (
     <div className="max-w-[960px]">
       <h1 className="display text-[48px]">Pengurus{period ? ` ${period.name}` : ""}</h1>
       <p className="max-w-[64ch] text-abu">
-        Isi tentang tiap bidang dan siapa pengurusnya di periode aktif. Di situs, jabatan &quot;Anggota&quot; tampil sebagai anggota bidang; jabatan lain sebagai pimpinan. Hanya nama, foto, dan jabatan yang tampil.
+        Isi tentang tiap bidang dan siapa pengurusnya di periode aktif. Di situs hanya nama, foto, dan jabatan yang tampil.
       </p>
 
       {data.kind === "loading" && <p className="mt-6 text-abu">Memuat…</p>}
@@ -89,32 +91,19 @@ export function BoardAdmin() {
           {/* key: isian form diulang dari awal saat unit diganti. */}
           <UnitForm key={`unit-${unit.id}`} unit={unit} onSaved={() => done(`Data ${unit.short_name} tersimpan.`)} />
 
-          <section aria-labelledby="judul-susunan" className="mt-10">
-            <h2 id="judul-susunan" className="display text-[34px]">
-              Susunan {unit.short_name}
-            </h2>
-            {!period && (
-              <div className="mt-3 max-w-[560px] rounded-[14px] border-2 border-dashed border-garis p-6">
-                <p className="font-semibold">Belum ada periode aktif.</p>
-                <p className="mt-1 text-abu">
-                  Pengurus ditetapkan per periode. Buat dan aktifkan periode di menu <Link href="/admin/periode" className="font-semibold text-merah underline">Periode</Link>.
-                </p>
-              </div>
-            )}
-            <ul className="mt-3 space-y-3">
-              {unit.positions.map((p) => (
-                <PositionCard
-                  key={p.id}
-                  position={p}
-                  periodId={period?.id ?? null}
-                  people={data.kind === "ready" ? data.board.data.filter((b) => b.position_id === p.id) : []}
-                  onDone={done}
-                  onFail={failed}
-                />
-              ))}
-            </ul>
-            <AddPosition key={`jabatan-${unit.id}`} unit={unit} onDone={done} />
-          </section>
+          {!period ? (
+            <div className="mt-10 max-w-[560px] rounded-[14px] border-2 border-dashed border-garis p-6">
+              <p className="font-semibold">Belum ada periode aktif.</p>
+              <p className="mt-1 text-abu">
+                Pengurus ditetapkan per periode. Buat dan aktifkan periode di menu <Link href="/admin/periode" className="font-semibold text-merah underline">Periode</Link>.
+              </p>
+            </div>
+          ) : (
+            <>
+              <AddPerson key={`tambah-${unit.id}`} unit={unit} periodId={period.id} board={people} onDone={done} />
+              <BoardList key={`susunan-${unit.id}`} unit={unit} periodId={period.id} board={people} onDone={done} onFail={failed} />
+            </>
+          )}
         </>
       )}
     </div>
@@ -205,126 +194,57 @@ function Thumb({ name, url }: { name: string; url: string | null }) {
   );
 }
 
-function PositionCard({
-  position,
-  periodId,
-  people,
-  onDone,
-  onFail,
+/** Pemegang jabatan tunggal yang sudah terisi, selain `except`. */
+function holderOf(position: AdminPosition, board: AdminBoardItem[], except?: number) {
+  if (position.max_holders === null) return null;
+  const holders = board.filter((b) => b.position_id === position.id && b.member_id !== except);
+  return holders.length >= position.max_holders ? holders.map((h) => h.full_name).join(", ") : null;
+}
+
+function PositionSelect({
+  id,
+  positions,
+  board,
+  member,
+  value,
+  onChange,
 }: {
-  position: AdminPosition;
-  periodId: number | null;
-  people: AdminBoardItem[];
-  onDone: (text: string) => Promise<unknown>;
-  onFail: (err: unknown, fallback: string) => void;
+  id: string;
+  positions: AdminPosition[];
+  board: AdminBoardItem[];
+  member?: number;
+  value: number | null;
+  onChange: (id: number) => void;
 }) {
-  const [mode, setMode] = useState<"lihat" | "tambah" | "ubah">("lihat");
-  const [busy, setBusy] = useState<number | "jabatan" | null>(null);
-
-  async function unassign(p: AdminBoardItem) {
-    if (periodId === null) return;
-    if (!window.confirm(`Lepas ${p.full_name} dari jabatan ${position.name}?`)) return;
-    setBusy(p.member_id);
-    try {
-      await adminOrganization.unassign(periodId, position.id, p.member_id);
-      await onDone(`${p.full_name} dilepas dari ${position.name}.`);
-    } catch (err) {
-      onFail(err, "Gagal melepas. Coba lagi.");
-    } finally {
-      setBusy(null);
-    }
-  }
-
-  async function removePosition() {
-    if (!window.confirm(`Hapus jabatan ${position.name}?`)) return;
-    setBusy("jabatan");
-    try {
-      await adminOrganization.removePosition(position.id);
-      await onDone(`Jabatan ${position.name} dihapus.`);
-    } catch (err) {
-      onFail(err, "Gagal menghapus jabatan.");
-      setBusy(null);
-    }
-  }
-
   return (
-    <li className="rounded-[14px] border-2 border-garis p-4">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <h3 className="text-[18px] font-bold">{position.name}</h3>
-        <span className="text-[14px] text-abu">urutan {position.sort_order}</span>
-        <div className="ml-auto flex flex-wrap gap-1">
-          {periodId !== null && mode !== "tambah" && (
-            <button type="button" onClick={() => setMode("tambah")} className="rounded-lg border-2 border-arang px-3 py-1.5 text-[15px] font-semibold transition-colors hover:bg-blush">
-              Tambah orang
-            </button>
-          )}
-          {mode !== "ubah" && (
-            <button type="button" onClick={() => setMode("ubah")} className="rounded-lg px-3 py-1.5 text-[15px] font-semibold text-merah hover:underline">
-              Ubah jabatan
-            </button>
-          )}
-          <button type="button" disabled={busy !== null} onClick={removePosition} className="rounded-lg px-3 py-1.5 text-[15px] font-semibold text-abu hover:text-merah disabled:opacity-60">
-            Hapus jabatan
-          </button>
-        </div>
-      </div>
-
-      {periodId !== null &&
-        (people.length === 0 ? (
-          <p className="mt-2 text-[15px] text-abu">Belum diisi.</p>
-        ) : (
-          <ul className="mt-3 flex flex-wrap gap-2">
-            {people.map((p) => (
-              <li key={p.member_id} className="flex items-center gap-3 rounded-full border-2 border-garis py-1 pr-2 pl-1">
-                <Thumb name={p.full_name} url={p.photo_url} />
-                <span className="font-semibold">{p.full_name}</span>
-                <button type="button" disabled={busy !== null} onClick={() => unassign(p)} aria-label={`Lepas ${p.full_name} dari ${position.name}`} className="rounded-full px-2.5 py-1 text-[14px] font-semibold text-abu hover:bg-blush hover:text-merah disabled:opacity-60">
-                  {busy === p.member_id ? "…" : "Lepas"}
-                </button>
-              </li>
-            ))}
-          </ul>
-        ))}
-
-      {mode === "tambah" && periodId !== null && (
-        <AddPerson
-          position={position}
-          taken={new Set(people.map((p) => p.member_id))}
-          onCancel={() => setMode("lihat")}
-          onPick={async (m) => {
-            try {
-              await adminOrganization.assign(periodId, position.id, m.id);
-              setMode("lihat");
-              await onDone(`${m.full_name} sekarang ${position.name}.`);
-            } catch (err) {
-              onFail(err, "Gagal menempatkan pengurus.");
-            }
-          }}
-        />
-      )}
-      {mode === "ubah" && (
-        <PositionForm
-          initial={position}
-          submitLabel="Simpan jabatan"
-          onCancel={() => setMode("lihat")}
-          onSubmit={async (name, sortOrder) => {
-            await adminOrganization.updatePosition(position.id, { name, sort_order: sortOrder });
-            setMode("lihat");
-            await onDone(`Jabatan ${name} tersimpan.`);
-          }}
-        />
-      )}
-    </li>
+    <select id={id} value={value ?? ""} onChange={(e) => onChange(Number(e.target.value))} className={fieldClass}>
+      <option value="" disabled>
+        Pilih jabatan
+      </option>
+      {positions.map((p) => {
+        const holder = holderOf(p, board, member);
+        return (
+          <option key={p.id} value={p.id} disabled={holder !== null}>
+            {holder ? `${p.name} (sudah diisi ${holder})` : p.name}
+          </option>
+        );
+      })}
+    </select>
   );
 }
 
 type Search = { kind: "idle" } | { kind: "loading" } | { kind: "ready"; members: Member[]; total: number } | { kind: "error"; message: string };
 
-function AddPerson({ position, taken, onPick, onCancel }: { position: AdminPosition; taken: Set<number>; onPick: (m: Member) => Promise<void>; onCancel: () => void }) {
+/** Langkah 1 cari dan pilih anggota, langkah 2 pilih jabatan, lalu Tambahkan. */
+function AddPerson({ unit, periodId, board, onDone }: { unit: AdminUnit; periodId: number; board: AdminBoardItem[]; onDone: (text: string) => Promise<unknown> }) {
   const id = useId();
   const [query, setQuery] = useState("");
   const [search, setSearch] = useState<Search>({ kind: "idle" });
-  const [busy, setBusy] = useState<number | null>(null);
+  const [picked, setPicked] = useState<Member | null>(null);
+  const [positionId, setPositionId] = useState<number | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const positionName = (pid: number) => unit.positions.find((p) => p.id === pid)?.name ?? "";
 
   async function find(e: React.FormEvent) {
     e.preventDefault();
@@ -337,152 +257,241 @@ function AddPerson({ position, taken, onPick, onCancel }: { position: AdminPosit
     }
   }
 
-  return (
-    <div className="mt-4 border-t-2 border-garis pt-4">
-      <form role="search" onSubmit={find} className="flex max-w-[560px] items-end gap-2">
-        <div className="flex-1">
-          <label htmlFor={`${id}-cari`} className="font-semibold">
-            Cari anggota aktif untuk {position.name}
-          </label>
-          <input id={`${id}-cari`} type="search" value={query} onChange={(e) => setQuery(e.target.value)} className={fieldClass} />
-        </div>
-        <button type="submit" className="rounded-lg bg-arang px-4 py-2.5 font-semibold text-white">
-          Cari
-        </button>
-      </form>
-      <div aria-live="polite" className="mt-3">
-        {search.kind === "loading" && <p className="text-abu">Mencari…</p>}
-        {search.kind === "error" && <p className="font-semibold text-merah">{search.message}</p>}
-        {search.kind === "ready" && search.members.length === 0 && <p className="text-abu">Tidak ada anggota aktif yang cocok. Anggota baru ditambah di menu Anggota.</p>}
-        {search.kind === "ready" && search.members.length > 0 && (
-          <>
-            <ul className="max-w-[640px] divide-y-2 divide-garis rounded-[14px] border-2 border-garis">
-              {search.members.map((m) => (
-                <li key={m.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
-                  <Thumb name={m.full_name} url={m.photo_url} />
-                  <div className="min-w-0 flex-[1_1_200px]">
-                    <p className="font-semibold">{m.full_name}</p>
-                    <p className="text-[14px] text-abu">{m.major}</p>
-                  </div>
-                  {taken.has(m.id) ? (
-                    <span className="text-[14px] font-semibold text-abu">Sudah di jabatan ini</span>
-                  ) : (
-                    <button
-                      type="button"
-                      disabled={busy !== null}
-                      onClick={async () => {
-                        setBusy(m.id);
-                        await onPick(m);
-                        setBusy(null);
-                      }}
-                      className="rounded-lg border-2 border-arang px-3 py-1.5 font-semibold transition-colors hover:bg-blush disabled:opacity-60"
-                    >
-                      {busy === m.id ? "Menyimpan…" : "Pilih"}
-                    </button>
-                  )}
-                </li>
-              ))}
-            </ul>
-            {search.total > search.members.length && <p className="mt-2 text-[14px] text-abu">Menampilkan {search.members.length} dari {search.total}. Ketik nama lebih lengkap untuk mempersempit.</p>}
-          </>
-        )}
-      </div>
-      <button type="button" onClick={onCancel} className="mt-3 rounded-lg px-4 py-2 font-semibold text-abu hover:text-arang">
-        Batal
-      </button>
-    </div>
-  );
-}
+  function pick(m: Member) {
+    setPicked(m);
+    setError(null);
+    setPositionId(unit.positions.find((p) => holderOf(p, board) === null)?.id ?? null);
+  }
 
-function PositionForm({
-  initial,
-  submitLabel,
-  onSubmit,
-  onCancel,
-}: {
-  initial?: AdminPosition;
-  submitLabel: string;
-  onSubmit: (name: string, sortOrder: number) => Promise<void>;
-  onCancel: () => void;
-}) {
-  const id = useId();
-  const [name, setName] = useState(initial?.name ?? "");
-  const [order, setOrder] = useState(String(initial?.sort_order ?? 0));
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  async function submit(e: React.FormEvent) {
+  async function save(e: React.FormEvent) {
     e.preventDefault();
-    const sortOrder = Number(order);
-    if (!name.trim()) return setError("Nama jabatan wajib diisi.");
-    if (!Number.isInteger(sortOrder) || sortOrder < 0 || sortOrder > 99) return setError("Urutan 0–99. Angka kecil tampil lebih dulu.");
+    if (!picked) return;
+    if (positionId === null) return setError("Pilih jabatannya dulu.");
     setBusy(true);
     setError(null);
     try {
-      await onSubmit(name.trim(), sortOrder);
+      await adminOrganization.assign(periodId, positionId, picked.id);
+      const text = `${picked.full_name} sekarang ${positionName(positionId)} ${unit.short_name}.`;
+      setPicked(null);
+      setSearch({ kind: "idle" });
+      setQuery("");
+      await onDone(text);
     } catch (err) {
-      setError(message(err, "Gagal menyimpan jabatan."));
+      setError(message(err, "Gagal menambahkan. Coba lagi."));
+    } finally {
       setBusy(false);
     }
   }
 
   return (
-    <form onSubmit={submit} noValidate className="mt-4 space-y-4 border-t-2 border-garis pt-4">
-      <div className="grid gap-4 sm:grid-cols-[2fr_1fr]">
-        <div>
-          <label htmlFor={`${id}-nama`} className="font-semibold">Nama jabatan</label>
-          <input id={`${id}-nama`} value={name} onChange={(e) => setName(e.target.value)} maxLength={60} className={fieldClass} />
-        </div>
-        <div>
-          <label htmlFor={`${id}-urutan`} className="font-semibold">
-            Urutan <span className="font-normal text-abu">(kecil dulu)</span>
-          </label>
-          <input id={`${id}-urutan`} value={order} onChange={(e) => setOrder(e.target.value)} inputMode="numeric" maxLength={2} className={fieldClass} />
-        </div>
-      </div>
-      <div aria-live="polite">
-        {error && (
-          <p role="alert" className="rounded-lg bg-blush px-4 py-3 font-semibold text-merah">
-            {error}
-          </p>
-        )}
-      </div>
-      <div className="flex flex-wrap gap-3">
-        <button type="submit" disabled={busy} className="rounded-lg bg-merah px-5 py-2.5 font-semibold text-white transition-colors hover:bg-merah-tua disabled:opacity-60">
-          {busy ? "Menyimpan…" : submitLabel}
-        </button>
-        <button type="button" onClick={onCancel} disabled={busy} className="rounded-lg px-4 py-2.5 font-semibold text-abu hover:text-arang">
-          Batal
-        </button>
-      </div>
-    </form>
+    <section aria-labelledby={`${id}-judul`} className="mt-10 rounded-[14px] border-2 border-arang p-5">
+      <h2 id={`${id}-judul`} className="display text-[30px]">
+        Tambah orang ke {unit.short_name}
+      </h2>
+
+      {picked ? (
+        <form onSubmit={save} noValidate className="mt-4 space-y-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <Thumb name={picked.full_name} url={picked.photo_url} />
+            <div className="min-w-0">
+              <p className="font-semibold">{picked.full_name}</p>
+              <p className="text-[14px] text-abu">{picked.major}</p>
+            </div>
+            <button type="button" onClick={() => setPicked(null)} disabled={busy} className="rounded-lg px-3 py-1.5 font-semibold text-merah hover:underline">
+              Ganti orang
+            </button>
+          </div>
+          <div className="max-w-[420px]">
+            <label htmlFor={`${id}-jabatan`} className="font-semibold">
+              Jabatan
+            </label>
+            <PositionSelect id={`${id}-jabatan`} positions={unit.positions} board={board} value={positionId} onChange={setPositionId} />
+          </div>
+          <div aria-live="polite">
+            {error && (
+              <p role="alert" className="rounded-lg bg-blush px-4 py-3 font-semibold text-merah">
+                {error}
+              </p>
+            )}
+          </div>
+          <button type="submit" disabled={busy} className="rounded-lg bg-merah px-5 py-2.5 font-semibold text-white transition-colors hover:bg-merah-tua disabled:opacity-60">
+            {busy ? "Menyimpan…" : "Tambahkan"}
+          </button>
+        </form>
+      ) : (
+        <>
+          <form role="search" onSubmit={find} className="mt-4 flex max-w-[560px] items-end gap-2">
+            <div className="flex-1">
+              <label htmlFor={`${id}-cari`} className="font-semibold">
+                Cari anggota aktif
+              </label>
+              <input id={`${id}-cari`} type="search" value={query} onChange={(e) => setQuery(e.target.value)} className={fieldClass} />
+            </div>
+            <button type="submit" className="rounded-lg bg-arang px-4 py-2.5 font-semibold text-white">
+              Cari
+            </button>
+          </form>
+          <div aria-live="polite" className="mt-3">
+            {search.kind === "loading" && <p className="text-abu">Mencari…</p>}
+            {search.kind === "error" && <p className="font-semibold text-merah">{search.message}</p>}
+            {search.kind === "ready" && search.members.length === 0 && <p className="text-abu">Tidak ada anggota aktif yang cocok. Anggota baru ditambah di menu Anggota.</p>}
+            {search.kind === "ready" && search.members.length > 0 && (
+              <>
+                <ul className="max-w-[640px] divide-y-2 divide-garis rounded-[14px] border-2 border-garis">
+                  {search.members.map((m) => {
+                    const current = board.find((b) => b.member_id === m.id);
+                    return (
+                      <li key={m.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
+                        <Thumb name={m.full_name} url={m.photo_url} />
+                        <div className="min-w-0 flex-[1_1_200px]">
+                          <p className="font-semibold">{m.full_name}</p>
+                          <p className="text-[14px] text-abu">{m.major}</p>
+                        </div>
+                        {current ? (
+                          <span className="text-[14px] font-semibold text-abu">Sudah {positionName(current.position_id)}</span>
+                        ) : (
+                          <button type="button" onClick={() => pick(m)} className="rounded-lg border-2 border-arang px-3 py-1.5 font-semibold transition-colors hover:bg-blush">
+                            Pilih
+                          </button>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+                {search.total > search.members.length && <p className="mt-2 text-[14px] text-abu">Menampilkan {search.members.length} dari {search.total}. Ketik nama lebih lengkap untuk mempersempit.</p>}
+              </>
+            )}
+          </div>
+        </>
+      )}
+    </section>
   );
 }
 
-function AddPosition({ unit, onDone }: { unit: AdminUnit; onDone: (text: string) => Promise<unknown> }) {
-  const [open, setOpen] = useState(false);
-  const next = unit.positions.reduce((max, p) => Math.max(max, p.sort_order), 0) + 1;
-
-  if (!open) {
-    return (
-      <button type="button" onClick={() => setOpen(true)} className="mt-4 rounded-lg border-2 border-dashed border-arang/50 px-4 py-2.5 font-semibold transition-colors hover:bg-blush">
-        Tambah jabatan di {unit.short_name}
-      </button>
-    );
-  }
+function BoardList({
+  unit,
+  periodId,
+  board,
+  onDone,
+  onFail,
+}: {
+  unit: AdminUnit;
+  periodId: number;
+  board: AdminBoardItem[];
+  onDone: (text: string) => Promise<unknown>;
+  onFail: (err: unknown, fallback: string) => void;
+}) {
   return (
-    <div className="mt-4 rounded-[14px] border-2 border-arang p-4">
-      <h3 className="text-[18px] font-bold">Jabatan baru di {unit.short_name}</h3>
-      <PositionForm
-        initial={{ id: 0, unit_id: unit.id, name: "", sort_order: Math.min(next, 99) }}
-        submitLabel="Tambah jabatan"
-        onCancel={() => setOpen(false)}
-        onSubmit={async (name, sortOrder) => {
-          await adminOrganization.createPosition(unit.id, name, sortOrder);
-          setOpen(false);
-          await onDone(`Jabatan ${name} ditambahkan di ${unit.short_name}.`);
-        }}
-      />
-    </div>
+    <section aria-labelledby="judul-susunan" className="mt-10">
+      <h2 id="judul-susunan" className="display text-[34px]">
+        Susunan {unit.short_name}
+      </h2>
+      <div className="mt-3 space-y-5">
+        {unit.positions.map((p) => {
+          const people = board.filter((b) => b.position_id === p.id);
+          return (
+            <div key={p.id}>
+              <h3 className="text-[15px] font-bold tracking-wide text-abu uppercase">{p.name}</h3>
+              {people.length === 0 ? (
+                <p className="mt-1.5 text-[15px] text-abu">Belum diisi.</p>
+              ) : (
+                <ul className="mt-2 space-y-2">
+                  {people.map((person) => (
+                    <PersonRow key={person.member_id} unit={unit} position={p} person={person} periodId={periodId} board={board} onDone={onDone} onFail={onFail} />
+                  ))}
+                </ul>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+function PersonRow({
+  unit,
+  position,
+  person,
+  periodId,
+  board,
+  onDone,
+  onFail,
+}: {
+  unit: AdminUnit;
+  position: AdminPosition;
+  person: AdminBoardItem;
+  periodId: number;
+  board: AdminBoardItem[];
+  onDone: (text: string) => Promise<unknown>;
+  onFail: (err: unknown, fallback: string) => void;
+}) {
+  const id = useId();
+  const [editing, setEditing] = useState(false);
+  const [next, setNext] = useState<number | null>(position.id);
+  const [busy, setBusy] = useState(false);
+
+  async function unassign() {
+    if (!window.confirm(`Lepas ${person.full_name} dari ${position.name} ${unit.short_name}?`)) return;
+    setBusy(true);
+    try {
+      await adminOrganization.unassign(periodId, position.id, person.member_id);
+      await onDone(`${person.full_name} dilepas dari ${position.name}.`);
+    } catch (err) {
+      onFail(err, "Gagal melepas. Coba lagi.");
+      setBusy(false);
+    }
+  }
+
+  async function change(e: React.FormEvent) {
+    e.preventDefault();
+    if (next === null || next === position.id) return setEditing(false);
+    setBusy(true);
+    try {
+      await adminOrganization.changePosition(periodId, position.id, person.member_id, next);
+      const name = unit.positions.find((p) => p.id === next)?.name ?? "";
+      await onDone(`${person.full_name} sekarang ${name}.`);
+    } catch (err) {
+      onFail(err, "Gagal mengubah jabatan. Coba lagi.");
+      setBusy(false);
+    }
+  }
+
+  return (
+    <li className="rounded-[14px] border-2 border-garis px-4 py-3">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <Thumb name={person.full_name} url={person.photo_url} />
+        <div className="min-w-0 flex-[1_1_180px]">
+          <p className="font-semibold">{person.full_name}</p>
+          <p className="text-[14px] text-abu">{person.major}</p>
+        </div>
+        {!editing && (
+          <div className="flex flex-wrap gap-1">
+            <button type="button" disabled={busy} onClick={() => setEditing(true)} className="rounded-lg px-3 py-1.5 text-[15px] font-semibold text-merah hover:underline disabled:opacity-60">
+              Ubah jabatan
+            </button>
+            <button type="button" disabled={busy} onClick={unassign} aria-label={`Lepas ${person.full_name} dari ${position.name}`} className="rounded-lg px-3 py-1.5 text-[15px] font-semibold text-abu hover:bg-blush hover:text-merah disabled:opacity-60">
+              {busy ? "…" : "Lepas"}
+            </button>
+          </div>
+        )}
+      </div>
+      {editing && (
+        <form onSubmit={change} className="mt-3 flex flex-wrap items-end gap-2 border-t-2 border-garis pt-3">
+          <div className="min-w-[220px] flex-1 sm:max-w-[380px]">
+            <label htmlFor={`${id}-jabatan`} className="font-semibold">
+              Jabatan {person.full_name}
+            </label>
+            <PositionSelect id={`${id}-jabatan`} positions={unit.positions} board={board} member={person.member_id} value={next} onChange={setNext} />
+          </div>
+          <button type="submit" disabled={busy} className="rounded-lg bg-merah px-4 py-2.5 font-semibold text-white transition-colors hover:bg-merah-tua disabled:opacity-60">
+            {busy ? "Menyimpan…" : "Simpan"}
+          </button>
+          <button type="button" disabled={busy} onClick={() => { setEditing(false); setNext(position.id); }} className="rounded-lg px-4 py-2.5 font-semibold text-abu hover:text-arang">
+            Batal
+          </button>
+        </form>
+      )}
+    </li>
   );
 }

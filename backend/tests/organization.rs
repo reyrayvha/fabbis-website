@@ -102,8 +102,26 @@ async fn migrasi_unit_dan_jabatan_awal(db: PgPool) {
     );
     assert_eq!(
         names("pao"),
-        ["Kepala bidang", "Sekretaris bidang", "Anggota"]
+        [
+            "Kepala bidang",
+            "Sekretaris bidang",
+            "Staff ahli",
+            "Anggota"
+        ]
     );
+    let pao = units
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|u| u["code"] == "pao")
+        .unwrap();
+    let max: Vec<&Value> = pao["positions"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|p| &p["max_holders"])
+        .collect();
+    assert_eq!(max, [&json!(1), &json!(1), &Value::Null, &Value::Null]);
 
     assert_eq!(
         app.get("/api/organization/tidak-ada", None).await.status,
@@ -141,43 +159,16 @@ async fn unit_dan_jabatan_diubah(db: PgPool) {
         .await;
     assert_eq!(res.status, StatusCode::UNPROCESSABLE_ENTITY);
 
-    // Jabatan baru, nama ganda, ubah, hapus.
+    // Jabatan tetap: tidak bisa ditambah, diubah, atau dihapus lewat API.
     let res = app
         .json(
             Method::POST,
             "/api/admin/positions",
-            json!({ "unit_id": komper, "name": "Koordinator acara", "sort_order": 3 }),
+            json!({ "unit_id": komper, "name": "Koordinator acara" }),
             &sa,
         )
         .await;
-    assert_eq!(res.status, StatusCode::CREATED, "{}", res.body);
-    let id = res.body["id"].as_i64().unwrap();
-    let res = app
-        .json(
-            Method::POST,
-            "/api/admin/positions",
-            json!({ "unit_id": komper, "name": "Kepala bidang" }),
-            &sa,
-        )
-        .await;
-    assert_eq!(res.status, StatusCode::CONFLICT);
-    assert_eq!(res.body["error"]["code"], "position_name_taken");
-    let res = app
-        .json(
-            Method::PATCH,
-            &format!("/api/admin/positions/{id}"),
-            json!({ "name": "Koordinator lomba" }),
-            &sa,
-        )
-        .await;
-    assert_eq!(res.body["name"], "Koordinator lomba");
-    assert_eq!(res.body["sort_order"], 3);
-    assert_eq!(
-        delete(&app, &sa, &format!("/api/admin/positions/{id}"))
-            .await
-            .status,
-        StatusCode::NO_CONTENT
-    );
+    assert_eq!(res.status, StatusCode::NOT_FOUND);
 
     // Role lain ditolak.
     assert_eq!(
@@ -219,7 +210,10 @@ async fn susunan_pengurus_per_periode(db: PgPool) {
     let units = app.get("/api/admin/units", Some(&ki)).await.body;
     let ketua = position_id(&units, "ex-officio", "Ketua Umum");
     let kepala = position_id(&units, "pao", "Kepala bidang");
+    let sekretaris = position_id(&units, "pao", "Sekretaris bidang");
+    let staff = position_id(&units, "pao", "Staff ahli");
     let anggota = position_id(&units, "pao", "Anggota");
+    let kepala_komper = position_id(&units, "komper", "Kepala bidang");
     let budi = member(&app, &ki, "Budi Contoh").await;
     let ani = member(&app, &ki, "Ani Contoh").await;
     let cici = member(&app, &ki, "Cici Contoh").await;
@@ -247,9 +241,28 @@ async fn susunan_pengurus_per_periode(db: PgPool) {
     );
     assert_eq!(assign(anggota, cici).await.status, StatusCode::CREATED);
     assert_eq!(assign(anggota, ani).await.status, StatusCode::CREATED);
+    // Satu orang satu jabatan per bidang; rangkap di bidang lain boleh.
     let res = assign(anggota, ani).await;
     assert_eq!(res.status, StatusCode::CONFLICT);
-    assert_eq!(res.body["error"]["code"], "already_assigned");
+    assert_eq!(res.body["error"]["code"], "already_in_unit");
+    let res = assign(sekretaris, budi).await;
+    assert_eq!(res.body["error"]["code"], "already_in_unit");
+    // Kepala bidang hanya satu orang.
+    let dedi = member(&app, &ki, "Dedi Contoh").await;
+    let res = assign(kepala, dedi).await;
+    assert_eq!(res.status, StatusCode::CONFLICT);
+    assert_eq!(res.body["error"]["code"], "position_filled");
+    assert_eq!(
+        assign(kepala_komper, ani).await.status,
+        StatusCode::CREATED,
+        "bidang lain"
+    );
+    delete(
+        &app,
+        &ki,
+        &format!("/api/admin/board/{period}/{kepala_komper}/{ani}"),
+    )
+    .await;
     assert_eq!(assign(anggota, 999_999).await.status, StatusCode::NOT_FOUND);
     assert_eq!(assign(999_999, ani).await.status, StatusCode::NOT_FOUND);
 
@@ -291,10 +304,34 @@ async fn susunan_pengurus_per_periode(db: PgPool) {
     assert_eq!(all["units"][0]["board"][0]["position"], "Ketua Umum");
     assert_eq!(all["units"][2]["board"], json!([]));
 
-    // Jabatan yang dipakai tidak bisa dihapus.
-    let res = delete(&app, &ki, &format!("/api/admin/positions/{anggota}")).await;
-    assert_eq!(res.status, StatusCode::CONFLICT);
-    assert_eq!(res.body["error"]["code"], "position_in_use");
+    // Ubah jabatan: ke Staff ahli boleh, ke Kepala bidang yang terisi ditolak, ke bidang lain ditolak.
+    let change = |from: i64, member: i64, to: i64| {
+        let (app, ki) = (&app, &ki);
+        async move {
+            app.json(
+                Method::PATCH,
+                &format!("/api/admin/board/{period}/{from}/{member}"),
+                json!({ "position_id": to }),
+                ki,
+            )
+            .await
+        }
+    };
+    let res = change(anggota, ani, staff).await;
+    assert_eq!(res.status, StatusCode::OK, "{}", res.body);
+    assert_eq!(res.body["position_id"], staff);
+    let res = change(staff, ani, kepala).await;
+    assert_eq!(res.body["error"]["code"], "position_filled");
+    let res = change(staff, ani, kepala_komper).await;
+    assert_eq!(res.status, StatusCode::UNPROCESSABLE_ENTITY);
+    assert_eq!(
+        change(anggota, ani, staff).await.status,
+        StatusCode::NOT_FOUND,
+        "sudah pindah"
+    );
+    // Pemegang yang sama boleh "pindah" ke jabatannya sendiri tanpa ditolak.
+    assert_eq!(change(kepala, budi, kepala).await.status, StatusCode::OK);
+    assert_eq!(change(staff, ani, anggota).await.status, StatusCode::OK);
 
     // Anggota yang dihapus hilang dari publik.
     delete(&app, &ki, &format!("/api/admin/members/{cici}")).await;

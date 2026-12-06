@@ -1,4 +1,4 @@
-//! Aturan isian unit dan jabatan (docs/API.md, "Unit, jabatan, dan pengurus").
+//! Aturan isian unit (docs/API.md, "Unit, jabatan, dan pengurus").
 
 use crate::{error::AppError, services::registration::clean_text};
 
@@ -35,14 +35,6 @@ pub fn validate_unit(
     })
 }
 
-/// Nama jabatan 1–60 karakter, urutan 0–99.
-pub fn validate_position(name: &str, sort_order: i16) -> Result<String, AppError> {
-    if !(0..=99).contains(&sort_order) {
-        return Err(AppError::InvalidInput("Urutan jabatan 0–99."));
-    }
-    clean_text(name, 1, 60, "Nama jabatan 1–60 karakter.")
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -64,16 +56,5 @@ mod tests {
         assert!(validate_unit(&"x".repeat(21), "Nama", "", "").is_err());
         let long = "x".repeat(MAX_DESCRIPTION + 1);
         assert!(validate_unit("PAO", "Nama", &long, "").is_err());
-    }
-
-    #[test]
-    fn jabatan_dicek() {
-        assert_eq!(
-            validate_position(" Kepala  bidang ", 1).unwrap(),
-            "Kepala bidang"
-        );
-        assert!(validate_position("", 1).is_err());
-        assert!(validate_position("Kepala", 100).is_err());
-        assert!(validate_position("Kepala", -1).is_err());
     }
 }
