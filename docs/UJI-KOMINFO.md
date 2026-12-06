@@ -54,7 +54,7 @@ Login sebagai super admin dari langkah persiapan.
 
 - [ ] A1. Buka `/admin` tanpa login. Harapan: langsung dibawa ke halaman Masuk.
 - [ ] A2. Login dengan password salah. Harapan: pesan "Email atau password salah.", tidak masuk.
-- [ ] A3. Login dengan password benar. Harapan: masuk ke beranda admin, menu atas lengkap termasuk **Akun**.
+- [ ] A3. Login dengan password benar. Harapan: masuk ke beranda admin berisi "Perlu dicek" (angka pendaftar, wasit, komentar, draf berita) dan Pintasan; menu samping berkelompok (Konten, Orang, Pendaftaran, Kegiatan, Pengaturan) lengkap termasuk **Akun**. Di ponsel menu dibuka lewat tombol **Menu**.
 - [ ] A4. Menu **Akun**: buat empat akun, satu KOMINFO, satu PAO, satu Manajerial, satu Pembinaan. Catat password awalnya. Harapan: keempatnya muncul di daftar dengan label role.
 - [ ] A5. Coba buat akun dengan email yang sudah dipakai. Harapan: ditolak, "Email itu sudah dipakai akun lain."
 - [ ] A6. Keluar, lalu login sebagai akun KOMINFO. Harapan: menu Akun tidak ada; menu lain lengkap.
@@ -98,8 +98,8 @@ Bisa dikerjakan sebagai KOMINFO atau PAO. Sebaiknya sebagian dicoba sebagai PAO.
 - [ ] E3. Di `/daftar`, kirim formulir kosong. Harapan: tiap isian yang wajib diberi pesan.
 - [ ] E4. Isi dengan data contoh (lihat "Aturan selama uji"), centang persetujuan, kirim. Harapan: pesan berhasil.
 - [ ] E5. Kirim lagi dengan NIM yang sama. Harapan: ditolak karena NIM sudah terdaftar di periode ini.
-- [ ] E6. Menu **Pendaftaran**: cari pendaftar tadi, **tandai hadir** Tour and Exhibition, lalu **jadikan anggota**. Harapan: status berubah, dan orang itu muncul di menu Anggota.
-- [ ] E7. Kirim satu pendaftaran "spam" lalu **hapus** dari menu Pendaftaran. Harapan: hilang dari daftar.
+- [ ] E6. Menu **Pendaftar**: cari pendaftar tadi, **tandai hadir** Tour and Exhibition, lalu **jadikan anggota**. Harapan: status berubah, dan orang itu muncul di menu Anggota.
+- [ ] E7. Kirim satu pendaftaran "spam" lalu **hapus** dari menu Pendaftar. Harapan: hilang dari daftar.
 - [ ] E8. Ubah tanggal Tutup menjadi kemarin. Harapan: `/daftar` menampilkan pendaftaran sudah ditutup.
 
 ## F. Anggota dan atlet
@@ -123,8 +123,8 @@ Login sebagai KOMINFO.
 
 Semua admin selalu punya menu Beranda dan Komentar.
 
-- [ ] H1. Sebagai **PAO**: menu Komentar, Pendaftaran, Periode, Anggota, Alumni. Buka `/admin/berita` lewat alamat. Harapan: "Tidak ada akses".
-- [ ] H2. Sebagai **Manajerial**: menu Komentar, Anggota, Atlet, Prestasi. Daftar anggota hanya bisa dibaca (tanpa tombol Tambah, Ubah, Hapus).
+- [ ] H1. Sebagai **PAO**: menu Komentar, Anggota, Alumni, Pendaftar, Periode; beranda hanya menampilkan pendaftar dan komentar di "Perlu dicek". Buka `/admin/berita` lewat alamat. Harapan: "Tidak ada akses".
+- [ ] H2. Sebagai **Manajerial**: menu Prestasi, Komentar, Anggota, Atlet. Daftar anggota hanya bisa dibaca (tanpa tombol Tambah, Ubah, Hapus).
 - [ ] H3. Sebagai **Pembinaan**: menu Komentar, Wasit, Fun game. Buka `/admin/pendaftaran` lewat alamat. Harapan: "Tidak ada akses".
 - [ ] H4. Sebagai **KOMINFO**: buka `/admin/akun` lewat alamat. Harapan: "Tidak ada akses".
 
@@ -195,7 +195,7 @@ Login sebagai Pembinaan.
 
 Login sebagai PAO. Pakai pendaftar contoh dari bagian E (tambah dua lagi bila perlu).
 
-- [ ] P1. Menu **Pendaftaran**, klik **Unduh Excel**. Harapan: file `pendaftar-2027-<tanggal>.xlsx` terunduh dan terbuka di Excel atau Google Sheets; NIM dan nomor WhatsApp utuh (angka nol di depan tidak hilang).
+- [ ] P1. Menu **Pendaftar**, klik **Unduh Excel**. Harapan: file `pendaftar-2027-<tanggal>.xlsx` terunduh dan terbuka di Excel atau Google Sheets; NIM dan nomor WhatsApp utuh (angka nol di depan tidak hilang).
 - [ ] P2. Pilih tab **Hadir TE**, unduh lagi. Harapan: hanya pendaftar hadir TE.
 - [ ] P3. Cari nama yang tidak ada. Harapan: tombol Unduh Excel tidak bisa diklik.
 

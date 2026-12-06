@@ -1,77 +1,128 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { useAdmin } from "@/components/admin/admin-shell";
-import { ACHIEVEMENT_ROLES, ALUMNI_ROLES, ATHLETE_ROLES, FUN_GAME_ROLES, MEMBER_READ_ROLES, REFEREE_ROLES, REGISTRATION_ROLES, ROLE_LABEL, canAccess } from "@/lib/api";
+import { type Admin, ACHIEVEMENT_ROLES, REFEREE_ROLES, REGISTRATION_ROLES, ROLE_LABEL, api, canAccess } from "@/lib/api";
+import type { AdminCommentPage, AdminNewsItem, AdminRefereePage, AdminRegistrationList, Paged } from "@/lib/types";
 
-type Tile = { href: string; title: string; text: string; dark?: boolean };
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+const RECENT_LIMIT = 50;
+
+/** Satu hal yang perlu dicek: jumlahnya diambil dari API yang sudah ada. `null` = belum dimuat atau gagal. */
+type Check = { key: string; label: string; href: string; load: () => Promise<{ n: number; more?: boolean }> };
+
+function checksFor(admin: Admin): Check[] {
+  const list: Check[] = [];
+  if (canAccess(admin.role, REGISTRATION_ROLES)) {
+    // Tanpa period_id dipakai periode aktif; tanpa periode aktif semua jumlah 0.
+    const reg = () => api<AdminRegistrationList>("/admin/registrations?per_page=1");
+    list.push(
+      { key: "daftar", label: "Pendaftar baru", href: "/admin/pendaftaran", load: async () => ({ n: (await reg()).counts.terdaftar }) },
+      { key: "hadir", label: "Hadir TE, siap jadi anggota", href: "/admin/pendaftaran", load: async () => ({ n: (await reg()).counts.hadir_te }) },
+    );
+  }
+  if (canAccess(admin.role, REFEREE_ROLES)) {
+    list.push({ key: "wasit", label: "Permintaan wasit menunggu", href: "/admin/wasit", load: async () => ({ n: (await api<AdminRefereePage>("/admin/referee-requests?per_page=1")).counts.menunggu }) });
+  }
+  list.push({
+    key: "komentar",
+    label: "Komentar 7 hari terakhir",
+    href: "/admin/komentar",
+    load: async () => {
+      const page = await api<AdminCommentPage>(`/admin/comments?status=disetujui&per_page=${RECENT_LIMIT}`);
+      const since = Date.now() - WEEK_MS;
+      const n = page.data.filter((c) => new Date(c.created_at).getTime() >= since).length;
+      return { n, more: n === RECENT_LIMIT && page.total > RECENT_LIMIT };
+    },
+  });
+  if (canAccess(admin.role)) {
+    list.push({ key: "draf", label: "Draf berita belum terbit", href: "/admin/berita", load: async () => ({ n: (await api<Paged<AdminNewsItem>>("/admin/news?status=draf&per_page=1")).total }) });
+  }
+  return list;
+}
+
+type Shortcut = { href: string; label: string };
+
+function shortcutsFor(admin: Admin): Shortcut[] {
+  const list: Shortcut[] = [];
+  if (canAccess(admin.role)) list.push({ href: "/admin/berita/baru", label: "Tulis berita" }, { href: "/admin/galeri", label: "Unggah foto kegiatan" });
+  if (canAccess(admin.role, ACHIEVEMENT_ROLES)) list.push({ href: "/admin/prestasi", label: "Catat prestasi" });
+  if (canAccess(admin.role, REGISTRATION_ROLES)) list.push({ href: "/admin/anggota", label: "Data anggota" });
+  return list;
+}
 
 export function AdminHome() {
   const admin = useAdmin();
-  const tiles: Tile[] = [
-    { href: "/admin/komentar", title: "Komentar", text: "Komentar berita langsung tampil. Sembunyikan yang tidak pantas." },
-  ];
-  if (canAccess(admin.role)) {
-    tiles.push(
-      { href: "/admin/berita", title: "Berita", text: "Tulis, terbitkan, dan arsipkan berita beserta foto sampulnya.", dark: true },
-      { href: "/admin/berita/baru", title: "Tulis berita", text: "Langsung buka formulir berita baru." },
-      { href: "/admin/galeri", title: "Galeri", text: "Album foto per kegiatan. Foto terbaru tampil di coverflow Beranda.", dark: true },
-      { href: "/admin/situs", title: "Profil situs", text: "Kenalan, visi, cerita Tentang, alamat, Instagram, dan TikTok." },
-      { href: "/admin/jadwal", title: "Jadwal latihan", text: "Atur hari, jam, dan tempat latihan yang tampil di Beranda.", dark: true },
-      { href: "/admin/pengurus", title: "Pengurus", text: "Tentang tiap bidang, jabatan, dan siapa pengurusnya periode ini." },
-    );
-  }
-  if (canAccess(admin.role, REGISTRATION_ROLES)) {
-    const dark = tiles.length % 2 === 0;
-    tiles.push(
-      { href: "/admin/pendaftaran", title: "Pendaftaran", text: "Lihat pendaftar, tandai hadir Tour and Exhibition, jadikan anggota.", dark },
-      { href: "/admin/periode", title: "Periode", text: "Buat periode, atur tanggal buka dan tutup pendaftaran.", dark: !dark },
-    );
-  }
-  if (canAccess(admin.role, MEMBER_READ_ROLES)) {
-    tiles.push({ href: "/admin/anggota", title: "Anggota", text: "Data anggota beserta fotonya; ubah status ke demisioner atau jadikan alumni.", dark: tiles.length % 2 === 0 });
-  }
-  if (canAccess(admin.role, ALUMNI_ROLES)) {
-    tiles.push({ href: "/admin/alumni", title: "Alumni", text: "Daftar alumni, termasuk alumni lama. Situs hanya menampilkan nama dan angkatan.", dark: tiles.length % 2 === 0 });
-  }
-  if (canAccess(admin.role, ATHLETE_ROLES)) {
-    tiles.push({ href: "/admin/atlet", title: "Atlet", text: "Tetapkan atlet periode aktif: posisi, kelompok, nomor punggung.", dark: tiles.length % 2 === 0 });
-  }
-  if (canAccess(admin.role, ACHIEVEMENT_ROLES)) {
-    tiles.push({ href: "/admin/prestasi", title: "Prestasi", text: "Catat kejuaraan yang diraih FABBIS. Tiga terbaru tampil di Beranda.", dark: tiles.length % 2 === 0 });
-  }
-  if (canAccess(admin.role, REFEREE_ROLES)) {
-    tiles.push({ href: "/admin/wasit", title: "Permintaan wasit", text: "Setujui atau tolak permintaan wasit, hubungi pemohon lewat WhatsApp, atur tarif.", dark: tiles.length % 2 === 0 });
-  }
-  if (canAccess(admin.role, FUN_GAME_ROLES)) {
-    tiles.push({ href: "/admin/fun-game", title: "Fun game", text: "Buat acara fun game, lihat pesertanya, dan atur tautan grup WhatsApp.", dark: tiles.length % 2 === 0 });
-  }
-  if (admin.role === "super_admin") {
-    tiles.push({ href: "/admin/akun", title: "Akun admin", text: "Buat akun pengurus, atur role, reset password, nonaktifkan.", dark: tiles.length % 2 === 0 });
-  }
-  tiles.push({ href: "/admin/password", title: "Ganti password", text: "Ganti password akunmu sendiri.", dark: tiles.length % 2 === 0 });
+  const [checks] = useState(() => checksFor(admin));
+  const [counts, setCounts] = useState<Record<string, { n: number; more?: boolean } | "gagal">>({});
+
+  useEffect(() => {
+    let alive = true;
+    for (const c of checks) {
+      c.load().then(
+        (r) => alive && setCounts((prev) => ({ ...prev, [c.key]: r })),
+        () => alive && setCounts((prev) => ({ ...prev, [c.key]: "gagal" })),
+      );
+    }
+    return () => {
+      alive = false;
+    };
+  }, [checks]);
+
+  const shortcuts = shortcutsFor(admin);
 
   return (
     <>
-      <h1 className="display text-[48px] sm:text-[64px]">Halo, {admin.full_name}</h1>
-      <p className="mt-3 text-abu">
-        Masuk sebagai <span className="font-semibold text-arang">{ROLE_LABEL[admin.role]}</span> ({admin.email}).
+      <h1 className="display text-[44px] sm:text-[56px]">Halo, {admin.full_name}</h1>
+      <p className="mt-2 text-abu">
+        {ROLE_LABEL[admin.role]} · {admin.email}
       </p>
 
-      {tiles.length > 0 && (
-        <ul className="mt-10 grid max-w-[880px] gap-4 sm:grid-cols-2">
-          {tiles.map((t) => (
-            <li key={t.href}>
-              <Link
-                href={t.href}
-                className={`flex min-h-[140px] flex-col justify-between rounded-[14px] p-6 transition-colors ${t.dark ? "bg-arang text-white hover:bg-merah" : "border-2 border-arang hover:bg-blush"}`}
-              >
-                <span className="display text-[36px]">{t.title}</span>
-                <span className={`text-[15px] ${t.dark ? "text-[#e9dcda]" : "text-abu"}`}>{t.text}</span>
-              </Link>
-            </li>
-          ))}
+      <section aria-labelledby="perlu-dicek" className="mt-10">
+        <h2 id="perlu-dicek" className="display text-[32px]">
+          Perlu dicek
+        </h2>
+        <ul className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {checks.map((c) => {
+            const v = counts[c.key];
+            const n = v && v !== "gagal" ? v.n : null;
+            const hot = n !== null && n > 0;
+            return (
+              <li key={c.key}>
+                <Link
+                  href={c.href}
+                  className={`flex min-h-[88px] items-center gap-5 rounded-[14px] border-2 p-4 sm:min-h-[112px] sm:p-5 transition-colors ${hot ? "border-arang bg-white shadow-[4px_4px_0_var(--color-arang)] hover:bg-blush" : "border-garis text-abu hover:border-arang"}`}
+                >
+                  <span aria-live="polite" className={`display min-w-[2ch] text-[52px] leading-none ${hot ? "text-merah" : ""}`}>
+                    {v === undefined ? "…" : v === "gagal" ? "–" : `${v.n}${v.more ? "+" : ""}`}
+                  </span>
+                  <span className={`text-[16px] font-semibold ${hot ? "text-arang" : ""}`}>
+                    {c.label}
+                    {v === "gagal" && <span className="block text-[13px] font-normal text-merah">Gagal dimuat</span>}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
         </ul>
+      </section>
+
+      {shortcuts.length > 0 && (
+        <section aria-labelledby="pintasan" className="mt-10">
+          <h2 id="pintasan" className="display text-[32px]">
+            Pintasan
+          </h2>
+          <ul className="mt-4 flex flex-wrap gap-3">
+            {shortcuts.map((s) => (
+              <li key={s.href}>
+                <Link href={s.href} className="inline-flex min-h-11 items-center rounded-lg bg-arang px-5 font-semibold text-white transition-colors hover:bg-merah">
+                  {s.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
     </>
   );
