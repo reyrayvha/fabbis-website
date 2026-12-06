@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { ApiError, sendMessage } from "@/lib/api";
+import { FILL_MESSAGE_EVENT, type FillMessageDetail } from "./alumni-join";
 
 const MAX_BYTES = 5 * 1024 * 1024;
 const lineClass =
@@ -32,6 +33,18 @@ export function MessageForm() {
   useEffect(() => () => {
     if (previewRef.current) URL.revokeObjectURL(previewRef.current);
   }, []);
+
+  // Dari formulir jaringan alumni: nama dan angkatan diisikan, lalu kursor ke kotak pesan.
+  useEffect(() => {
+    const fill = (e: Event) => {
+      const { name, cohort } = (e as CustomEvent<FillMessageDetail>).detail;
+      setName(name);
+      setCohort(cohort);
+      document.getElementById(`${id}-pesan`)?.focus({ preventScroll: true });
+    };
+    window.addEventListener(FILL_MESSAGE_EVENT, fill);
+    return () => window.removeEventListener(FILL_MESSAGE_EVENT, fill);
+  }, [id]);
 
   function pick(file: File | undefined) {
     if (!file) return;

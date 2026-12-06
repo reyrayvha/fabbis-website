@@ -38,7 +38,8 @@ Status: disetujui pemilik (2026-12-03). Belum diimplementasikan.
 | GET | `/albums` | Album galeri yang sudah berfoto (Rilis 2) |
 | GET | `/albums/{slug}` | Satu album beserta fotonya (Rilis 2) |
 | GET | `/gallery/highlights` | Foto pilihan untuk coverflow Beranda (Rilis 2) |
-| GET | `/alumni` | Demisioner dan alumni: nama dan angkatan (Rilis 2) |
+| GET | `/alumni` | Demisioner dan alumni: nama, angkatan, dan kota/pekerjaan bila diizinkan (Rilis 2) |
+| POST | `/alumni` | Alumni mendaftarkan diri ke jaringan alumni; menunggu persetujuan (dibatasi lajunya) (Rilis 2) |
 | GET, POST | `/alumni-messages` | Pesan dan kesan yang tampil; kirim pesan dengan foto opsional (dibatasi lajunya) (Rilis 2) |
 | GET | `/achievements?level=` | Prestasi, terbaru dulu (Rilis 2) |
 | GET, POST | `/news/{slug}/comments` | Komentar yang disetujui; kirim komentar (dibatasi lajunya) (Rilis 2) |
@@ -135,7 +136,9 @@ SA = super admin, KI = KOMINFO. Keduanya boleh semua baris kecuali yang disebut 
 | PATCH, DELETE | `/admin/members/{id}` | Ubah atau hapus (soft delete) | PAO |
 | POST | `/admin/members/{id}/alumni` | Jadikan alumni (Rilis 2) | PAO |
 | GET, POST | `/admin/alumni` | Alumni (Rilis 2) | PAO |
-| PATCH, DELETE | `/admin/alumni/{id}` | Ubah atau hapus alumni | PAO |
+| PATCH, DELETE | `/admin/alumni/{id}` | Ubah, terima, atau hapus alumni | PAO |
+| POST | `/admin/alumni/{id}/merge` | Gabungkan kiriman ke data alumni lama | PAO |
+| GET | `/admin/alumni/export` | Unduh alumni sebagai Excel `.xlsx` | PAO |
 | GET | `/admin/alumni-messages?status=` | Pesan dan kesan | PAO |
 | PATCH, DELETE | `/admin/alumni-messages/{id}` | Sembunyikan, tampilkan, atau hapus pesan | PAO |
 | GET | `/admin/athletes?period_id=` | Atlet per periode | Manajerial |
@@ -222,12 +225,12 @@ Jam ditulis `HH:MM` dan berarti WIB. `day_of_week`: 1 = Senin sampai 7 = Minggu.
 
 **Publik**
 
-- `GET /athletes` → `{ "period": "2027", "data": [{ "id", "full_name", "photo_url", "position", "major", "jersey_number" }] }`. Atlet periode aktif yang anggotanya belum dihapus, urut posisi (PG sampai C) lalu nama. `id` adalah id anggota. `jersey_number` 0–99 atau `null` bila belum ditetapkan (publik sejak 2026-12-04). Tanpa periode aktif: `{ "period": null, "data": [] }`. Kelompok tidak ditampilkan.
+- `GET /athletes` → `{ "period": "2027", "data": [{ "id", "full_name", "photo_url", "position", "major", "jersey_number", "instagram", "tiktok" }] }`. Atlet periode aktif yang anggotanya belum dihapus, urut posisi (PG sampai C) lalu nama. `id` adalah id anggota. `jersey_number` 0–99 atau `null` bila belum ditetapkan (publik sejak 2026-12-04). `instagram` dan `tiktok` berupa username tanpa `@`, atau `null` (sejak 2026-12-06). Tanpa periode aktif: `{ "period": null, "data": [] }`. Kelompok tidak ditampilkan.
 
 **Anggota** (baca: SA, KI, PAO, Manajerial; ubah: SA, KI, PAO; role lain `403 forbidden`)
 
-- `GET /admin/members?q=&status=&page=&per_page=`: anggota yang belum dihapus, urut nama. `q` mencari nama atau NIM. Tiap item: `id`, `nim`, `full_name`, `major`, `cohort_year`, `whatsapp`, `photo_id`, `photo_url`, `status`, `graduation_year`, `was_board` (pernah tercatat di susunan pengurus, sejak Rilis 2), `created_at`, `updated_at`.
-- `POST /admin/members`: `{ "nim", "full_name", "major", "cohort_year", "whatsapp", "photo_id", "status", "graduation_year" }`. Hanya `full_name` dan `major` yang wajib; `status` bawaan `aktif` (sejak Rilis 2 hanya `aktif` yang diterima saat membuat). `201` → satu item.
+- `GET /admin/members?q=&status=&page=&per_page=`: anggota yang belum dihapus, urut nama. `q` mencari nama atau NIM. Tiap item: `id`, `nim`, `full_name`, `major`, `cohort_year`, `whatsapp`, `photo_id`, `photo_url`, `status`, `graduation_year`, `instagram`, `tiktok`, `was_board` (pernah tercatat di susunan pengurus, sejak Rilis 2), `created_at`, `updated_at`.
+- `POST /admin/members`: `{ "nim", "full_name", "major", "cohort_year", "whatsapp", "photo_id", "status", "graduation_year", "instagram", "tiktok" }`. Hanya `full_name` dan `major` yang wajib; `status` bawaan `aktif` (sejak Rilis 2 hanya `aktif` yang diterima saat membuat). `201` → satu item.
 - `PATCH /admin/members/{id}`: field mana saja dari `POST`; field yang boleh kosong bisa dikosongkan dengan `null`. `200` → satu item.
 - `DELETE /admin/members/{id}`: hapus lunak (`deleted_at`), `204`. Anggota hilang dari daftar admin dan dari halaman atlet; riwayat pendaftaran tetap.
 - Aturan isian (`422 invalid_input`):
@@ -236,6 +239,7 @@ Jam ditulis `HH:MM` dan berarti WIB. `day_of_week`: 1 = Senin sampai 7 = Minggu.
   - `cohort_year`, `graduation_year`: 1980 sampai tahun depan, boleh kosong; tahun lulus tidak boleh sebelum angkatan.
   - `whatsapp`: dirapikan ke `62...` seperti pendaftaran, boleh kosong.
   - `photo_id`: foto publik yang ada.
+  - `instagram`, `tiktok` (sejak 2026-12-06): boleh kosong. Boleh dikirim sebagai username, `@username`, atau tautan profil (`instagram.com/username`, `tiktok.com/@username`); disimpan sebagai username huruf kecil. Instagram 1–30 karakter, TikTok 2–24 karakter; hanya huruf, angka, titik, dan garis bawah. Tampil di publik pada kartu atlet dan pengurus.
   - `status` (Rilis 2): `aktif`, `demisioner`, atau `alumni`. `demisioner` hanya untuk anggota yang pernah tercatat di susunan pengurus periode mana pun. `alumni` tidak bisa dipilih lewat `PATCH`; pakai `POST /admin/members/{id}/alumni`. Anggota berstatus `alumni` tidak bisa diubah statusnya: `409 member_is_alumni` (hapus data alumninya dulu bila salah).
 
 **Atlet** (SA, KI, Manajerial; role lain `403 forbidden`)
@@ -250,7 +254,7 @@ Unit punya `code` (huruf kecil, dipakai di alamat `/pengurus/{code}`, tidak bisa
 
 **Publik** (hanya nama, foto, dan jabatan; anggota yang dihapus tidak tampil)
 
-- `GET /organization` → `{ "period": "2027", "units": [{ "code", "short_name", "name", "description", "main_duty", "board": [{ "member_id", "full_name", "photo_url", "position" }] }] }`. `board` berisi pengurus periode aktif, urut jabatan lalu nama. `member_id` sama dengan `id` di `GET /athletes`, untuk menyatukan orang yang atlet sekaligus pengurus. Tanpa periode aktif: `period` null dan semua `board` kosong.
+- `GET /organization` → `{ "period": "2027", "units": [{ "code", "short_name", "name", "description", "main_duty", "board": [{ "member_id", "full_name", "photo_url", "position", "instagram", "tiktok" }] }] }`. `board` berisi pengurus periode aktif, urut jabatan lalu nama. `member_id` sama dengan `id` di `GET /athletes`, untuk menyatukan orang yang atlet sekaligus pengurus. Tanpa periode aktif: `period` null dan semua `board` kosong.
 - `GET /organization/{code}` → `{ "period", "unit": { ...satu unit seperti di atas } }`. `404` bila kode tidak ada.
 
 **Admin** (SA dan KI; role lain `403 forbidden`)
@@ -301,15 +305,19 @@ Urutan status anggota: `aktif`, lalu `demisioner` (mantan pengurus yang baru sel
 
 **Publik**
 
-- `GET /alumni` → `{ "demisioner": [{ "full_name", "cohort_year" }], "alumni": [{ "full_name", "cohort_year" }] }`. Demisioner dari anggota berstatus `demisioner` yang belum dihapus; alumni dari tabel `alumni` yang belum dihapus. Urut angkatan terbaru dulu (angkatan kosong di akhir), lalu nama. Tanpa halaman, karena isinya hanya nama dan tahun; paling banyak 2000 baris per daftar. NIM, WhatsApp, jurusan, dan tahun lulus tidak dikirim.
+- `GET /alumni` → `{ "demisioner": [{ "full_name", "cohort_year" }], "alumni": [{ "full_name", "cohort_year", "domicile"?, "occupation"? }] }`. Demisioner dari anggota berstatus `demisioner` yang belum dihapus; alumni dari tabel `alumni` yang belum dihapus dan berstatus `disetujui`. `domicile` (kota) dan `occupation` (pekerjaan) hanya ada bila terisi dan alumni itu mengizinkan (`show_details`); selain itu field-nya tidak dikirim. Urut angkatan terbaru dulu (angkatan kosong di akhir), lalu nama. Tanpa halaman, karena isinya hanya nama dan tahun; paling banyak 2000 baris per daftar. NIM, WhatsApp, jurusan, dan tahun lulus tidak dikirim.
+
+- `POST /alumni` (jaringan alumni, 2026-12-06): `{ "full_name", "cohort_year", "graduation_year", "major", "whatsapp", "domicile", "occupation", "show_details", "website" }`. Wajib: `full_name`, `cohort_year`, `whatsapp`; lainnya boleh kosong, `show_details` bawaan `false`. Disimpan berstatus `menunggu` dan bertanda diisi sendiri; tampil di situs setelah diterima admin. `202` → `{ "status": "menunggu" }`. `website` adalah jebakan bot: bila terisi, balasan sama tetapi tidak disimpan. Batas laju 3 kiriman per alamat IP per 10 menit. Aturan isian seperti admin, ditambah `domicile` 2–60 karakter dan `occupation` 2–80 karakter (atau kosong).
 
 **Admin** (SA, KI, PAO; role lain `403 forbidden`)
 
 - `POST /admin/members/{id}/alumni`: `{ "graduation_year", "cohort_year" }`, keduanya boleh kosong (dipakai isian anggota bila tidak dikirim). Dalam satu transaksi: membuat data alumni dari anggota (nama, angkatan, jurusan, NIM, WhatsApp, tahun lulus), menautkannya, dan mengubah status anggota menjadi `alumni` (tahun lulus dan angkatan anggota ikut diperbarui). `201` → satu alumni. `409 member_is_alumni` bila sudah alumni; `404` bila anggota tidak ada.
-- `GET /admin/alumni?q=&cohort_year=&page=&per_page=`: alumni yang belum dihapus, urut angkatan terbaru lalu nama. `q` mencari nama atau NIM. Tiap item: `id`, `full_name`, `cohort_year`, `major`, `graduation_year`, `nim`, `whatsapp`, `member_id`, `created_at`, `updated_at`.
-- `POST /admin/alumni`: `{ "full_name", "cohort_year", "major", "graduation_year", "nim", "whatsapp" }`. Hanya `full_name` yang wajib. `201` → satu item.
-- `PATCH /admin/alumni/{id}`: field mana saja dari `POST`; yang boleh kosong bisa dikosongkan dengan `null`. `200` → satu item.
-- `DELETE /admin/alumni/{id}`: hapus lunak, `204`. Bila alumni itu berasal dari anggota, status anggotanya kembali menjadi `demisioner` (bila pernah menjadi pengurus) atau `aktif`.
+- `GET /admin/alumni?status=&q=&cohort_year=&page=&per_page=`: alumni yang belum dihapus, urut angkatan terbaru lalu nama (`status=menunggu`: kiriman terlama dulu). `status` bawaan `disetujui`. `q` mencari nama atau NIM. Balasan berisi `pending` (jumlah kiriman menunggu). Tiap item: `id`, `full_name`, `cohort_year`, `major`, `graduation_year`, `nim`, `whatsapp`, `domicile`, `occupation`, `show_details`, `status`, `self_submitted`, `member_id`, `created_at`, `updated_at`; untuk kiriman menunggu juga `matches` (alumni disetujui bernama sama tanpa membedakan huruf besar: `[{ "id", "full_name", "cohort_year" }]`), selain itu `[]`.
+- `GET /admin/alumni/export`: semua alumni disetujui sebagai `.xlsx` (Nama, Angkatan, Tahun lulus, Jurusan, NIM, WhatsApp, Kota, Pekerjaan, Tampil di situs), urut angkatan; `Cache-Control: no-store`; isian ditulis sebagai teks.
+- `POST /admin/alumni`: `{ "full_name", "cohort_year", "major", "graduation_year", "nim", "whatsapp", "domicile", "occupation", "show_details" }`. Hanya `full_name` yang wajib. Langsung `disetujui`. `201` → satu item.
+- `PATCH /admin/alumni/{id}`: field mana saja dari `POST`, ditambah `"status": "disetujui"` untuk menerima kiriman (status tidak bisa dikembalikan ke `menunggu`); yang boleh kosong bisa dikosongkan dengan `null`. `200` → satu item.
+- `POST /admin/alumni/{id}/merge`: `{ "into_id" }`. Kiriman menunggu `{id}` digabung ke alumni disetujui `into_id`: isian kiriman yang terisi menggantikan isian lama (nama dan NIM lama tetap), lalu kiriman dihapus permanen. `200` → alumni hasil gabungan. `404` bila salah satu tidak ada; `422` bila `{id}` bukan kiriman menunggu atau `into_id` belum disetujui.
+- `DELETE /admin/alumni/{id}`: kiriman menunggu dihapus permanen ("Tolak", supaya data pribadinya tidak tersimpan); selain itu hapus lunak. `204`. Bila alumni itu berasal dari anggota, status anggotanya kembali menjadi `demisioner` (bila pernah menjadi pengurus) atau `aktif`.
 - Aturan isian (`422 invalid_input`): `full_name` 2–100 karakter; `major` 2–100 karakter atau kosong; `cohort_year` dan `graduation_year` 1980 sampai tahun depan, tahun lulus tidak sebelum angkatan; `nim` dan `whatsapp` seperti anggota. NIM unik di antara alumni yang belum dihapus: `409 nim_taken`.
 
 ## Pesan dan kesan (Rilis 2, diimplementasikan 2026-12-06)

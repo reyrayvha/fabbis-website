@@ -1,21 +1,38 @@
-//! Alumni dan demisioner. Publik: nama dan angkatan. Admin: SA, KOMINFO, PAO.
+//! Alumni dan demisioner. Publik: daftar (nama, angkatan, kota/pekerjaan bila diizinkan) dan
+//! formulir jaringan alumni. Admin: SA, KOMINFO, PAO.
 
-use axum::{Json, extract::State, http::StatusCode};
+use axum::{
+    Json,
+    extract::State,
+    http::{
+        StatusCode,
+        header::{CACHE_CONTROL, CONTENT_DISPOSITION, CONTENT_TYPE},
+    },
+    response::IntoResponse,
+};
 use serde::{Deserialize, Serialize};
 use time::OffsetDateTime;
 
 use crate::{
     AppState,
     error::AppError,
-    extract::{ApiJson, ApiPath, ApiQuery, double_option, paging},
+    extract::{ApiJson, ApiPath, ApiQuery, ClientIp, double_option, paging},
     repositories::{
-        alumni::{self as repo, AdminAlumnus, NIM_INDEX, PublicPerson},
+        alumni::{self as repo, AdminAlumnus, NIM_INDEX, PublicPerson, Source},
+        comments::ReviewStatus,
         members::{self as members_repo, MemberStatus},
         registrations::escape_like,
         sessions::CurrentAdmin,
     },
-    routes::members::{MEMBER_IS_ALUMNI, WRITE},
-    services::alumni::{CleanAlumnus, PUBLIC_LIMIT, RawAlumnus, validate},
+    routes::{
+        members::{MEMBER_IS_ALUMNI, WRITE},
+        registrations::XLSX,
+    },
+    services::{
+        alumni::{CleanAlumnus, PUBLIC_LIMIT, RawAlumnus, validate, validate_self},
+        alumni_export,
+        comment::is_bot,
+    },
 };
 
 const NIM_TAKEN: AppError = AppError::Conflict {
@@ -49,7 +66,73 @@ pub async fn list_public(State(state): State<AppState>) -> Result<Json<PublicLis
 }
 
 #[derive(Deserialize)]
+pub struct SubmitInput {
+    full_name: String,
+    #[serde(default)]
+    cohort_year: Option<i32>,
+    #[serde(default)]
+    graduation_year: Option<i32>,
+    #[serde(default)]
+    major: Option<String>,
+    #[serde(default)]
+    whatsapp: Option<String>,
+    #[serde(default)]
+    domicile: Option<String>,
+    #[serde(default)]
+    occupation: Option<String>,
+    #[serde(default)]
+    show_details: bool,
+    /// Isian jebakan bot (disembunyikan di formulir).
+    #[serde(default)]
+    website: Option<String>,
+}
+
+#[derive(Serialize)]
+pub struct Submitted {
+    status: ReviewStatus,
+}
+
+/// Jaringan alumni: alumni mendaftarkan diri; tampil setelah diterima admin.
+pub async fn submit(
+    State(state): State<AppState>,
+    ClientIp(ip): ClientIp,
+    ApiJson(input): ApiJson<SubmitInput>,
+) -> Result<(StatusCode, Json<Submitted>), AppError> {
+    if state.alumni_limiter.hit(&ip) {
+        return Err(AppError::TooManyRequests);
+    }
+    let clean = validate_self(
+        &RawAlumnus {
+            full_name: &input.full_name,
+            cohort_year: input.cohort_year,
+            major: input.major.as_deref(),
+            graduation_year: input.graduation_year,
+            nim: None,
+            whatsapp: input.whatsapp.as_deref(),
+            domicile: input.domicile.as_deref(),
+            occupation: input.occupation.as_deref(),
+            show_details: input.show_details,
+        },
+        this_year(),
+    )?;
+    if is_bot(input.website.as_deref()) {
+        tracing::info!("kiriman alumni jebakan bot diabaikan");
+    } else {
+        let mut conn = state.db.acquire().await?;
+        let id = repo::insert(&mut conn, &clean, None, Source::SelfSubmitted).await?;
+        tracing::info!(alumni_id = id, "kiriman jaringan alumni masuk");
+    }
+    Ok((
+        StatusCode::ACCEPTED,
+        Json(Submitted {
+            status: ReviewStatus::Menunggu,
+        }),
+    ))
+}
+
+#[derive(Deserialize)]
 pub struct ListQuery {
+    status: Option<ReviewStatus>,
     q: Option<String>,
     cohort_year: Option<i16>,
     page: Option<i64>,
@@ -62,6 +145,8 @@ pub struct Page {
     page: i64,
     per_page: i64,
     total: i64,
+    /// Jumlah kiriman menunggu persetujuan.
+    pending: i64,
 }
 
 pub async fn list_admin(
@@ -80,6 +165,7 @@ pub async fn list_admin(
         &state.db,
         search.as_deref(),
         q.cohort_year,
+        q.status.unwrap_or(ReviewStatus::Disetujui),
         per_page,
         offset,
     )
@@ -89,6 +175,7 @@ pub async fn list_admin(
         page,
         per_page,
         total,
+        pending: repo::pending_count(&state.db).await?,
     }))
 }
 
@@ -105,6 +192,12 @@ pub struct CreateInput {
     nim: Option<String>,
     #[serde(default)]
     whatsapp: Option<String>,
+    #[serde(default)]
+    domicile: Option<String>,
+    #[serde(default)]
+    occupation: Option<String>,
+    #[serde(default)]
+    show_details: bool,
 }
 
 pub async fn create(
@@ -121,11 +214,14 @@ pub async fn create(
             graduation_year: input.graduation_year,
             nim: input.nim.as_deref(),
             whatsapp: input.whatsapp.as_deref(),
+            domicile: input.domicile.as_deref(),
+            occupation: input.occupation.as_deref(),
+            show_details: input.show_details,
         },
         this_year(),
     )?;
     let mut conn = state.db.acquire().await?;
-    let id = repo::insert(&mut conn, &clean, None)
+    let id = repo::insert(&mut conn, &clean, None, Source::Admin)
         .await
         .map_err(map_nim_conflict)?;
     tracing::info!(admin_id = admin.id, alumni_id = id, "alumni disimpan");
@@ -146,6 +242,13 @@ pub struct UpdateInput {
     nim: Option<Option<String>>,
     #[serde(default, deserialize_with = "double_option")]
     whatsapp: Option<Option<String>>,
+    #[serde(default, deserialize_with = "double_option")]
+    domicile: Option<Option<String>>,
+    #[serde(default, deserialize_with = "double_option")]
+    occupation: Option<Option<String>>,
+    show_details: Option<bool>,
+    /// Hanya `disetujui` (menerima kiriman).
+    status: Option<ReviewStatus>,
 }
 
 pub async fn update(
@@ -155,10 +258,21 @@ pub async fn update(
     ApiJson(input): ApiJson<UpdateInput>,
 ) -> Result<Json<AdminAlumnus>, AppError> {
     admin.require(WRITE)?;
+    let approve = match input.status {
+        None => false,
+        Some(ReviewStatus::Disetujui) => true,
+        Some(_) => {
+            return Err(AppError::InvalidInput(
+                "Kiriman hanya bisa diterima; untuk menolak, hapus kirimannya.",
+            ));
+        }
+    };
     let current = find_or_404(&state, id).await?;
     let major = input.major.unwrap_or(current.major);
     let nim = input.nim.unwrap_or(current.nim);
     let whatsapp = input.whatsapp.unwrap_or(current.whatsapp);
+    let domicile = input.domicile.unwrap_or(current.domicile);
+    let occupation = input.occupation.unwrap_or(current.occupation);
     let clean = validate(
         &RawAlumnus {
             full_name: input.full_name.as_deref().unwrap_or(&current.full_name),
@@ -171,17 +285,67 @@ pub async fn update(
                 .unwrap_or(current.graduation_year.map(i32::from)),
             nim: nim.as_deref(),
             whatsapp: whatsapp.as_deref(),
+            domicile: domicile.as_deref(),
+            occupation: occupation.as_deref(),
+            show_details: input.show_details.unwrap_or(current.show_details),
         },
         this_year(),
     )?;
-    if !repo::update(&state.db, id, &clean)
+    if !repo::update(&state.db, id, &clean, approve)
         .await
         .map_err(map_nim_conflict)?
     {
         return Err(AppError::NotFound);
     }
-    tracing::info!(admin_id = admin.id, alumni_id = id, "alumni diubah");
+    if approve && current.status == ReviewStatus::Menunggu {
+        tracing::info!(
+            admin_id = admin.id,
+            alumni_id = id,
+            "kiriman alumni diterima"
+        );
+    } else {
+        tracing::info!(admin_id = admin.id, alumni_id = id, "alumni diubah");
+    }
     Ok(Json(find_or_404(&state, id).await?))
+}
+
+#[derive(Deserialize)]
+pub struct MergeInput {
+    into_id: i64,
+}
+
+/// Gabungkan kiriman menunggu ke data alumni lama (misalnya alumni yang dulu ditambahkan pengurus).
+pub async fn merge(
+    State(state): State<AppState>,
+    admin: CurrentAdmin,
+    ApiPath(id): ApiPath<i64>,
+    ApiJson(input): ApiJson<MergeInput>,
+) -> Result<Json<AdminAlumnus>, AppError> {
+    admin.require(WRITE)?;
+    let from = find_or_404(&state, id).await?;
+    let into = find_or_404(&state, input.into_id).await?;
+    if from.status != ReviewStatus::Menunggu {
+        return Err(AppError::InvalidInput(
+            "Hanya kiriman yang menunggu yang bisa digabungkan.",
+        ));
+    }
+    if into.status != ReviewStatus::Disetujui {
+        return Err(AppError::InvalidInput(
+            "Gabungkan ke alumni yang sudah terdaftar.",
+        ));
+    }
+    if !repo::merge(&state.db, id, input.into_id).await? {
+        return Err(AppError::InvalidInput(
+            "Tahun lulus tidak boleh sebelum angkatan. Ubah salah satu data dulu.",
+        ));
+    }
+    tracing::info!(
+        admin_id = admin.id,
+        from_id = id,
+        alumni_id = input.into_id,
+        "kiriman alumni digabungkan"
+    );
+    Ok(Json(find_or_404(&state, input.into_id).await?))
 }
 
 pub async fn remove(
@@ -195,6 +359,38 @@ pub async fn remove(
     }
     tracing::info!(admin_id = admin.id, alumni_id = id, "alumni dihapus");
     Ok(StatusCode::NO_CONTENT)
+}
+
+/// Unduh semua alumni disetujui sebagai Excel.
+pub async fn export(
+    State(state): State<AppState>,
+    admin: CurrentAdmin,
+) -> Result<impl IntoResponse, AppError> {
+    admin.require(WRITE)?;
+    let max = alumni_export::MAX_ROWS;
+    let rows = repo::list_approved(&state.db, max as i64 + 1).await?;
+    if rows.len() > max {
+        return Err(AppError::Conflict {
+            code: "export_too_large",
+            message: "Lebih dari 5000 alumni; hubungi pengembang.",
+        });
+    }
+    let bytes =
+        alumni_export::build(&rows).map_err(|_| AppError::Internal("gagal membuat file Excel"))?;
+    let name = alumni_export::file_name(OffsetDateTime::now_utc());
+    // Data pribadi tidak dicatat, hanya siapa dan berapa baris.
+    tracing::info!(admin_id = admin.id, rows = rows.len(), "ekspor alumni");
+    Ok((
+        [
+            (CONTENT_TYPE, XLSX.to_owned()),
+            (
+                CONTENT_DISPOSITION,
+                format!("attachment; filename=\"{name}\""),
+            ),
+            (CACHE_CONTROL, "no-store".to_owned()),
+        ],
+        bytes,
+    ))
 }
 
 #[derive(Deserialize)]
@@ -230,10 +426,13 @@ pub async fn from_member(
                 .or(member.graduation_year.map(i32::from)),
             nim: member.nim.as_deref(),
             whatsapp: member.whatsapp.as_deref(),
+            domicile: None,
+            occupation: None,
+            show_details: false,
         },
         this_year(),
     )?;
-    let id = repo::insert(&mut tx, &clean, Some(member_id))
+    let id = repo::insert(&mut tx, &clean, Some(member_id), Source::Admin)
         .await
         .map_err(map_nim_conflict)?;
     members_repo::set_alumni(&mut tx, member_id, clean.cohort_year, clean.graduation_year).await?;

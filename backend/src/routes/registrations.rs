@@ -217,7 +217,7 @@ pub struct ExportQuery {
     q: Option<String>,
 }
 
-const XLSX: &str = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+pub(crate) const XLSX: &str = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
 /// Unduh pendaftar sesuai saringan sebagai file Excel.
 pub async fn export(

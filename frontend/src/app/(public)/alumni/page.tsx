@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { AlumniJoin } from "@/components/alumni-join";
 import { MessageBalloon } from "@/components/message-balloon";
 import { MessageForm } from "@/components/message-form";
 import { ScrollFx } from "@/components/scroll-fx";
@@ -20,6 +21,9 @@ export default function AlumniPage() {
             Alumni
           </h1>
           <p className="mt-6 max-w-[52ch] text-[19px]">Sekali FABBIS, tetap keluarga. Mereka yang pernah bermain dan mengurus FABBIS, dari angkatan ke angkatan.</p>
+          <div className="mt-10 max-w-[880px]">
+            <AlumniJoin />
+          </div>
         </div>
       </section>
       <section aria-label="Daftar demisioner dan alumni" className="rounded-t-[32px] bg-white">
@@ -49,11 +53,11 @@ export default function AlumniPage() {
 
 /** Kelompokkan per angkatan; urutan dari backend (angkatan terbaru dulu, kosong di akhir) dipertahankan. */
 function byCohort(people: AlumniPerson[]) {
-  const groups: { cohort: number | null; names: string[] }[] = [];
+  const groups: { cohort: number | null; people: AlumniPerson[] }[] = [];
   for (const p of people) {
     const last = groups.at(-1);
-    if (last && last.cohort === p.cohort_year) last.names.push(p.full_name);
-    else groups.push({ cohort: p.cohort_year, names: [p.full_name] });
+    if (last && last.cohort === p.cohort_year) last.people.push(p);
+    else groups.push({ cohort: p.cohort_year, people: [p] });
   }
   return groups;
 }
@@ -108,11 +112,15 @@ async function AlumniResults() {
               <section key={g.cohort ?? "tanpa"} aria-label={g.cohort ? `Angkatan ${g.cohort}` : "Angkatan belum tercatat"} data-fx="rise" className="komik blok overflow-hidden">
                 <h3 className="display bg-arang px-4 py-2 text-[26px] text-white">{g.cohort ? `Angkatan ${g.cohort}` : "Angkatan belum tercatat"}</h3>
                 <ul className="divide-y divide-garis px-4 py-2">
-                  {g.names.map((name, i) => (
-                    <li key={`${name}-${i}`} className="py-1.5 font-semibold">
-                      {name}
-                    </li>
-                  ))}
+                  {g.people.map((p, i) => {
+                    const extra = [p.domicile, p.occupation].filter(Boolean).join(" · ");
+                    return (
+                      <li key={`${p.full_name}-${i}`} className="py-1.5">
+                        <span className="block font-semibold">{p.full_name}</span>
+                        {extra && <span className="block text-[14px] text-abu">{extra}</span>}
+                      </li>
+                    );
+                  })}
                 </ul>
               </section>
             ))}

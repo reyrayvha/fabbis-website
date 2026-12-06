@@ -16,6 +16,7 @@ import type {
   AthleteInput,
   AchievementInput,
   AdminAchievement,
+  AdminAlumniPage,
   AdminCommentPage,
   AdminMessage,
   AdminMessagePage,
@@ -34,6 +35,7 @@ import type {
   CommentInput,
   ReviewStatus,
   AlumnusInput,
+  AlumniJoinInput,
   Member,
   MemberInput,
   MemberStatus,
@@ -311,11 +313,14 @@ export const adminFunGames = {
 export const ALUMNI_ROLES: AdminRole[] = ["pao"];
 
 export const adminAlumni = {
-  list: (q: string, page: number, perPage = 25) => {
-    const p = new URLSearchParams({ page: String(page), per_page: String(perPage) });
+  list: (q: string, page: number, status: "disetujui" | "menunggu" = "disetujui", perPage = 25) => {
+    const p = new URLSearchParams({ page: String(page), per_page: String(perPage), status });
     if (q.trim()) p.set("q", q.trim());
-    return api<Paged<Alumnus>>(`/admin/alumni?${p}`);
+    return api<AdminAlumniPage>(`/admin/alumni?${p}`);
   },
+  approve: (id: number) => api<Alumnus>(`/admin/alumni/${id}`, { method: "PATCH", body: JSON.stringify({ status: "disetujui" }) }),
+  merge: (id: number, intoId: number) => api<Alumnus>(`/admin/alumni/${id}/merge`, { method: "POST", body: JSON.stringify({ into_id: intoId }) }),
+  exportFile: () => download("/admin/alumni/export", "alumni-fabbis.xlsx"),
   create: (input: AlumnusInput) => api<Alumnus>("/admin/alumni", { method: "POST", body: JSON.stringify(input) }),
   update: (id: number, input: Partial<AlumnusInput>) =>
     api<Alumnus>(`/admin/alumni/${id}`, { method: "PATCH", body: JSON.stringify(input) }),
@@ -376,6 +381,11 @@ export function uploadMedia(file: File): Promise<UploadedMedia> {
   const form = new FormData();
   form.append("file", file);
   return api<UploadedMedia>("/admin/media", { method: "POST", body: form });
+}
+
+/** Formulir jaringan alumni dari situs publik. Tampil setelah diterima pengurus. */
+export function joinAlumni(input: AlumniJoinInput) {
+  return api<{ status: ReviewStatus }>("/alumni", { method: "POST", body: JSON.stringify(input) });
 }
 
 /** Kirim pesan dan kesan dari situs publik (multipart: full_name, cohort_year, message, website, photo). Langsung tampil. */

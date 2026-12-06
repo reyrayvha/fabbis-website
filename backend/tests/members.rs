@@ -273,6 +273,41 @@ async fn atlet_per_periode(db: PgPool) {
         "Cici belum bernomor"
     );
     assert_eq!(res.body["data"][2]["jersey_number"], 7);
+    assert_eq!(first["instagram"], Value::Null, "belum diisi");
+
+    // Media sosial: tautan dan @ dirapikan, isian salah ditolak, tampil di publik, bisa dikosongkan.
+    let budi_path = format!("/api/admin/members/{budi}");
+    let res = app
+        .json(
+            Method::PATCH,
+            &budi_path,
+            json!({ "instagram": "https://www.instagram.com/Budi.Contoh/", "tiktok": "@budi_contoh" }),
+            &pao,
+        )
+        .await;
+    assert_eq!(res.status, StatusCode::OK, "{}", res.body);
+    assert_eq!(res.body["instagram"], "budi.contoh");
+    assert_eq!(res.body["tiktok"], "budi_contoh");
+    let res = app
+        .json(
+            Method::PATCH,
+            &budi_path,
+            json!({ "tiktok": "budi contoh" }),
+            &pao,
+        )
+        .await;
+    assert_eq!(res.status, StatusCode::UNPROCESSABLE_ENTITY);
+    let res = app.get("/api/athletes", None).await;
+    assert_eq!(res.body["data"][2]["instagram"], "budi.contoh");
+    assert_eq!(res.body["data"][2]["tiktok"], "budi_contoh");
+    let res = app
+        .json(Method::PATCH, &budi_path, json!({ "tiktok": null }), &pao)
+        .await;
+    assert_eq!(
+        res.body["instagram"], "budi.contoh",
+        "tidak dikirim, tidak berubah"
+    );
+    assert_eq!(res.body["tiktok"], Value::Null);
 
     // Admin: inti dulu.
     let res = app.get("/api/admin/athletes", Some(&man)).await;

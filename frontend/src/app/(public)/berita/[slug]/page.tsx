@@ -10,6 +10,9 @@ import { excerpt, formatDate, paragraphs } from "@/lib/format";
 import { serverGet } from "@/lib/server-api";
 import type { NewsDetail } from "@/lib/types";
 
+/** Paragraf pertama mendapat huruf awal besar bila dimulai huruf (bukan tanda baca atau angka). */
+const DROP_CAP = /^\p{L}/u;
+
 // Satu permintaan ke backend dipakai bersama oleh metadata dan isi halaman.
 const getNews = cache((slug: string) => serverGet<NewsDetail>(`/news/${encodeURIComponent(slug)}`));
 
@@ -79,19 +82,22 @@ async function Article({ params }: { params: PageProps<"/berita/[slug]">["params
           )}
           <div className="mx-auto mt-12 max-w-[68ch]">
             <div className="space-y-6 text-[18px] leading-[1.75]">
-              {paragraphs(news.body).map((p, i) => (
-                <p
-                  key={i}
-                  className={`whitespace-pre-line ${i === 0 ? "first-letter:float-left first-letter:mt-1.5 first-letter:mr-2.5 first-letter:font-[family-name:var(--font-display)] first-letter:text-[74px] first-letter:leading-[0.75] first-letter:text-merah" : ""}`}
-                >
-                  {p}
-                </p>
-              ))}
+              {paragraphs(news.body).map((p, i) =>
+                i === 0 && DROP_CAP.test(p) ? (
+                  <p key={i} className="whitespace-pre-line">
+                    {/* Huruf awal besar hanya bila paragraf dimulai huruf; ::first-letter ikut mengambil tanda baca seperti "(". */}
+                    <span className="display float-left mt-1.5 mr-2.5 text-[74px] leading-[0.75] text-merah">{p[0]}</span>
+                    {p.slice(1)}
+                  </p>
+                ) : (
+                  <p key={i} className="whitespace-pre-line">
+                    {p}
+                  </p>
+                ),
+              )}
             </div>
             {edited && <p className="mt-8 text-[14px] text-abu">Diperbarui {formatDate(news.updated_at)}.</p>}
-            <div className="mt-12 border-t-2 border-garis pt-8">
-              <ShareButtons title={news.title} />
-            </div>
+            <ShareButtons title={news.title} className="mt-12" />
             <Suspense fallback={<CommentsSkeleton />}>
               <NewsComments slug={news.slug} />
             </Suspense>

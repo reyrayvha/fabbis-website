@@ -27,6 +27,8 @@ pub struct AdminMember {
     pub photo_url: Option<String>,
     pub status: MemberStatus,
     pub graduation_year: Option<i16>,
+    pub instagram: Option<String>,
+    pub tiktok: Option<String>,
     /// Pernah tercatat di susunan pengurus periode mana pun (syarat demisioner).
     pub was_board: bool,
     #[serde(with = "time::serde::rfc3339")]
@@ -46,7 +48,7 @@ macro_rules! member_select {
     () => {
         "SELECT mb.id, mb.nim, mb.full_name, mb.major, mb.cohort_year, mb.whatsapp, mb.photo_id,
                 CASE WHEN m.id IS NULL THEN NULL ELSE '/api/media/' || m.file_path END AS photo_url,
-                mb.status, mb.graduation_year,
+                mb.status, mb.graduation_year, mb.instagram, mb.tiktok,
                 EXISTS (SELECT 1 FROM board_assignments ba WHERE ba.member_id = mb.id) AS was_board,
                 mb.created_at, mb.updated_at
          FROM members mb LEFT JOIN media m ON m.id = mb.photo_id AND NOT m.is_private "
@@ -104,13 +106,14 @@ pub async fn find(db: &PgPool, id: i64) -> sqlx::Result<Option<AdminMember>> {
 pub async fn insert(db: &PgPool, m: &MemberRecord<'_>) -> sqlx::Result<Option<i64>> {
     sqlx::query_scalar(
         "INSERT INTO members (nim, full_name, major, cohort_year, whatsapp, photo_id, status,
-                              graduation_year)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+                              graduation_year, instagram, tiktok)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
          ON CONFLICT (nim) DO UPDATE SET
              full_name = EXCLUDED.full_name, major = EXCLUDED.major,
              cohort_year = EXCLUDED.cohort_year, whatsapp = EXCLUDED.whatsapp,
              photo_id = EXCLUDED.photo_id, status = EXCLUDED.status,
-             graduation_year = EXCLUDED.graduation_year, deleted_at = NULL, updated_at = now()
+             graduation_year = EXCLUDED.graduation_year, instagram = EXCLUDED.instagram,
+             tiktok = EXCLUDED.tiktok, deleted_at = NULL, updated_at = now()
          WHERE members.deleted_at IS NOT NULL
          RETURNING id",
     )
@@ -122,6 +125,8 @@ pub async fn insert(db: &PgPool, m: &MemberRecord<'_>) -> sqlx::Result<Option<i6
     .bind(m.photo_id)
     .bind(m.status)
     .bind(m.clean.graduation_year)
+    .bind(m.clean.instagram.as_deref())
+    .bind(m.clean.tiktok.as_deref())
     .fetch_optional(db)
     .await
 }
@@ -129,7 +134,8 @@ pub async fn insert(db: &PgPool, m: &MemberRecord<'_>) -> sqlx::Result<Option<i6
 pub async fn update(db: &PgPool, id: i64, m: &MemberRecord<'_>) -> sqlx::Result<bool> {
     let result = sqlx::query(
         "UPDATE members SET nim = $2, full_name = $3, major = $4, cohort_year = $5, whatsapp = $6,
-                photo_id = $7, status = $8, graduation_year = $9, updated_at = now()
+                photo_id = $7, status = $8, graduation_year = $9, instagram = $10, tiktok = $11,
+                updated_at = now()
          WHERE id = $1 AND deleted_at IS NULL",
     )
     .bind(id)
@@ -141,6 +147,8 @@ pub async fn update(db: &PgPool, id: i64, m: &MemberRecord<'_>) -> sqlx::Result<
     .bind(m.photo_id)
     .bind(m.status)
     .bind(m.clean.graduation_year)
+    .bind(m.clean.instagram.as_deref())
+    .bind(m.clean.tiktok.as_deref())
     .execute(db)
     .await?;
     Ok(result.rows_affected() == 1)

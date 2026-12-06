@@ -119,6 +119,8 @@ pub fn router(state: AppState) -> Router<AppState> {
         )
         .route("/members/{id}/alumni", post(alumni::from_member))
         .route("/alumni", get(alumni::list_admin).post(alumni::create))
+        .route("/alumni/export", get(alumni::export))
+        .route("/alumni/{id}/merge", post(alumni::merge))
         .route("/alumni/{id}", patch(alumni::update).delete(alumni::remove))
         .route("/alumni-messages", get(messages::list_admin))
         .route(
@@ -182,7 +184,12 @@ pub fn router(state: AppState) -> Router<AppState> {
         .route("/albums", get(gallery::list_public))
         .route("/albums/{slug}", get(gallery::get_public))
         .route("/gallery/highlights", get(gallery::highlights))
-        .route("/alumni", get(alumni::list_public))
+        .route(
+            "/alumni",
+            get(alumni::list_public)
+                .post(alumni::submit)
+                .layer(DefaultBodyLimit::max(16 * 1024)),
+        )
         .route(
             "/alumni-messages",
             // Foto boleh 5 MB ditambah sedikit untuk isian teks dan pembungkus multipart.

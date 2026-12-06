@@ -71,6 +71,15 @@ export function ScrollFx() {
   return null;
 }
 
+/**
+ * Sudah di-hydrate React? React menandai elemen yang sudah ia ambil alih dengan properti __reactFiber$....
+ * Isi yang dimuat belakangan (Suspense) bisa sudah tampil tapi belum di-hydrate; gaya inline dari GSAP pada elemen
+ * seperti itu membuat React protes (hydration mismatch), jadi elemennya dilewati sampai siap.
+ */
+function hydrated(el: Element) {
+  return Object.keys(el).some((k) => k.startsWith("__reactFiber$"));
+}
+
 /** Tilt 3D untuk [data-tilt] dan parallax mouse untuk stiker di [data-mouse]. Mengembalikan pembersih. */
 function mouseFx() {
   type Move = { x: (v: number) => void; y: (v: number) => void; depth: number };
@@ -109,7 +118,8 @@ function mouseFx() {
     if (!e) return;
     const target = e.target instanceof Element ? e.target : null;
 
-    const nextTilt = target?.closest<HTMLElement>("[data-tilt]") ?? null;
+    const found = target?.closest<HTMLElement>("[data-tilt]") ?? null;
+    const nextTilt = found && hydrated(found) ? found : null;
     if (tilted && tilted !== nextTilt) {
       const t = tiltOf(tilted);
       t.rx(0);
@@ -123,7 +133,8 @@ function mouseFx() {
       t.rx(-gsap.utils.clamp(-1, 1, (e.clientY - r.top) / r.height * 2 - 1) * 7);
     }
 
-    const nextArea = target?.closest<HTMLElement>("[data-mouse]") ?? null;
+    const foundArea = target?.closest<HTMLElement>("[data-mouse]") ?? null;
+    const nextArea = foundArea && hydrated(foundArea) ? foundArea : null;
     if (area && area !== nextArea) stickersOf(area).forEach((m) => (m.x(0), m.y(0)));
     area = nextArea;
     if (nextArea) {

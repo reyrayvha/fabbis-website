@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { FlipCard } from "@/components/flip-card";
 import { HeroCard } from "@/components/hero-card";
 import { ScrollFx } from "@/components/scroll-fx";
 import { loadAthletes } from "@/lib/athletes";
@@ -111,7 +112,9 @@ async function BidangContent({ params }: { params: PageProps<"/pengurus/[kode]">
           <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(230px,100%),1fr))] gap-6">
             {cards.map((c, i) => (
               <li key={c.id} data-tilt>
-                <HeroCard name={c.name} role={c.role} badge={c.badge} sub={c.sub} photo={c.photo} number={c.number} index={i} period={period ?? ""} sizes="(max-width: 768px) 50vw, 25vw" />
+                <FlipCard name={c.name} socials={c.socials} period={period ?? ""}>
+                  <HeroCard name={c.name} role={c.role} badge={c.badge} sub={c.sub} photo={c.photo} number={c.number} index={i} period={period ?? ""} sizes="(max-width: 768px) 50vw, 25vw" />
+                </FlipCard>
               </li>
             ))}
           </ul>
@@ -128,7 +131,7 @@ async function BidangContent({ params }: { params: PageProps<"/pengurus/[kode]">
             </h2>
             <nav aria-label="Bidang lainnya" data-fx="stagger" className="flex flex-wrap gap-2.5">
               {others.map((u) => (
-                <Link key={u.code} href={`/pengurus/${u.code}`} className="inline-flex min-h-12 items-center rounded-full border-[1.5px] border-garis bg-white px-5.5 font-semibold transition hover:border-arang hover:bg-arang hover:text-white">
+                <Link key={u.code} href={`/pengurus/${u.code}`} className="inline-flex min-h-12 items-center rounded-full border-[1.5px] border-garis bg-white px-5.5 font-semibold transition-colors hover:border-arang hover:bg-arang hover:text-white">
                   {u.short_name}
                 </Link>
               ))}

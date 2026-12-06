@@ -1,14 +1,6 @@
 import Image from "next/image";
+import { initials } from "@/lib/format";
 import type { PublicMessage } from "@/lib/types";
-
-/** Inisial dari dua kata pertama nama, untuk avatar tanpa foto. */
-function initials(name: string) {
-  return name
-    .split(" ")
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase() ?? "")
-    .join("");
-}
 
 /** Warna balon dan ekornya (kelas lengkap supaya terbaca Tailwind). */
 const TONES = [
@@ -21,8 +13,11 @@ const TONES = [
 export function MessageBalloon({ m, index = 0, className = "" }: { m: PublicMessage; index?: number; className?: string }) {
   const [tone, tail] = TONES[index % TONES.length];
   return (
-    <figure className={`flex flex-col items-start ${className}`}>
+    <figure className={`flex flex-col items-start pt-4 pl-3 ${className}`}>
       <blockquote className={`relative rounded-[22px] border-[3px] border-arang px-5 py-3 shadow-[4px_4px_0_var(--color-arang)] ${tone}`}>
+        <span aria-hidden="true" className="display absolute -top-4 -left-3 grid size-9 place-items-center rounded-full border-[3px] border-arang bg-merah pt-2 text-[30px] leading-none text-white">
+          “
+        </span>
         <p className="text-[16px] leading-relaxed break-words">{m.message}</p>
         <span aria-hidden="true" className="absolute -bottom-[19px] left-7 h-0 w-0 border-x-[11px] border-t-[18px] border-x-transparent border-t-arang" />
         <span aria-hidden="true" className={`absolute -bottom-[12px] left-[31px] h-0 w-0 border-x-[8px] border-t-[13px] border-x-transparent ${tail}`} />

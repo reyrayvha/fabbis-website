@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { Draggable, gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
 import type { FamilyCard } from "@/lib/family";
+import { FlipCard } from "./flip-card";
 import { HeroCard } from "./hero-card";
 
 /** Ruang untuk bayangan komik kartu (8 px) ditambah sedikit jarak di ujung deretan. */
@@ -67,6 +68,9 @@ export function CardCarousel({ cards: people, period, more }: { cards: FamilyCar
         inertia: motion,
         edgeResistance: 0.85,
         allowNativeTouchScrolling: true,
+        // Kartu bermedia sosial tertutup tombol balik; tanpa ini kartu itu tidak bisa diseret.
+        // Klik setelah menyeret tidak diteruskan, jadi kartu tidak ikut berbalik.
+        dragClickables: true,
         cursor: "grab",
         activeCursor: "grabbing",
         snap: { x: (v: number) => snaps[nearest(v)] },
@@ -145,7 +149,9 @@ export function CardCarousel({ cards: people, period, more }: { cards: FamilyCar
         <ul className="car-track flex w-max gap-6 select-none">
           {people.map((c, i) => (
             <li key={c.id} className="car-card w-[clamp(220px,24vw,270px)] shrink-0">
-              <HeroCard name={c.name} role={c.role} badge={c.badge} sub={c.sub} photo={c.photo} number={c.number} index={i} period={period} sizes="270px" />
+              <FlipCard name={c.name} socials={c.socials} period={period}>
+                <HeroCard name={c.name} role={c.role} badge={c.badge} sub={c.sub} photo={c.photo} number={c.number} index={i} period={period} sizes="270px" />
+              </FlipCard>
             </li>
           ))}
         </ul>

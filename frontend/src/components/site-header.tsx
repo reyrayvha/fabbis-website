@@ -80,28 +80,32 @@ function PlainLinks({ className }: { className: string }) {
  */
 export function SiteHeader() {
   const root = useRef<HTMLElement>(null);
-  const bar = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const drawer = useRef<HTMLDivElement>(null);
   const drawerId = useId();
   const [open, setOpen] = useState(false);
 
-  // Pil bersembunyi saat scroll turun dan muncul saat scroll naik; garis merah menunjukkan posisi baca.
+  // Pil bersembunyi saat scroll turun dan muncul saat scroll naik. Fokus keyboard di dalam pil
+  // (Tab) memunculkannya dan menahannya tetap tampil, supaya menu yang terfokus selalu terlihat.
   useGSAP(
     () => {
-      const show = gsap.quickTo(root.current, "yPercent", { duration: 0.35, ease: "power3.out" });
-      const progress = gsap.quickSetter(bar.current, "scaleX");
+      const header = root.current;
+      if (!header) return;
+      const show = gsap.quickTo(header, "yPercent", { duration: 0.35, ease: "power3.out" });
+      const keyboardFocus = () => header.querySelector(":focus-visible") !== null;
       ScrollTrigger.create({
         start: 0,
         end: "max",
         onUpdate(self) {
-          progress(self.progress);
           const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
           if (reduce) return;
           // -130%: bayangan komik di bawah pil ikut tersembunyi.
-          show(self.direction === 1 && self.scroll() > 240 ? -130 : 0);
+          show(self.direction === 1 && self.scroll() > 240 && !keyboardFocus() ? -130 : 0);
         },
       });
+      const reveal = () => keyboardFocus() && show(0);
+      header.addEventListener("focusin", reveal);
+      return () => header.removeEventListener("focusin", reveal);
     },
     { scope: root },
   );
@@ -128,7 +132,7 @@ export function SiteHeader() {
   return (
     <>
       <header ref={root} className="pointer-events-none fixed inset-x-0 top-0 z-40 px-3 pt-3">
-        <div className="pointer-events-auto relative mx-auto flex max-w-[1180px] items-center justify-between gap-6 overflow-hidden rounded-full border-[3px] border-arang bg-white py-1.5 pr-2 pl-2 shadow-[5px_5px_0_var(--color-arang)] lg:pr-7">
+        <div className="pointer-events-auto relative mx-auto flex max-w-[1180px] items-center justify-between gap-6 rounded-full border-[3px] border-arang bg-white py-1.5 pr-2 pl-2 shadow-[5px_5px_0_var(--color-arang)] lg:pr-7">
           <Link href="/" className="flex min-h-11 items-center gap-2.5 rounded-full pr-2">
             <Image src="/logo-fabbis.png" alt="Logo FABBIS" width={44} height={44} priority />
             <span className="display text-[26px] leading-none">FABBIS</span>
@@ -152,7 +156,6 @@ export function SiteHeader() {
             </span>
             {open ? "Tutup" : "Menu"}
           </button>
-          <div ref={bar} aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[3px] origin-left scale-x-0 bg-merah" />
         </div>
 
         {open && (

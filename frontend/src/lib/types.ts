@@ -19,7 +19,10 @@ export type Athlete = {
   position: Position;
   major: string;
   jersey_number: number | null;
-};
+} & Socials;
+
+/** Username media sosial tanpa @ (sisi belakang kartu), atau null. */
+export type Socials = { instagram: string | null; tiktok: string | null };
 
 /** GET /athletes. Tanpa periode aktif: `period` null dan `data` kosong. */
 export type AthleteList = { period: string | null; data: Athlete[] };
@@ -45,6 +48,8 @@ export type Member = {
   photo_url: string | null;
   status: MemberStatus;
   graduation_year: number | null;
+  instagram: string | null;
+  tiktok: string | null;
   /** Pernah tercatat di susunan pengurus (syarat demisioner). */
   was_board: boolean;
   created_at: string;
@@ -52,7 +57,8 @@ export type Member = {
 };
 
 /** GET /alumni: hanya nama dan angkatan. */
-export type AlumniPerson = { full_name: string; cohort_year: number | null };
+/** Kota dan pekerjaan hanya ada bila alumni mengizinkan. */
+export type AlumniPerson = { full_name: string; cohort_year: number | null; domicile?: string; occupation?: string };
 export type AlumniList = { demisioner: AlumniPerson[]; alumni: AlumniPerson[] };
 
 /** GET /admin/alumni (data pribadi: hanya untuk admin). */
@@ -64,9 +70,32 @@ export type Alumnus = {
   graduation_year: number | null;
   nim: string | null;
   whatsapp: string | null;
+  domicile: string | null;
+  occupation: string | null;
+  show_details: boolean;
+  /** `menunggu`: kiriman dari formulir jaringan alumni yang belum diterima. */
+  status: ReviewStatus;
+  self_submitted: boolean;
   member_id: number | null;
   created_at: string;
   updated_at: string;
+  /** Alumni terdaftar bernama sama (hanya untuk kiriman menunggu). */
+  matches: { id: number; full_name: string; cohort_year: number | null }[];
+};
+
+export type AdminAlumniPage = Paged<Alumnus> & { pending: number };
+
+/** POST /alumni: formulir jaringan alumni. `website` = jebakan bot, selalu kosong untuk manusia. */
+export type AlumniJoinInput = {
+  full_name: string;
+  cohort_year: number | null;
+  graduation_year: number | null;
+  major: string;
+  whatsapp: string;
+  domicile: string;
+  occupation: string;
+  show_details: boolean;
+  website: string;
 };
 
 /** POST dan PATCH /admin/alumni */
@@ -77,6 +106,9 @@ export type AlumnusInput = {
   graduation_year: number | null;
   nim: string | null;
   whatsapp: string | null;
+  domicile: string | null;
+  occupation: string | null;
+  show_details: boolean;
 };
 
 /** POST dan PATCH /admin/members */
@@ -89,6 +121,8 @@ export type MemberInput = {
   photo_id: number | null;
   status: MemberStatus;
   graduation_year: number | null;
+  instagram: string | null;
+  tiktok: string | null;
 };
 
 /** Kelompok atlet, hanya untuk admin. */
@@ -374,7 +408,7 @@ export type BoardPerson = {
   full_name: string;
   photo_url: string | null;
   position: string;
-};
+} & Socials;
 
 /** Satu unit di GET /organization dan GET /organization/{code}. */
 export type Unit = {
