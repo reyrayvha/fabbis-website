@@ -13,6 +13,7 @@ const NAVIGASI = [
   { href: "/#pengurus", label: "Pengurus" },
   { href: "/prestasi", label: "Prestasi" },
   { href: "/alumni", label: "Alumni" },
+  { href: "/wasit", label: "Minta wasit" },
 ];
 
 const linkClass = "inline-block py-1 text-[15px] text-[#cdbfbc] transition hover:text-white hover:underline hover:decoration-merah hover:decoration-2 hover:underline-offset-4";

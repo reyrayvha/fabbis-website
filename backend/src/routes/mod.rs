@@ -12,6 +12,7 @@ mod members;
 mod news;
 mod organization;
 mod periods;
+mod referees;
 mod registrations;
 mod schedules;
 mod site;
@@ -83,6 +84,15 @@ pub fn router(state: AppState) -> Router<AppState> {
                 .delete(achievements::remove),
         )
         .route("/comments", get(comments::list_admin))
+        .route("/referee-requests", get(referees::list_admin))
+        .route(
+            "/referee-requests/{id}",
+            patch(referees::update).delete(referees::remove),
+        )
+        .route(
+            "/referee-fee",
+            get(referees::fee_admin).put(referees::save_fee),
+        )
         .route(
             "/comments/{id}",
             patch(comments::update).delete(comments::remove),
@@ -149,6 +159,11 @@ pub fn router(state: AppState) -> Router<AppState> {
         .route("/gallery/highlights", get(gallery::highlights))
         .route("/alumni", get(alumni::list_public))
         .route("/achievements", get(achievements::list_public))
+        .route("/referee-fee", get(referees::fee_public))
+        .route(
+            "/referee-requests",
+            post(referees::create).layer(DefaultBodyLimit::max(16 * 1024)),
+        )
         // Batas isi 16 KB: formulir pendaftaran kecil.
         .route(
             "/registrations",

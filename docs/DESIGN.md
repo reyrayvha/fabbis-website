@@ -24,6 +24,7 @@ Menggantikan Opsi B. Acuan visual: kanvas https://claude.ai/artifact/WsRNsd1VYp7
 - Halaman `/alumni`: judul besar seperti Galeri, bagian Demisioner berupa kartu komik emas (nama dan angkatan), lalu alumni per angkatan dalam kartu komik berjudul arang. Hanya nama dan angkatan. Tidak di navbar; dibuka dari footer.
 - Komentar di detail berita: di bawah tombol bagikan. Judul "Komentar (n)", komentar disetujui dalam kotak merah muda (nama, tanggal, isi berbaris), lalu kotak formulir bergaris arang. Setelah kirim muncul pesan bahwa komentar tampil setelah disetujui.
 - Prestasi: kartu komik berisi foto (bila ada), label tingkat emas, tanggal, gelar besar merah, nama kejuaraan, nama anggota, lalu tautan "Baca berita" dan "Lihat foto". Kartu setinggi isinya. Halaman `/prestasi` bersaring tingkat; Beranda menampilkan 3 terbaru di latar merah muda setelah News, disembunyikan bila kosong. Tidak di navbar; dibuka dari Beranda dan footer.
+- Minta wasit: halaman `/wasit` bergaya sama dengan `/daftar` (judul besar, tiga langkah berupa pil bernomor, formulir di panel putih). Perkiraan biaya tampil di kotak emas berbayang komik di atas tombol kirim dan berubah saat jumlah diisi. Tidak di navbar; dibuka dari footer.
 - Huruf: Barlow Condensed 600–700 kapital untuk judul, Barlow 400–600 untuk isi (17 px).
 - Tombol sudut 8 px, kartu 14–20 px.
 - Semua gerak mati bila pengguna memilih kurangi gerakan.
