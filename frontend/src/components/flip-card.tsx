@@ -61,7 +61,7 @@ export function FlipCard({ name, socials, period, children }: { name: string; so
         </div>
 
         <div ref={back} className="kartu-belakang komik blok absolute inset-0 flex flex-col overflow-hidden bg-arang! text-white" inert={!flipped}>
-          <div aria-hidden="true" className="halftone absolute inset-0 [--ht:rgb(255_255_255/0.12)] [mask-image:linear-gradient(160deg,#000,transparent_60%)]" />
+          <div aria-hidden="true" className="halftone absolute inset-0 [--ht:rgb(255_255_255/0.12)] [--ht-mask:linear-gradient(160deg,#000,transparent_60%)]" />
           <span aria-hidden="true" className="display pointer-events-none absolute -right-4 -bottom-10 text-[220px] leading-none text-merah/25 select-none">@</span>
           <div className="relative flex items-center justify-between bg-emas px-3 py-1.5 text-[12px] font-bold tracking-wide text-arang">
             <span className="display text-[15px]">FABBIS</span>

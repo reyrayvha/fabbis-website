@@ -40,7 +40,7 @@ export function ComicSticker({ jenis, kata, className, depth, terang = false }: 
         )}
         {jenis === "titik" && (
           <div
-            className={`halftone size-[128px] rounded-full [mask-image:radial-gradient(closest-side,#000_60%,transparent)] ${
+            className={`halftone relative size-[128px] rounded-full [--ht-mask:radial-gradient(closest-side,#000_60%,transparent)] ${
               terang ? "[--ht:rgb(255_255_255/0.35)]" : "[--ht:rgb(209_7_0/0.45)]"
             }`}
           />

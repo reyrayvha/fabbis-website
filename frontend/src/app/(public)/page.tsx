@@ -379,7 +379,7 @@ export default function HomePage() {
       <section id="prestasi" aria-labelledby="judul-prestasi" data-mouse className="relative isolate scroll-mt-20 overflow-clip bg-emas py-28">
         {/* Panggung juara: sinar komik berputar pelan, titik halftone merah di tepi. */}
         <div aria-hidden="true" className="sinar absolute top-1/2 left-1/2 -z-10 size-[220vmax] -translate-x-1/2 -translate-y-1/2 bg-[repeating-conic-gradient(#ffd23f_0deg_9deg,#f2b705_9deg_18deg)]" />
-        <div aria-hidden="true" className="halftone absolute inset-0 -z-10 [--ht:rgb(209_7_0/0.35)] [mask-image:radial-gradient(ellipse_at_center,transparent_45%,#000_95%)]" />
+        <div aria-hidden="true" className="halftone absolute inset-0 -z-10 [--ht:rgb(209_7_0/0.35)] [--ht-mask:radial-gradient(ellipse_at_center,transparent_45%,#000_95%)]" />
         <ComicSticker jenis="pow" kata="JUARA!" terang className="top-6 right-[4%] -rotate-6" depth={24} />
         <ComicSticker jenis="petir" className="bottom-10 left-[3%] rotate-12" depth={-28} />
         <div className="wrap">
@@ -462,7 +462,7 @@ export default function HomePage() {
               </Suspense>
             </div>
             <div className="relative overflow-hidden rounded-[20px] border-4 border-arang-3 bg-merah p-7 shadow-[8px_8px_0_var(--color-emas)]">
-              <div aria-hidden="true" className="halftone absolute inset-0 [--ht:rgb(0_0_0/0.2)] [mask-image:radial-gradient(circle_at_90%_10%,#000,transparent_60%)]" />
+              <div aria-hidden="true" className="halftone absolute inset-0 [--ht:rgb(0_0_0/0.2)] [--ht-mask:radial-gradient(circle_at_90%_10%,#000,transparent_60%)]" />
               <div className="relative">
                 <h3 className="display text-[clamp(36px,4vw,48px)] leading-[0.9]">Butuh wasit?</h3>
                 <p className="mt-3 text-[17px] text-[#ffe1dd]">Wasit FABBIS siap memimpin turnamen, class meeting, atau sparring di acaramu. Lihat tarif dan ajukan lewat formulir.</p>
@@ -476,7 +476,7 @@ export default function HomePage() {
       </section>
 
       <section id="daftar" aria-labelledby="judul-daftar" className="relative scroll-mt-20 overflow-hidden border-y-[6px] border-arang bg-merah text-white">
-        <div aria-hidden="true" className="halftone absolute inset-0 [--ht:rgb(0_0_0/0.22)] [mask-image:linear-gradient(115deg,#000,transparent_65%)]" />
+        <div aria-hidden="true" className="halftone absolute inset-0 [--ht:rgb(0_0_0/0.22)] [--ht-mask:linear-gradient(115deg,#000,transparent_65%)]" />
         <div className="wrap relative py-24">
           <div data-fx="reveal" className="grid items-center gap-x-12 gap-y-10 lg:grid-cols-[1.3fr_1fr]">
             <Suspense fallback={<JoinCopy status={null} />}>
@@ -507,7 +507,7 @@ export default function HomePage() {
       <section id="kata-mereka" aria-labelledby="judul-kata-mereka" data-mouse className="relative isolate overflow-hidden bg-blush py-24">
         <ComicSticker jenis="pow" kata="SETUJU!" className="top-10 right-[4%] rotate-6" depth={22} />
         <ComicSticker jenis="titik" className="bottom-6 -left-8" depth={-18} />
-        <div aria-hidden="true" className="halftone absolute inset-0 -z-10 [--ht:rgb(209_7_0/0.12)] [mask-image:linear-gradient(160deg,#000,transparent_45%)]" />
+        <div aria-hidden="true" className="halftone absolute inset-0 -z-10 [--ht:rgb(209_7_0/0.12)] [--ht-mask:linear-gradient(160deg,#000,transparent_45%)]" />
         <div className="wrap">
           {/* Judul yang menggantung: balon-balon di bawahnya adalah lanjutan kalimatnya. */}
           <h2 id="judul-kata-mereka" data-fx="reveal" className="display leading-[0.85]">

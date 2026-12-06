@@ -6,6 +6,7 @@ import { formatDate } from "@/lib/format";
 import { gsap, MOTION_OK, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import type { GalleryHighlight } from "@/lib/types";
 import { Photo } from "./photo";
+import { ArrowButton, PhotoViewer } from "./photo-viewer";
 
 /** Jarak scroll (px) untuk menggeser satu foto ke tengah. */
 const STEP = 300;
@@ -14,12 +15,15 @@ const STEP = 300;
  * Galeri coverflow: foto tengah besar, foto samping mengecil dan miring 3D.
  * Bagiannya dipaku (pin) selama scroll memutar foto satu per satu.
  * Tanpa JS, bila gerak dikurangi, atau bila hanya ada satu foto: deretan foto biasa yang bisa digeser (scroll-snap).
+ * Klik foto membukanya layar penuh (PhotoViewer); saat ditutup, galeri pindah ke foto terakhir yang dilihat.
  */
 export function GalleryCoverflow({ items }: { items: GalleryHighlight[] }) {
   const root = useRef<HTMLDivElement>(null);
   const goToRef = useRef<((i: number) => void) | null>(null);
   const [active, setActive] = useState(0);
   const [cover, setCover] = useState(false);
+  const [view, setView] = useState<number | null>(null);
+  const lastView = useRef(0);
 
   useGSAP(
     () => {
@@ -89,6 +93,16 @@ export function GalleryCoverflow({ items }: { items: GalleryHighlight[] }) {
 
   const goTo = (i: number) => goToRef.current?.(i);
   const current = items[active];
+  const open = (i: number) => {
+    lastView.current = i;
+    setView(i);
+  };
+  const viewerPhotos = items.map((p) => ({
+    url: p.url,
+    alt: p.caption ?? `${p.album_title}, ${formatDate(p.activity_date)}`,
+    caption: p.caption,
+    link: { href: `/galeri/${p.album_slug}`, label: `${p.album_title}, ${formatDate(p.activity_date)}` },
+  }));
 
   return (
     <div ref={root} className="[--cf-w:clamp(230px,42vw,560px)]">
@@ -108,9 +122,9 @@ export function GalleryCoverflow({ items }: { items: GalleryHighlight[] }) {
             key={p.id}
             type="button"
             className="cf-card group text-left"
-            aria-label={`Foto ${i + 1} dari ${items.length}: ${p.caption ?? p.album_title}`}
+            aria-label={`Buka foto ${i + 1} dari ${items.length}: ${p.caption ?? p.album_title}`}
             aria-current={cover && i === active ? "true" : undefined}
-            onClick={() => goTo(i)}
+            onClick={() => open(i)}
           >
             <span className="relative block overflow-hidden rounded-[18px] border-[5px] border-white shadow-[0_40px_70px_-30px_rgb(0_0_0/0.8)]">
               <Photo
@@ -143,26 +157,25 @@ export function GalleryCoverflow({ items }: { items: GalleryHighlight[] }) {
           ) : null}
         </p>
         {cover && (
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={() => goTo(active - 1)}
-              disabled={active === 0}
-              className="inline-flex min-h-12 items-center rounded-lg border-2 border-arang-3 px-5 font-semibold text-white transition hover:border-white disabled:opacity-40"
-            >
-              Sebelumnya
-            </button>
-            <button
-              type="button"
-              onClick={() => goTo(active + 1)}
-              disabled={active === items.length - 1}
-              className="inline-flex min-h-12 items-center rounded-lg bg-merah px-5 font-semibold text-white transition hover:bg-merah-tua disabled:opacity-40"
-            >
-              Berikutnya
-            </button>
+          <div className="flex gap-3">
+            <ArrowButton dir="prev" label="Foto sebelumnya" onClick={() => goTo(active - 1)} disabled={active === 0} />
+            <ArrowButton dir="next" label="Foto berikutnya" onClick={() => goTo(active + 1)} disabled={active === items.length - 1} />
           </div>
         )}
       </div>
+
+      <PhotoViewer
+        photos={viewerPhotos}
+        index={view}
+        onIndex={(i) => {
+          lastView.current = i;
+          setView(i);
+        }}
+        onClose={() => {
+          setView(null);
+          goTo(lastView.current);
+        }}
+      />
     </div>
   );
 }
