@@ -243,6 +243,37 @@ export type AdminComment = {
 
 export type AdminCommentPage = Paged<AdminComment> & { counts: Record<ReviewStatus, number> };
 
+/** GET /fun-games: acara yang belum lewat. Data peserta tidak pernah tampil di publik. */
+export type FunGame = {
+  id: number;
+  title: string;
+  scheduled_at: string;
+  location: string;
+  description: string | null;
+  quota: number | null;
+  participant_count: number;
+  is_open: boolean;
+  can_register: boolean;
+};
+
+/** POST /fun-games/{id}/participants. `website` = isian jebakan bot. */
+export type FunGameJoinInput = { full_name: string; whatsapp: string; website: string };
+export type FunGameJoined = { group_url: string | null; already_registered: boolean };
+
+/** GET /admin/fun-games */
+export type AdminFunGame = Omit<FunGame, "can_register"> & { created_at: string };
+
+export type FunGameInput = {
+  title: string;
+  scheduled_at: string;
+  location: string;
+  description: string | null;
+  quota: number | null;
+  is_open: boolean;
+};
+
+export type FunGameParticipant = { id: number; full_name: string; whatsapp: string; created_at: string };
+
 /** GET /referee-fee dan /admin/referee-fee: rupiah per wasit untuk satu match. */
 export type RefereeFee = { fee_per_referee: number };
 

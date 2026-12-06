@@ -13,6 +13,7 @@ const NAVIGASI = [
   { href: "/#pengurus", label: "Pengurus" },
   { href: "/prestasi", label: "Prestasi" },
   { href: "/alumni", label: "Alumni" },
+  { href: "/fun-game", label: "Fun game" },
   { href: "/wasit", label: "Minta wasit" },
 ];
 

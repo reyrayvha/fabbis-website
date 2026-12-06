@@ -43,6 +43,8 @@ Status: disetujui pemilik (2026-12-03). Belum diimplementasikan.
 | GET, POST | `/news/{slug}/comments` | Komentar yang disetujui; kirim komentar (dibatasi lajunya) (Rilis 2) |
 | GET | `/referee-fee` | Tarif wasit per match (Rilis 2) |
 | POST | `/referee-requests` | Ajukan permintaan wasit (dibatasi lajunya) (Rilis 2) |
+| GET | `/fun-games` | Fun game yang belum lewat (Rilis 2) |
+| POST | `/fun-games/{id}/participants` | Daftar fun game, balasan berisi tautan grup (dibatasi lajunya) (Rilis 2) |
 
 ### Contoh: daftar anggota
 
@@ -111,6 +113,11 @@ SA = super admin, KI = KOMINFO. Keduanya boleh semua baris kecuali yang disebut 
 | GET | `/admin/referee-requests?status=` | Permintaan wasit (Rilis 2) | Pembinaan |
 | PATCH, DELETE | `/admin/referee-requests/{id}` | Setujui, tolak, atau hapus permanen | Pembinaan |
 | GET, PUT | `/admin/referee-fee` | Tarif wasit | Pembinaan |
+| GET, POST | `/admin/fun-games` | Acara fun game (Rilis 2) | Pembinaan |
+| PATCH, DELETE | `/admin/fun-games/{id}` | Ubah, buka/tutup, atau hapus acara | Pembinaan |
+| GET | `/admin/fun-games/{id}/participants` | Peserta satu acara | Pembinaan |
+| DELETE | `/admin/fun-games/{id}/participants/{participant_id}` | Hapus peserta | Pembinaan |
+| GET, PUT | `/admin/fun-game-link` | Tautan grup WhatsApp fun game | Pembinaan |
 | GET, POST | `/admin/albums` | Album galeri (Rilis 2) | |
 | GET, PATCH, DELETE | `/admin/albums/{id}` | Ubah atau hapus album | |
 | POST | `/admin/albums/{id}/photos` | Tambah foto ke album | |
@@ -316,6 +323,27 @@ Tingkat (`level`): `kampus`, `kota`, `provinsi`, `nasional`, `internasional`. Ta
 - `PATCH /admin/achievements/{id}`: field mana saja dari `POST`; yang boleh kosong bisa dikosongkan dengan `null`. `member_ids` mengganti seluruh daftar. `200` → satu item.
 - `DELETE /admin/achievements/{id}`: hapus permanen, `204`. Foto tetap tersimpan di `media`.
 - Aturan isian (`422 invalid_input`): `title` 2–80 karakter; `competition` 2–120 karakter; `achieved_on` tanggal sah dari 1980 sampai hari ini (WIB); `description` paling banyak 1000 karakter, kosong menjadi `null`; `photo_id` foto publik yang ada; `news_id` berita yang belum dihapus; `album_id` album yang ada; `member_ids` paling banyak 30, anggota yang ada dan belum dihapus, ganda diabaikan.
+
+## Fun game (Rilis 2, diimplementasikan 2026-12-06)
+
+Satu tautan grup WhatsApp untuk semua fun game, disimpan di `site_settings` kunci `fun_game_group_url`. Waktu acara berupa ISO 8601 berzona (panel mengisi WIB).
+
+**Publik**
+
+- `GET /fun-games` → `{ "data": [...] }`: acara yang waktunya belum lewat, terdekat dulu, paling banyak 50. Tiap item: `id`, `title`, `scheduled_at`, `location`, `description`, `quota` (`null` = tanpa batas), `participant_count`, `is_open`, `can_register` (buka, belum lewat, dan kuota belum penuh).
+- `POST /fun-games/{id}/participants`: `{ "full_name", "whatsapp", "website" }`. `201` → `{ "group_url", "already_registered" }`; `group_url` `null` bila tautan belum diisi admin. Nomor yang sudah terdaftar di acara itu tidak disimpan ulang (`already_registered: true`) dan tetap mendapat tautan, walau kuota sudah penuh. `website` adalah isian jebakan bot: bila terisi, balasan `201` dengan `group_url: null` dan tidak disimpan. `404` bila acara tidak ada. `409 fun_game_closed` bila acara ditutup atau sudah lewat; `409 fun_game_full` bila kuota penuh. Batas laju 5 kiriman per alamat IP per 10 menit.
+- Aturan isian (`422 invalid_input`): `full_name` 2–60 karakter; `whatsapp` seperti pendaftaran, disimpan berawalan `62`.
+
+**Admin** (SA, KI, Pembinaan; role lain `403 forbidden`)
+
+- `GET /admin/fun-games?page=&per_page=`: waktu terbaru dulu, termasuk yang sudah lewat. Tiap item: `id`, `title`, `scheduled_at`, `location`, `description`, `quota`, `participant_count`, `is_open`, `created_at`.
+- `POST /admin/fun-games`: `{ "title", "scheduled_at", "location", "description", "quota", "is_open" }`. `201` → satu item.
+- `PATCH /admin/fun-games/{id}`: field mana saja dari `POST`; `description` dan `quota` bisa dikosongkan dengan `null`. `200` → satu item.
+- `DELETE /admin/fun-games/{id}`: hapus permanen beserta pesertanya, `204`.
+- `GET /admin/fun-games/{id}/participants` → `{ "data": [{ "id", "full_name", "whatsapp", "created_at" }] }`: urut waktu daftar.
+- `DELETE /admin/fun-games/{id}/participants/{participant_id}`: `204`.
+- `GET /admin/fun-game-link` → `{ "group_url" }` (`""` bila kosong). `PUT /admin/fun-game-link`: `{ "group_url" }`, kosong atau `https://chat.whatsapp.com/...`.
+- Aturan isian (`422 invalid_input`): `title` 2–100 karakter; `location` 2–150; `description` paling banyak 1000, kosong menjadi `null`; `scheduled_at` waktu berzona, saat membuat acara tidak boleh sudah lewat; `quota` 1–500 atau `null`. Kuota boleh diturunkan di bawah jumlah peserta (peserta yang ada tidak dihapus, pendaftaran baru tertutup).
 
 ## Permintaan wasit (Rilis 2, diimplementasikan 2026-12-06)
 
