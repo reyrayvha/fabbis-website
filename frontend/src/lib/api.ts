@@ -84,6 +84,30 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   return body as T;
 }
 
+/** Unduh file dari endpoint admin. Error JSON dari backend dilempar sebagai ApiError. */
+export async function download(path: string, fallbackName: string): Promise<void> {
+  let res: Response;
+  try {
+    res = await fetch(`/api${path}`, { credentials: "same-origin" });
+  } catch {
+    throw new ApiError(0, "network", "Tidak bisa menghubungi server. Periksa koneksi lalu coba lagi.");
+  }
+  if (!res.ok) {
+    const err = (await res.json().catch(() => null))?.error;
+    if (err?.code) throw new ApiError(res.status, err.code, err.message);
+    throw new ApiError(res.status, "server", "Server sedang bermasalah. Coba lagi sebentar lagi.");
+  }
+  const name = /filename="([^"]+)"/.exec(res.headers.get("Content-Disposition") ?? "")?.[1] ?? fallbackName;
+  const url = URL.createObjectURL(await res.blob());
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 export type AdminRole = "super_admin" | "kominfo" | "pao" | "komper" | "manajerial" | "pembinaan";
 
 export type Admin = { full_name: string; email: string; role: AdminRole };
@@ -172,6 +196,13 @@ export const adminRegistrations = {
     api<AdminRegistration>(`/admin/registrations/${id}`, { method: "PATCH", body: JSON.stringify({ status }) }),
   accept: (id: number) => api<AdminRegistration>(`/admin/registrations/${id}/accept`, { method: "POST" }),
   remove: (id: number) => api<void>(`/admin/registrations/${id}`, { method: "DELETE" }),
+  /** Unduh pendaftar sesuai saringan sebagai file Excel. */
+  exportXlsx: (periodId: number, status: RegistrationState | null, q: string) => {
+    const p = new URLSearchParams({ period_id: String(periodId) });
+    if (status) p.set("status", status);
+    if (q.trim()) p.set("q", q.trim());
+    return download(`/admin/registrations/export?${p}`, "pendaftar.xlsx");
+  },
 };
 
 export const adminSchedules = {

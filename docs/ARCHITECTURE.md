@@ -8,7 +8,7 @@ Browser -> Caddy (HTTPS) -> Next.js (halaman) dan Axum (`/api`) -> PostgreSQL. F
 
 | Bagian | Pilihan |
 |---|---|
-| Backend | Rust, Axum, Tokio, SQLx, serde, validator, argon2, tracing, thiserror, tower-http |
+| Backend | Rust, Axum, Tokio, SQLx, serde, validator, argon2, tracing, thiserror, tower-http, rust_xlsxwriter (ekspor Excel) |
 | Database | PostgreSQL 16 |
 | Frontend | Next.js, React, TypeScript strict, Tailwind CSS, TanStack Query, React Hook Form, Zod, GSAP (ScrollTrigger) untuk animasi |
 | Auth | Sesi di database, cookie `HttpOnly`, `Secure`, `SameSite=Lax` |
@@ -84,7 +84,7 @@ cargo run --manifest-path backend/Cargo.toml -- buat-super-admin --email kominfo
 - Role diperiksa di server, bukan hanya disembunyikan di UI.
 - API publik tidak pernah mengirim NIM, WhatsApp, atau berkas privat.
 - Form publik dibatasi lajunya. Pendaftaran anggota: 20 kiriman per alamat IP per 10 menit; komentar berita: 5 kiriman per alamat IP per 10 menit ditambah isian jebakan bot. Dicatat di memori. Saat pengembangan IP diambil dari koneksi langsung. Di produksi backend hanya bisa dihubungi lewat Caddy dan `TRUST_PROXY=true`, jadi IP diambil dari alamat terakhir `X-Forwarded-For` (yang dilihat Caddy sendiri; alamat palsu dari pengunjung tidak dipakai).
-- Upload: hanya gambar (berkas tim ditentukan di Rilis 3), cek isi file, batasi ukuran, ganti nama file. Rilis 1: JPEG, PNG, WebP, maksimal 5 MB, disimpan di `UPLOAD_DIR` (bawaan `uploads/`, tidak di-commit) dengan nama `tahun/bulan/acak.ext`. File hanya dilayani bila tercatat di tabel `media` dan tidak privat.
+- Upload: hanya gambar, cek isi file, batasi ukuran, ganti nama file. Rilis 1: JPEG, PNG, WebP, maksimal 5 MB, disimpan di `UPLOAD_DIR` (bawaan `uploads/`, tidak di-commit) dengan nama `tahun/bulan/acak.ext`. File hanya dilayani bila tercatat di tabel `media` dan tidak privat.
 - Isi berita berupa teks biasa dan ditampilkan sebagai teks oleh React (otomatis di-escape), jadi tidak perlu pembersih HTML. Jangan pernah memakai `dangerouslySetInnerHTML` untuk isi berita atau komentar.
 - Halaman publik di Next.js mengambil data dari backend di sisi server (`API_URL`), saat diminta, tidak saat build. Jadi build tidak butuh backend menyala, dan berita baru langsung tampil.
 - Rahasia hanya di `.env`, tidak di-commit.

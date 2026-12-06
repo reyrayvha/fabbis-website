@@ -129,6 +129,7 @@ SA = super admin, KI = KOMINFO. Keduanya boleh semua baris kecuali yang disebut 
 | PATCH | `/admin/registrations/{id}` | Tandai hadir Tour and Exhibition | PAO |
 | POST | `/admin/registrations/{id}/accept` | Jadikan anggota | PAO |
 | DELETE | `/admin/registrations/{id}` | Hapus spam; hanya yang masih `terdaftar` | PAO |
+| GET | `/admin/registrations/export?period_id=&status=&q=` | Unduh pendaftar sebagai Excel `.xlsx` | PAO |
 | GET, POST | `/admin/members` | Anggota | PAO, Manajerial (baca) |
 | PATCH, DELETE | `/admin/members/{id}` | Ubah atau hapus (soft delete) | PAO |
 | POST | `/admin/members/{id}/alumni` | Jadikan alumni (Rilis 2) | PAO |
@@ -198,6 +199,7 @@ Waktu dikirim dan diterima dalam ISO 8601 dengan zona (contoh `2027-01-10T00:00:
 - `PATCH /admin/registrations/{id}`: `{ "status": "hadir_te" }` atau `{ "status": "terdaftar" }` (batal hadir). Yang sudah `anggota` tidak bisa diubah (`409 already_member`).
 - `POST /admin/registrations/{id}/accept`: hanya dari `hadir_te` (`409 not_attended`). Mengembalikan pendaftaran yang sudah berstatus `anggota`.
 - `DELETE /admin/registrations/{id}`: hapus permanen, hanya yang `terdaftar` (`409 cannot_delete`). `204`.
+- `GET /admin/registrations/export?period_id=&status=&q=` (Rilis 2, 2026-12-06): saringan sama dengan daftar, tanpa halaman, urut tanggal daftar terlama dulu, paling banyak 5000 baris (`409 export_too_large` bila lebih). Tanpa `period_id` dipakai periode aktif; tidak ada periode `404`. `200` dengan `Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`, `Content-Disposition: attachment; filename="pendaftar-<periode>-<YYYY-MM-DD>.xlsx"`, `Cache-Control: no-store`. Satu lembar "Pendaftar": No, Tanggal daftar (WIB), NIM, Nama, Jurusan, Angkatan, WhatsApp (`+62...`), Posisi, Pengalaman, Status; baris judul tebal, terkunci saat scroll, dan bersaring.
 
 ## Jadwal latihan (diimplementasikan 2026-12-03)
 

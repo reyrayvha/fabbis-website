@@ -116,8 +116,8 @@ export function Hero({ intro, facts, joinLabel, stamp }: Props) {
           <div className="intro-muncul mt-8 max-w-[520px]">{facts}</div>
 
           <div className="intro-muncul mt-8 flex flex-wrap gap-3">
-            <Link href="/#pengurus" className="inline-flex min-h-[52px] items-center rounded-lg bg-arang px-7 font-semibold text-white transition hover:-translate-y-0.5 hover:bg-arang-2">
-              Kenali pengurus
+            <Link href="/#tentang" className="inline-flex min-h-[52px] items-center rounded-lg bg-arang px-7 font-semibold text-white transition hover:-translate-y-0.5 hover:bg-arang-2">
+              Kenalan dulu
             </Link>
             <Link href="/#daftar" className="inline-flex min-h-[52px] items-center rounded-lg bg-merah px-7 font-semibold text-white transition hover:-translate-y-0.5 hover:bg-merah-tua">
               {joinLabel}
