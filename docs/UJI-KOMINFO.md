@@ -69,7 +69,7 @@ Login sebagai KOMINFO.
 - [ ] B1. Menu **Situs**: isi Kenalan singkat, Visi, Tahun berdiri, Alamat sekretariat, Tautan Instagram, Tautan TikTok, Nama pengembang. Simpan. Harapan: "Isian situs tersimpan dan langsung tampil."
 - [ ] B2. Isi tautan Instagram dengan alamat situs lain (misalnya `https://contoh.com`). Harapan: ditolak.
 - [ ] B3. Isi Cerita FABBIS dua paragraf (pisahkan dengan baris kosong). Simpan.
-- [ ] B4. Buka situs: Beranda, footer, dan `/tentang`. Harapan: isian tadi tampil di tempatnya, paragraf terpisah, tautan Instagram dan TikTok bisa diklik.
+- [ ] B4. Buka situs: Beranda, footer, dan `/tentang`. Harapan: isian tadi tampil di tempatnya (kenalan singkat di panel "Siapa kami" bagian Apa itu FABBIS di Beranda, tahun berdiri di `/tentang`), paragraf terpisah, tautan Instagram dan TikTok bisa diklik.
 
 ## C. Berita
 

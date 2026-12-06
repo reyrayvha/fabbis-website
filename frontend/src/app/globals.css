@@ -120,6 +120,17 @@ body {
 @media (prefers-reduced-motion: no-preference) {
   .sinar { animation: sinar-putar 140s linear infinite; }
 }
+/* Cahaya yang berjalan menyusuri garis lapangan (CourtLines glow). Panjang tiap garis dinormalkan ke 100. */
+.garis-nyala { display: none; }
+@keyframes garis-nyala {
+  to { stroke-dashoffset: -100; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .garis-nyala { display: inline; fill: none; stroke: #fff; stroke-width: 7; stroke-linecap: round; stroke-dasharray: 9 91; filter: drop-shadow(0 0 4px #ff3b30) drop-shadow(0 0 12px rgb(209 7 0 / 0.85)); }
+  .garis-nyala :is(rect, circle, line, path) { animation: garis-nyala 7s linear infinite; }
+  .garis-nyala :is(rect, circle, line, path):nth-child(3n + 2) { animation-delay: -2.3s; }
+  .garis-nyala :is(rect, circle, line, path):nth-child(3n) { animation-delay: -4.6s; }
+}
 @utility ledakan {
   clip-path: polygon(50% 0%, 61% 18%, 82% 8%, 78% 30%, 100% 34%, 84% 50%, 100% 66%, 78% 70%, 82% 92%, 61% 82%, 50% 100%, 39% 82%, 18% 92%, 22% 70%, 0% 66%, 16% 50%, 0% 34%, 22% 30%, 18% 8%, 39% 18%);
 }

@@ -7,7 +7,7 @@ import { CourtLines } from "./court-lines";
 /**
  * Lantai lapangan di belakang seluruh halaman, terlihat di bagian yang latarnya transparan.
  * Sengaja tenang: tidak berputar atau membesar. Garis tergambar sekali saat dibuka,
- * lalu lapangan hanya bergeser pelan saat scroll (parallax).
+ * lapangan bergeser pelan saat scroll (parallax), dan cahaya berjalan menyusuri garis terus tanpa scroll.
  */
 export function CourtBackground() {
   const root = useRef<HTMLDivElement>(null);
@@ -36,10 +36,11 @@ export function CourtBackground() {
   return (
     <div ref={root} aria-hidden="true" className="kayu pointer-events-none fixed inset-0 -z-10 overflow-hidden">
       <div className="lapangan absolute inset-[-8%] flex items-center justify-center">
-        <CourtLines className="h-full w-full" />
+        <CourtLines glow className="h-full w-full" />
       </div>
       {/* Lapisan terang supaya kayu tidak terlalu ramai di belakang teks. */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgb(255_250_242/0.55),rgb(255_250_242/0.25))]" />
     </div>
   );
 }
+

@@ -13,7 +13,7 @@ import { ScrollFx } from "@/components/scroll-fx";
 import { describeRegistration, getRegistrationStatus } from "@/lib/registration-status";
 import { loadAthletes } from "@/lib/athletes";
 import { buildFamily, familyFilters } from "@/lib/family";
-import { EX_OFFICIO, loadOrganization } from "@/lib/organization";
+import { loadOrganization } from "@/lib/organization";
 import { paragraphs } from "@/lib/format";
 import { DEFAULT_INTRO, loadAbout, loadSettings } from "@/lib/site";
 import { dayName, nextSession, timeRange } from "@/lib/schedule";
@@ -36,56 +36,9 @@ function SectionTitle({ id, children, light = false, dir = 1 }: { id: string; ch
   );
 }
 
-async function HeroIntro() {
+/** Kenalan singkat dari pengaturan situs, untuk panel "Siapa kami". */
+async function AboutIntro() {
   return (await loadSettings()).intro || DEFAULT_INTRO;
-}
-
-const FACT_COLS = ["", "grid-cols-1", "grid-cols-2", "grid-cols-3"];
-
-function FactsSkeleton() {
-  return (
-    <div aria-hidden="true" className="grid grid-cols-3 gap-3">
-      {[0, 1, 2].map((i) => (
-        <div key={i} className="h-[66px] rounded-xl bg-white/60" />
-      ))}
-    </div>
-  );
-}
-
-/** Fakta singkat dari data asli. Yang belum ada (tahun berdiri kosong, belum ada atlet) tidak tampil. */
-async function HeroFacts() {
-  const [settings, athletes, org] = await Promise.all([loadSettings(), loadAthletes(), loadOrganization()]);
-  const facts: { dt: string; dd: string }[] = [];
-  if (settings.founded_year) facts.push({ dt: "Berdiri", dd: settings.founded_year });
-  if (athletes && athletes.data.length > 0) facts.push({ dt: `Atlet${athletes.period ? ` ${athletes.period}` : ""}`, dd: String(athletes.data.length) });
-  const bidang = org?.units.filter((u) => u.code !== EX_OFFICIO).length ?? 0;
-  if (bidang > 0) facts.push({ dt: "Bidang", dd: String(bidang) });
-  if (facts.length === 0) return null;
-  return (
-    <dl className={`grid gap-3 ${FACT_COLS[facts.length]}`}>
-      {facts.map((f) => (
-        <div key={f.dt} className="min-w-0 rounded-xl bg-white/85 px-3 py-3 sm:px-4">
-          <dt className="text-[13px] font-semibold text-abu">{f.dt}</dt>
-          <dd className="display mt-0.5 text-[clamp(20px,5.6vw,30px)] leading-none break-words">{f.dd}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
-async function HeroStamp() {
-  const year = (await loadSettings()).founded_year;
-  if (!year) return null;
-  return (
-    <span aria-hidden="true" className="display absolute bottom-[4%] left-[2%] -rotate-[8deg] border-[3px] border-arang bg-emas px-3 py-1 text-[clamp(18px,2.2vw,26px)] shadow-[5px_5px_0_var(--color-arang)]">
-      Sejak {year}!
-    </span>
-  );
-}
-
-async function JoinLabel() {
-  const period = (await loadRegistration())?.period;
-  return period ? `Gabung ${period}` : "Gabung FABBIS";
 }
 
 /** Paragraf pertama halaman Tentang, dengan tautan ke cerita lengkapnya. */
@@ -350,29 +303,13 @@ export default function HomePage() {
       <Suspense fallback={null}>
         <RegistrationRibbon />
       </Suspense>
-      <Hero
-        intro={
-          <Suspense fallback={<span aria-hidden="true" className="block h-[3.3em] rounded-md bg-white/60" />}>
-            <HeroIntro />
-          </Suspense>
-        }
-        facts={
-          <Suspense fallback={<FactsSkeleton />}>
-            <HeroFacts />
-          </Suspense>
-        }
-        joinLabel={
-          <Suspense fallback="Gabung FABBIS">
-            <JoinLabel />
-          </Suspense>
-        }
-        stamp={
-          <Suspense fallback={null}>
-            <HeroStamp />
-          </Suspense>
-        }
-      />
+      <Hero />
       <AboutFabbis
+        intro={
+          <Suspense fallback={DEFAULT_INTRO}>
+            <AboutIntro />
+          </Suspense>
+        }
         story={
           <Suspense fallback={<span aria-hidden="true" className="block h-24 rounded-md bg-blush" />}>
             <AboutStory />
