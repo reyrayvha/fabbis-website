@@ -41,7 +41,7 @@ pub struct CreateInput {
 }
 
 #[derive(Serialize)]
-pub struct Accepted {
+pub struct Created {
     status: ReviewStatus,
 }
 
@@ -50,7 +50,7 @@ pub async fn create(
     ClientIp(ip): ClientIp,
     ApiPath(slug): ApiPath<String>,
     ApiJson(input): ApiJson<CreateInput>,
-) -> Result<(StatusCode, Json<Accepted>), AppError> {
+) -> Result<(StatusCode, Json<Created>), AppError> {
     if state.comment_limiter.hit(&ip) {
         return Err(AppError::TooManyRequests);
     }
@@ -62,12 +62,12 @@ pub async fn create(
         tracing::info!(news_id, "komentar jebakan bot diabaikan");
     } else {
         repo::insert(&state.db, news_id, &clean).await?;
-        tracing::info!(news_id, "komentar masuk, menunggu persetujuan");
+        tracing::info!(news_id, "komentar masuk dan langsung tampil");
     }
     Ok((
-        StatusCode::ACCEPTED,
-        Json(Accepted {
-            status: ReviewStatus::Menunggu,
+        StatusCode::CREATED,
+        Json(Created {
+            status: ReviewStatus::Disetujui,
         }),
     ))
 }

@@ -4,9 +4,11 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { ApiError, adminComments } from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
-import { REVIEW_STATUS_LABEL, type AdminComment, type AdminCommentPage, type ReviewStatus } from "@/lib/types";
+import type { AdminComment, AdminCommentPage, ReviewStatus } from "@/lib/types";
 
-const TABS: (ReviewStatus | null)[] = ["menunggu", "disetujui", "ditolak", null];
+// Komentar langsung tampil (2026-12-06): "ditolak" berarti disembunyikan. "Menunggu" hanya untuk komentar lama.
+const LABEL: Record<ReviewStatus, string> = { menunggu: "Menunggu (lama)", disetujui: "Tampil", ditolak: "Disembunyikan" };
+const TABS: (ReviewStatus | null)[] = ["disetujui", "ditolak", null];
 
 type List = { kind: "loading" } | { kind: "ready"; result: AdminCommentPage } | { kind: "error"; message: string };
 
@@ -15,14 +17,14 @@ function message(err: unknown, fallback: string) {
 }
 
 const EMPTY: Record<string, string> = {
-  menunggu: "Tidak ada komentar yang menunggu. Semua sudah diperiksa.",
-  disetujui: "Belum ada komentar yang disetujui.",
-  ditolak: "Tidak ada komentar yang ditolak.",
+  menunggu: "Tidak ada komentar lama yang menunggu.",
+  disetujui: "Belum ada komentar yang tampil.",
+  ditolak: "Tidak ada komentar yang disembunyikan.",
   semua: "Belum ada komentar.",
 };
 
 export function CommentAdmin() {
-  const [status, setStatus] = useState<ReviewStatus | null>("menunggu");
+  const [status, setStatus] = useState<ReviewStatus | null>("disetujui");
   const [page, setPage] = useState(1);
   const [list, setList] = useState<List>({ kind: "loading" });
   const [busy, setBusy] = useState<number | null>(null);
@@ -71,17 +73,19 @@ export function CommentAdmin() {
   }
 
   const counts = list.kind === "ready" ? list.result.counts : null;
+  // Tab "Menunggu (lama)" hanya muncul bila masih ada komentar dari masa sebelum komentar langsung tampil.
+  const tabs: (ReviewStatus | null)[] = (counts?.menunggu ?? 0) > 0 || status === "menunggu" ? ["menunggu", ...TABS] : TABS;
   const pages = list.kind === "ready" ? Math.max(1, Math.ceil(list.result.total / list.result.per_page)) : 1;
 
   return (
     <div className="max-w-[960px]">
       <h1 className="display text-[48px]">Komentar</h1>
       <p className="max-w-[62ch] text-abu">
-        Komentar pengunjung di berita. Hanya yang disetujui tampil di situs. Yang ditolak tetap tersimpan di sini dan bisa dihapus permanen.
+        Komentar pengunjung di berita langsung tampil di situs. Sembunyikan komentar yang tidak pantas; yang disembunyikan tetap tersimpan di sini, bisa ditampilkan lagi atau dihapus permanen.
       </p>
 
       <div role="group" aria-label="Saring status" className="mt-6 flex flex-wrap gap-2">
-        {TABS.map((t) => (
+        {tabs.map((t) => (
           <button
             key={t ?? "semua"}
             type="button"
@@ -94,7 +98,7 @@ export function CommentAdmin() {
             }}
             className="min-h-11 rounded-full border-2 border-garis px-4 text-[15px] font-semibold transition-colors hover:border-arang aria-pressed:border-arang aria-pressed:bg-arang aria-pressed:text-white"
           >
-            {t ? REVIEW_STATUS_LABEL[t] : "Semua"}
+            {t ? LABEL[t] : "Semua"}
             {t && counts ? ` (${counts[t]})` : ""}
           </button>
         ))}
@@ -125,7 +129,7 @@ export function CommentAdmin() {
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     <span className="font-semibold">{c.author_name}</span>
                     <span className="text-[14px] text-abu">{formatDateTime(c.created_at)}</span>
-                    {status === null && <span className="rounded-md bg-garis px-2 py-0.5 text-[13px] font-semibold">{REVIEW_STATUS_LABEL[c.status]}</span>}
+                    {status === null && <span className="rounded-md bg-garis px-2 py-0.5 text-[13px] font-semibold">{LABEL[c.status]}</span>}
                   </div>
                   <p className="mt-0.5 text-[14px] text-abu">
                     di berita{" "}
@@ -136,18 +140,13 @@ export function CommentAdmin() {
                   <p className="mt-2 max-w-[70ch] whitespace-pre-line break-words">{c.body}</p>
                   <div className="mt-3 flex flex-wrap gap-2">
                     {c.status !== "disetujui" && (
-                      <button type="button" disabled={busy !== null} onClick={() => act(c, "disetujui", `Komentar dari ${c.author_name} disetujui dan tampil di situs.`)} className="rounded-lg bg-merah px-4 py-1.5 text-[15px] font-semibold text-white transition-colors hover:bg-merah-tua disabled:opacity-60">
-                        Setujui
+                      <button type="button" disabled={busy !== null} onClick={() => act(c, "disetujui", `Komentar dari ${c.author_name} tampil lagi di situs.`)} className="rounded-lg bg-arang px-4 py-1.5 text-[15px] font-semibold text-white transition-colors hover:bg-arang-2 disabled:opacity-60">
+                        Tampilkan
                       </button>
                     )}
                     {c.status !== "ditolak" && (
-                      <button type="button" disabled={busy !== null} onClick={() => act(c, "ditolak", `Komentar dari ${c.author_name} ditolak.`)} className="rounded-lg border-2 border-arang px-4 py-1.5 text-[15px] font-semibold transition-colors hover:bg-blush disabled:opacity-60">
-                        Tolak
-                      </button>
-                    )}
-                    {c.status !== "menunggu" && (
-                      <button type="button" disabled={busy !== null} onClick={() => act(c, "menunggu", `Komentar dari ${c.author_name} dikembalikan ke antrean.`)} className="rounded-lg px-3 py-1.5 text-[15px] font-semibold text-abu hover:text-arang disabled:opacity-60">
-                        Kembalikan ke antrean
+                      <button type="button" disabled={busy !== null} onClick={() => act(c, "ditolak", `Komentar dari ${c.author_name} disembunyikan dari situs.`)} className="rounded-lg border-2 border-merah px-4 py-1.5 text-[15px] font-semibold text-merah transition-colors hover:bg-blush disabled:opacity-60">
+                        Sembunyikan
                       </button>
                     )}
                     {c.status === "ditolak" && (

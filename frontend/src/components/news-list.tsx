@@ -40,9 +40,9 @@ export function NewsGrid({ items }: { items: NewsItem[] }) {
   );
 
   return (
-    <div ref={grid} className="grid grid-cols-[repeat(auto-fit,minmax(min(420px,100%),1fr))] gap-4">
-      {items.map((n, i) => (
-        <NewsCard key={n.slug} item={n} tone={i % 3 === 2 ? "terang" : "gelap"} />
+    <div ref={grid} className="grid grid-cols-[repeat(auto-fill,minmax(min(320px,100%),1fr))] gap-x-7 gap-y-9">
+      {items.map((n) => (
+        <NewsCard key={n.slug} item={n} />
       ))}
     </div>
   );
