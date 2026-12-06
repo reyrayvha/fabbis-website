@@ -131,6 +131,22 @@ body {
   .garis-nyala :is(rect, circle, line, path):nth-child(3n + 2) { animation-delay: -2.3s; }
   .garis-nyala :is(rect, circle, line, path):nth-child(3n) { animation-delay: -4.6s; }
 }
+/*
+ * Deret kartu (CardCarousel): tepi memudar bertahap. Kiri hanya setelah digeser, kanan hanya bila masih ada kartu.
+ * Lebar pudar dianimasikan lewat @property supaya muncul dan hilangnya halus.
+ */
+@property --pk { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --pr { syntax: "<length>"; inherits: false; initial-value: 0px; }
+.car-viewport {
+  --lebar-pudar: 80px;
+  transition: --pk 0.5s ease, --pr 0.5s ease;
+  mask-image: linear-gradient(to right, rgb(0 0 0 / 0) 0, rgb(0 0 0 / 0.12) calc(var(--pk) * 0.3), rgb(0 0 0 / 0.45) calc(var(--pk) * 0.6), rgb(0 0 0 / 0.82) calc(var(--pk) * 0.85), #000 var(--pk), #000 calc(100% - var(--pr)), rgb(0 0 0 / 0.82) calc(100% - var(--pr) * 0.85), rgb(0 0 0 / 0.45) calc(100% - var(--pr) * 0.6), rgb(0 0 0 / 0.12) calc(100% - var(--pr) * 0.3), rgb(0 0 0 / 0) 100%);
+}
+@media (min-width: 640px) {
+  .car-viewport { --lebar-pudar: 170px; }
+}
+.car-viewport[data-kiri="true"] { --pk: var(--lebar-pudar); }
+.car-viewport[data-kanan="true"] { --pr: var(--lebar-pudar); }
 @utility ledakan {
   clip-path: polygon(50% 0%, 61% 18%, 82% 8%, 78% 30%, 100% 34%, 84% 50%, 100% 66%, 78% 70%, 82% 92%, 61% 82%, 50% 100%, 39% 82%, 18% 92%, 22% 70%, 0% 66%, 16% 50%, 0% 34%, 22% 30%, 18% 8%, 39% 18%);
 }
@@ -160,4 +176,24 @@ body {
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* Pesan dan kesan berjalan (Beranda). Tanpa gerak: baris bisa digeser mendatar. */
+.pesan-baris {
+  overflow-x: auto;
+  padding-block: 4px 12px;
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+.pesan-jalan { display: flex; width: max-content; }
+.pesan-jalan > ul + ul, .pesan-jalan [data-ulang] { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .pesan-baris { overflow: hidden; }
+  .pesan-jalan > ul + ul { display: flex; }
+  .pesan-jalan [data-ulang] { display: block; }
+  .pesan-jalan { animation: pesan-jalan var(--durasi, 60s) linear infinite; }
+  .pesan-balik { animation-direction: reverse; }
+  .pesan-baris:hover .pesan-jalan, .pesan-baris:focus-within .pesan-jalan { animation-play-state: paused; }
+}
+@keyframes pesan-jalan {
+  to { transform: translateX(-50%); }
 }

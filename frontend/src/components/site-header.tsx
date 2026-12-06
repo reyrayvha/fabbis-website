@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useId, useRef, useState } from "react";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 
 /** Menu menggulir ke bagian Beranda. `paths`: halaman lengkap yang membuat menu itu menyala. */
@@ -19,26 +19,15 @@ const NAV = [
 /** Bagian Beranda yang dipantau, urut dari atas. Galeri tidak punya menu, jadi tidak menyalakan apa pun. */
 const SPY = ["tentang", "keluarga", "prestasi", "galeri", "berita", "main-bareng", "daftar"];
 
-const linkClass =
-  "bg-[linear-gradient(var(--color-merah),var(--color-merah))] bg-[length:0_3px] bg-left-bottom bg-no-repeat py-2.5 text-[15px] font-semibold whitespace-nowrap transition-[background-size] duration-300 hover:bg-[length:100%_3px] aria-[current=location]:bg-[length:100%_3px] aria-[current=page]:bg-[length:100%_3px]";
+/** Garis bawah merah yang tumbuh saat hover dan tetap penuh pada menu yang menyala. */
+const UNDERLINE =
+  "bg-[linear-gradient(var(--color-merah),var(--color-merah))] bg-no-repeat bg-left-bottom transition-[background-size] duration-300 hover:bg-[length:100%_3px] aria-[current=location]:bg-[length:100%_3px] aria-[current=page]:bg-[length:100%_3px]";
+const BAR_LINK = `${UNDERLINE} bg-[length:0_3px] py-2 text-[15px] font-semibold whitespace-nowrap`;
+const DRAWER_LINK = `${UNDERLINE} bg-[length:0_4px] display block py-2 text-[34px] leading-none`;
 
-function NavLinks({ pathname, current }: { pathname: string | null; current: string | null }) {
-  return NAV.map((item) => {
-    const onHome = pathname === "/";
-    const active = onHome ? current === item.id : pathname !== null && item.paths.some((p) => pathname.startsWith(p));
-    return (
-      <Link key={item.id} href={`/#${item.id}`} data-nav={item.id} aria-current={active ? (onHome ? "location" : "page") : undefined} className={linkClass}>
-        {item.label}
-      </Link>
-    );
-  });
-}
-
-/** Di Beranda, menu bagian yang sedang dibaca menyala (bagian yang judulnya sudah lewat sepertiga atas layar). */
-function ActiveNavLinks() {
-  const pathname = usePathname();
+/** Di Beranda, bagian yang sedang dibaca (judulnya sudah lewat sepertiga atas layar). */
+function useCurrentSection(pathname: string | null) {
   const [current, setCurrent] = useState<string | null>(null);
-
   useEffect(() => {
     if (pathname !== "/") return;
     const update = () => {
@@ -59,30 +48,45 @@ function ActiveNavLinks() {
       setCurrent(null);
     };
   }, [pathname]);
-
-  // Di ponsel baris menu bisa digeser: menu yang menyala digeser supaya terlihat.
-  useEffect(() => {
-    if (!current) {
-      document.querySelector("header nav")?.scrollTo({ left: 0, behavior: "smooth" });
-      return;
-    }
-    const link = document.querySelector<HTMLElement>(`[data-nav="${current}"]`);
-    const nav = link?.parentElement;
-    if (!link || !nav || nav.scrollWidth <= nav.clientWidth) return;
-    const left = link.offsetLeft - nav.offsetLeft;
-    if (left < nav.scrollLeft || left + link.offsetWidth > nav.scrollLeft + nav.clientWidth) {
-      nav.scrollTo({ left: Math.max(0, left - 24), behavior: "smooth" });
-    }
-  }, [current]);
-
-  return <NavLinks pathname={pathname} current={current} />;
+  return current;
 }
 
+function NavLinks({ className, onNavigate }: { className: string; onNavigate?: () => void }) {
+  const pathname = usePathname();
+  const current = useCurrentSection(pathname);
+  return NAV.map((item) => {
+    const onHome = pathname === "/";
+    const active = onHome ? current === item.id : pathname !== null && item.paths.some((p) => pathname.startsWith(p));
+    return (
+      <Link key={item.id} href={`/#${item.id}`} onClick={onNavigate} aria-current={active ? (onHome ? "location" : "page") : undefined} className={className}>
+        {item.label}
+      </Link>
+    );
+  });
+}
+
+/** Tanpa data rute (saat prarender): menu tanpa yang menyala. */
+function PlainLinks({ className }: { className: string }) {
+  return NAV.map((item) => (
+    <Link key={item.id} href={`/#${item.id}`} className={className}>
+      {item.label}
+    </Link>
+  ));
+}
+
+/**
+ * Navbar mengambang: pil komik di atas halaman. Layar lebar: enam menu di dalam pil.
+ * Ponsel dan tablet: tombol Menu yang membuka kartu berisi menu.
+ */
 export function SiteHeader() {
   const root = useRef<HTMLElement>(null);
   const bar = useRef<HTMLDivElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const drawer = useRef<HTMLDivElement>(null);
+  const drawerId = useId();
+  const [open, setOpen] = useState(false);
 
-  // Header bersembunyi saat scroll turun dan muncul saat scroll naik; garis merah menunjukkan posisi baca.
+  // Pil bersembunyi saat scroll turun dan muncul saat scroll naik; garis merah menunjukkan posisi baca.
   useGSAP(
     () => {
       const show = gsap.quickTo(root.current, "yPercent", { duration: 0.35, ease: "power3.out" });
@@ -94,27 +98,76 @@ export function SiteHeader() {
           progress(self.progress);
           const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
           if (reduce) return;
-          show(self.direction === 1 && self.scroll() > 240 ? -100 : 0);
+          // -130%: bayangan komik di bawah pil ikut tersembunyi.
+          show(self.direction === 1 && self.scroll() > 240 ? -130 : 0);
         },
       });
     },
     { scope: root },
   );
 
+  // Kartu menu terbuka: fokus ke menu pertama, Escape menutup, halaman di belakang tidak bergulir.
+  useEffect(() => {
+    if (!open) return;
+    const button = toggle.current;
+    drawer.current?.querySelector<HTMLElement>("a")?.focus();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const close = () => window.innerWidth >= 1024 && setOpen(false);
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("resize", close);
+    return () => {
+      document.body.style.overflow = overflow;
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("resize", close);
+      button?.focus();
+    };
+  }, [open]);
+
   return (
-    <header ref={root} className="sticky top-0 z-40 border-b border-[#efe4e2] bg-white/95 backdrop-blur">
-      <div className="wrap flex flex-wrap items-center justify-between gap-x-8 gap-y-2 py-3">
-        <Link href="/" className="flex min-h-11 items-center gap-3">
-          <Image src="/logo-fabbis.png" alt="Logo FABBIS" width={46} height={46} priority />
-          <span className="display text-[26px] leading-none">FABBIS</span>
-        </Link>
-        <nav aria-label="Navigasi utama" className="order-3 flex max-w-full basis-full gap-7 overflow-x-auto lg:order-none lg:basis-auto">
-          <Suspense fallback={<NavLinks pathname={null} current={null} />}>
-            <ActiveNavLinks />
-          </Suspense>
-        </nav>
-      </div>
-      <div ref={bar} aria-hidden="true" className="h-[3px] origin-left scale-x-0 bg-merah" />
-    </header>
+    <>
+      <header ref={root} className="pointer-events-none fixed inset-x-0 top-0 z-40 px-3 pt-3">
+        <div className="pointer-events-auto relative mx-auto flex max-w-[1180px] items-center justify-between gap-6 overflow-hidden rounded-full border-[3px] border-arang bg-white py-1.5 pr-2 pl-2 shadow-[5px_5px_0_var(--color-arang)] lg:pr-7">
+          <Link href="/" className="flex min-h-11 items-center gap-2.5 rounded-full pr-2">
+            <Image src="/logo-fabbis.png" alt="Logo FABBIS" width={44} height={44} priority />
+            <span className="display text-[26px] leading-none">FABBIS</span>
+          </Link>
+          <nav aria-label="Navigasi utama" className="hidden gap-7 lg:flex">
+            <Suspense fallback={<PlainLinks className={BAR_LINK} />}>
+              <NavLinks className={BAR_LINK} />
+            </Suspense>
+          </nav>
+          <button
+            ref={toggle}
+            type="button"
+            aria-expanded={open}
+            aria-controls={drawerId}
+            onClick={() => setOpen((o) => !o)}
+            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-arang px-5 font-bold text-white transition-colors hover:bg-merah lg:hidden"
+          >
+            <span aria-hidden="true" className="relative block h-3 w-4">
+              <span className={`absolute left-0 h-[2.5px] w-4 bg-current transition-transform ${open ? "top-[5px] rotate-45" : "top-0"}`} />
+              <span className={`absolute left-0 h-[2.5px] w-4 bg-current transition-transform ${open ? "top-[5px] -rotate-45" : "top-[9.5px]"}`} />
+            </span>
+            {open ? "Tutup" : "Menu"}
+          </button>
+          <div ref={bar} aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[3px] origin-left scale-x-0 bg-merah" />
+        </div>
+
+        {open && (
+          <div id={drawerId} ref={drawer} className="pointer-events-auto relative mx-auto mt-3 max-w-[1180px] lg:hidden">
+            <nav aria-label="Menu" className="komik blok flex flex-col px-6 py-4">
+              <Suspense fallback={<PlainLinks className={DRAWER_LINK} />}>
+                <NavLinks className={`${DRAWER_LINK} self-start`} onNavigate={() => setOpen(false)} />
+              </Suspense>
+            </nav>
+          </div>
+        )}
+      </header>
+      {open && <div aria-hidden="true" onClick={() => setOpen(false)} className="fixed inset-0 z-30 bg-arang/40 lg:hidden" />}
+      {/* Ruang setinggi pil supaya judul halaman tidak tertutup. Beranda menariknya ke atas (margin negatif) supaya pil melayang di atas pembuka. */}
+      <div aria-hidden="true" className="h-[84px]" />
+    </>
   );
 }

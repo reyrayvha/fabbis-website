@@ -44,6 +44,21 @@ pub struct Counts {
     pub ditolak: i64,
 }
 
+impl Counts {
+    /// Dari baris `(status, jumlah)` hasil `GROUP BY status`.
+    pub fn from_rows(rows: Vec<(ReviewStatus, i64)>) -> Self {
+        let mut counts = Self::default();
+        for (status, n) in rows {
+            match status {
+                ReviewStatus::Menunggu => counts.menunggu = n,
+                ReviewStatus::Disetujui => counts.disetujui = n,
+                ReviewStatus::Ditolak => counts.ditolak = n,
+            }
+        }
+        counts
+    }
+}
+
 /// Id berita yang terbit dan belum dihapus.
 pub async fn published_news_id(db: &PgPool, slug: &str) -> sqlx::Result<Option<i64>> {
     sqlx::query_scalar(
@@ -121,15 +136,7 @@ pub async fn counts(db: &PgPool) -> sqlx::Result<Counts> {
         sqlx::query_as("SELECT status, count(*) FROM comments GROUP BY status")
             .fetch_all(db)
             .await?;
-    let mut counts = Counts::default();
-    for (status, n) in rows {
-        match status {
-            ReviewStatus::Menunggu => counts.menunggu = n,
-            ReviewStatus::Disetujui => counts.disetujui = n,
-            ReviewStatus::Ditolak => counts.ditolak = n,
-        }
-    }
-    Ok(counts)
+    Ok(Counts::from_rows(rows))
 }
 
 pub async fn find_admin(db: &PgPool, id: i64) -> sqlx::Result<Option<AdminComment>> {

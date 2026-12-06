@@ -39,6 +39,7 @@ Status: disetujui pemilik (2026-12-03). Belum diimplementasikan.
 | GET | `/albums/{slug}` | Satu album beserta fotonya (Rilis 2) |
 | GET | `/gallery/highlights` | Foto pilihan untuk coverflow Beranda (Rilis 2) |
 | GET | `/alumni` | Demisioner dan alumni: nama dan angkatan (Rilis 2) |
+| GET, POST | `/alumni-messages` | Pesan dan kesan yang tampil; kirim pesan dengan foto opsional (dibatasi lajunya) (Rilis 2) |
 | GET | `/achievements?level=` | Prestasi, terbaru dulu (Rilis 2) |
 | GET, POST | `/news/{slug}/comments` | Komentar yang disetujui; kirim komentar (dibatasi lajunya) (Rilis 2) |
 | GET | `/referee-fee` | Tarif wasit per match (Rilis 2) |
@@ -135,6 +136,8 @@ SA = super admin, KI = KOMINFO. Keduanya boleh semua baris kecuali yang disebut 
 | POST | `/admin/members/{id}/alumni` | Jadikan alumni (Rilis 2) | PAO |
 | GET, POST | `/admin/alumni` | Alumni (Rilis 2) | PAO |
 | PATCH, DELETE | `/admin/alumni/{id}` | Ubah atau hapus alumni | PAO |
+| GET | `/admin/alumni-messages?status=` | Pesan dan kesan | PAO |
+| PATCH, DELETE | `/admin/alumni-messages/{id}` | Sembunyikan, tampilkan, atau hapus pesan | PAO |
 | GET | `/admin/athletes?period_id=` | Atlet per periode | Manajerial |
 | PUT, DELETE | `/admin/athletes/{period_id}/{member_id}` | Tetapkan atau cabut atlet | Manajerial |
 | GET | `/admin/units` | Unit beserta jabatannya | |
@@ -308,6 +311,22 @@ Urutan status anggota: `aktif`, lalu `demisioner` (mantan pengurus yang baru sel
 - `PATCH /admin/alumni/{id}`: field mana saja dari `POST`; yang boleh kosong bisa dikosongkan dengan `null`. `200` → satu item.
 - `DELETE /admin/alumni/{id}`: hapus lunak, `204`. Bila alumni itu berasal dari anggota, status anggotanya kembali menjadi `demisioner` (bila pernah menjadi pengurus) atau `aktif`.
 - Aturan isian (`422 invalid_input`): `full_name` 2–100 karakter; `major` 2–100 karakter atau kosong; `cohort_year` dan `graduation_year` 1980 sampai tahun depan, tahun lulus tidak sebelum angkatan; `nim` dan `whatsapp` seperti anggota. NIM unik di antara alumni yang belum dihapus: `409 nim_taken`.
+
+## Pesan dan kesan (Rilis 2, diimplementasikan 2026-12-06)
+
+Siapa saja boleh menulis (alumni, pengurus, atau siapa pun), tanpa login dan tanpa persetujuan: pesan langsung tampil. Pengurus menyembunyikan atau menghapus yang tidak pantas. Tidak ditautkan ke data alumni.
+
+**Publik**
+
+- `GET /alumni-messages` → `{ "data": [...] }`: pesan yang tampil (`disetujui`), terbaru dulu, paling banyak 100. Tiap item: `id`, `full_name`, `cohort_year` (boleh `null`), `message`, `photo_url` (boleh `null`), `created_at`.
+- `POST /alumni-messages`: `multipart/form-data` dengan isian `full_name`, `cohort_year` (boleh kosong), `message`, `website` (jebakan bot), dan file `photo` (opsional). `201` → `{ "status": "disetujui" }`. Foto diperiksa seperti unggahan admin (JPEG, PNG, atau WebP dari isi file, maks 5 MB, nama acak) dan disimpan di `media` tanpa pengunggah. Bila `website` terisi, balasan sama tetapi tidak ada yang disimpan. Batas laju 3 kiriman per alamat IP per 10 menit.
+- Aturan isian (`422 invalid_input`): `full_name` 2–60 karakter; `cohort_year` 1980 sampai tahun depan atau kosong; `message` 10–280 karakter (spasi dan baris baru dirapikan menjadi satu spasi).
+
+**Admin** (SA, KI, PAO; role lain `403 forbidden`)
+
+- `GET /admin/alumni-messages?status=&page=&per_page=`: terbaru dulu, dengan `counts` (`menunggu`, `disetujui`, `ditolak`). Tiap item seperti publik ditambah `status` dan `reviewed_at`.
+- `PATCH /admin/alumni-messages/{id}`: `{ "status": "disetujui" | "ditolak" }` (di panel: Tampilkan, Sembunyikan). Foto pesan yang disembunyikan ikut tidak bisa dibuka publik. `200` → satu item.
+- `DELETE /admin/alumni-messages/{id}`: hapus permanen beserta fotonya, `204`.
 
 ## Kejuaraan dan prestasi (Rilis 2, diimplementasikan 2026-12-04)
 

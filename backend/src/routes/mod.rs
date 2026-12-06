@@ -10,6 +10,7 @@ mod gallery;
 mod health;
 mod media;
 mod members;
+mod messages;
 mod news;
 mod organization;
 mod periods;
@@ -119,6 +120,11 @@ pub fn router(state: AppState) -> Router<AppState> {
         .route("/members/{id}/alumni", post(alumni::from_member))
         .route("/alumni", get(alumni::list_admin).post(alumni::create))
         .route("/alumni/{id}", patch(alumni::update).delete(alumni::remove))
+        .route("/alumni-messages", get(messages::list_admin))
+        .route(
+            "/alumni-messages/{id}",
+            patch(messages::update).delete(messages::remove),
+        )
         .route("/units", get(organization::list_units))
         .route("/units/{id}", patch(organization::update_unit))
         .route("/positions", post(organization::create_position))
@@ -177,6 +183,13 @@ pub fn router(state: AppState) -> Router<AppState> {
         .route("/albums/{slug}", get(gallery::get_public))
         .route("/gallery/highlights", get(gallery::highlights))
         .route("/alumni", get(alumni::list_public))
+        .route(
+            "/alumni-messages",
+            // Foto boleh 5 MB ditambah sedikit untuk isian teks dan pembungkus multipart.
+            get(messages::list_public)
+                .post(messages::create)
+                .layer(DefaultBodyLimit::max(MAX_BYTES + 64 * 1024)),
+        )
         .route("/achievements", get(achievements::list_public))
         .route("/referee-fee", get(referees::fee_public))
         .route("/fun-games", get(fun_games::list_public))

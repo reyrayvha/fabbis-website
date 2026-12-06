@@ -25,6 +25,7 @@ pub struct AppState {
     pub comment_limiter: Arc<RateLimiter>,
     pub referee_limiter: Arc<RateLimiter>,
     pub fun_game_limiter: Arc<RateLimiter>,
+    pub message_limiter: Arc<RateLimiter>,
 }
 
 impl AppState {
@@ -42,6 +43,8 @@ impl AppState {
             referee_limiter: Arc::new(RateLimiter::new(5, Duration::from_secs(10 * 60))),
             // 5 pendaftaran fun game per alamat IP dalam 10 menit (docs/API.md, Fun game).
             fun_game_limiter: Arc::new(RateLimiter::new(5, Duration::from_secs(10 * 60))),
+            // 3 pesan dan kesan per alamat IP dalam 10 menit (docs/API.md, Pesan dan kesan).
+            message_limiter: Arc::new(RateLimiter::new(3, Duration::from_secs(10 * 60))),
         }
     }
 }

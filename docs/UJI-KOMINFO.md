@@ -134,7 +134,7 @@ Bisa dikerjakan tanpa login.
 
 - [ ] I1. Klik semua menu atas: Beranda, Berita, Jadwal, Atlet, Pengurus, Tentang. Harapan: semuanya membuka bagian yang benar.
 - [ ] I1b. Klik semua tautan di footer, termasuk Galeri, Alumni, Prestasi, Minta wasit, Fun game. Harapan: semuanya terbuka; tidak ada tautan mati.
-- [ ] I2. Perkecil jendela browser sampai selebar ponsel (atau pakai mode perangkat di DevTools). Harapan: tidak ada yang terpotong atau harus digeser ke samping, kecuali baris menu.
+- [ ] I2. Perkecil jendela browser sampai selebar ponsel (atau pakai mode perangkat di DevTools). Harapan: tidak ada yang terpotong atau harus digeser ke samping; navbar berupa pil dengan tombol **Menu** yang membuka keenam menu.
 - [ ] I3. Buka alamat yang tidak ada, misalnya `/abc`. Harapan: halaman "tidak ditemukan" berbahasa Indonesia.
 - [ ] I4. Baca semua tulisan di situs dan panel admin dengan sudut pandang pengurus. Catat kata atau kalimat yang aneh, salah ketik, atau membingungkan.
 
@@ -156,6 +156,8 @@ Login sebagai PAO.
 - [ ] K2. Menu **Alumni**: **Tambah alumni** lama (nama, angkatan, tahun lulus). Coba tahun lulus sebelum angkatan. Harapan: yang salah ditolak, yang benar masuk daftar.
 - [ ] K3. Buka `/alumni`. Harapan: bagian Demisioner dan alumni per angkatan tampil, hanya nama dan angkatan (tanpa NIM).
 - [ ] K4. Hapus data alumni dari F2. Harapan: anggotanya kembali berstatus aktif atau demisioner.
+- [ ] K5. Tanpa login, di `/alumni` bagian **Pesan dan kesan**: kirim pesan pendek (kurang dari 10 karakter), lalu pesan contoh dengan nama, angkatan, dan foto dari **+ Foto**. Harapan: yang pendek ditolak; yang benar langsung tampil sebagai balon dengan foto, dan berjalan di bagian **Kata mereka** paling bawah Beranda.
+- [ ] K6. Login sebagai PAO, menu **Pesan dan kesan**: **Sembunyikan** pesan tadi, lalu di tab Disembunyikan **Hapus permanen**. Harapan: hilang dari `/alumni` dan Beranda, lalu hilang dari semua tab.
 
 ## L. Komentar berita
 

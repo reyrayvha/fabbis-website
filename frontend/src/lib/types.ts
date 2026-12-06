@@ -521,3 +521,18 @@ export type SiteSettings = {
 
 /** Halaman berisi teks berparagraf (GET /pages/tentang). */
 export type SitePage = { slug: string; title: string; body: string; updated_at: string | null };
+
+/** GET /alumni-messages: pesan dan kesan yang tampil, terbaru dulu. */
+export type PublicMessage = {
+  id: number;
+  full_name: string;
+  cohort_year: number | null;
+  message: string;
+  photo_url: string | null;
+  created_at: string;
+};
+
+/** GET /admin/alumni-messages */
+export type AdminMessage = PublicMessage & { status: ReviewStatus; reviewed_at: string | null };
+
+export type AdminMessagePage = Paged<AdminMessage> & { counts: Record<ReviewStatus, number> };

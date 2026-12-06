@@ -46,7 +46,7 @@ export default function TentangPage() {
         <Vision />
       </Suspense>
 
-      <section aria-labelledby="judul-bidang" className="bg-blush">
+      <section id="bidang" aria-labelledby="judul-bidang" className="scroll-mt-20 bg-blush">
         <div className="wrap py-18">
           <h2 id="judul-bidang" className="display text-[clamp(40px,5vw,64px)] leading-[0.9]">
             Kenali pengurusnya
