@@ -116,9 +116,9 @@ Bisa dikerjakan sebagai KOMINFO atau PAO. Sebaiknya sebagian dicoba sebagai PAO.
 Login sebagai KOMINFO.
 
 - [ ] G1. Menu **Pengurus**: pilih satu bidang (misalnya PAO), isi "Tentang bidang" dan tugas utama. Simpan.
-- [ ] G2. Tempatkan anggota di jabatan Kepala bidang dan Anggota. Harapan: tampil di `/pengurus/pao` dan bagian pengurus Beranda.
-- [ ] G3. Ubah nama satu jabatan, lalu **Lepas** satu pengurus. Harapan: perubahan langsung terlihat.
-- [ ] G4. Coba hapus jabatan yang masih ada pengurusnya. Harapan: ditolak dengan penjelasan.
+- [ ] G2. Di kotak **Tambah orang**, cari anggota, pilih jabatan Kepala bidang, klik **Tambahkan**. Ulangi untuk satu orang lain sebagai Anggota. Harapan: tampil di susunan, di `/pengurus/pao`, dan di bagian Keluarga Beranda.
+- [ ] G3. Tambah orang ketiga: pilihan Kepala bidang tidak bisa dipilih dan menyebut nama pemegangnya. Orang yang sudah di PAO tidak bisa ditambah lagi di PAO.
+- [ ] G4. Di susunan, **Ubah jabatan** seorang Anggota menjadi Staff ahli, lalu **Lepas** satu pengurus. Harapan: perubahan langsung terlihat di situs.
 
 ## H. Hak akses per role
 

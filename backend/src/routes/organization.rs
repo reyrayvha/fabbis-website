@@ -13,7 +13,7 @@ use crate::{
         periods,
         sessions::CurrentAdmin,
     },
-    services::organization::{validate_position, validate_unit},
+    services::organization::validate_unit,
 };
 
 // ---------- Publik ----------
@@ -173,101 +173,6 @@ pub async fn update_unit(
         .ok_or(AppError::NotFound)
 }
 
-// ---------- Admin: jabatan ----------
-
-const POSITION_TAKEN: AppError = AppError::Conflict {
-    code: "position_name_taken",
-    message: "Jabatan dengan nama ini sudah ada di unit ini.",
-};
-
-fn is_unique_violation(err: &sqlx::Error) -> bool {
-    err.as_database_error()
-        .is_some_and(|e| e.is_unique_violation())
-}
-
-#[derive(Deserialize)]
-pub struct CreatePosition {
-    unit_id: i64,
-    name: String,
-    #[serde(default)]
-    sort_order: i16,
-}
-
-pub async fn create_position(
-    State(state): State<AppState>,
-    admin: CurrentAdmin,
-    ApiJson(input): ApiJson<CreatePosition>,
-) -> Result<(StatusCode, Json<Position>), AppError> {
-    admin.require(&[])?;
-    let name = validate_position(&input.name, input.sort_order)?;
-    if repo::find_unit(&state.db, input.unit_id).await?.is_none() {
-        return Err(AppError::InvalidInput("Unit tidak ditemukan."));
-    }
-    let id = match repo::insert_position(&state.db, input.unit_id, &name, input.sort_order).await {
-        Ok(id) => id,
-        Err(err) if is_unique_violation(&err) => return Err(POSITION_TAKEN),
-        Err(err) => return Err(err.into()),
-    };
-    tracing::info!(admin_id = admin.id, position_id = id, "jabatan dibuat");
-    Ok((StatusCode::CREATED, Json(find_position(&state, id).await?)))
-}
-
-#[derive(Deserialize)]
-pub struct UpdatePosition {
-    name: Option<String>,
-    sort_order: Option<i16>,
-}
-
-pub async fn update_position(
-    State(state): State<AppState>,
-    admin: CurrentAdmin,
-    ApiPath(id): ApiPath<i64>,
-    ApiJson(input): ApiJson<UpdatePosition>,
-) -> Result<Json<Position>, AppError> {
-    admin.require(&[])?;
-    let current = find_position(&state, id).await?;
-    let sort_order = input.sort_order.unwrap_or(current.sort_order);
-    let name = validate_position(input.name.as_deref().unwrap_or(&current.name), sort_order)?;
-    match repo::update_position(&state.db, id, &name, sort_order).await {
-        Ok(_) => {}
-        Err(err) if is_unique_violation(&err) => return Err(POSITION_TAKEN),
-        Err(err) => return Err(err.into()),
-    }
-    tracing::info!(admin_id = admin.id, position_id = id, "jabatan diubah");
-    Ok(Json(find_position(&state, id).await?))
-}
-
-pub async fn remove_position(
-    State(state): State<AppState>,
-    admin: CurrentAdmin,
-    ApiPath(id): ApiPath<i64>,
-) -> Result<StatusCode, AppError> {
-    admin.require(&[])?;
-    match repo::delete_position(&state.db, id).await {
-        Ok(true) => {}
-        Ok(false) => return Err(AppError::NotFound),
-        Err(err)
-            if err
-                .as_database_error()
-                .is_some_and(|e| e.is_foreign_key_violation()) =>
-        {
-            return Err(AppError::Conflict {
-                code: "position_in_use",
-                message: "Jabatan ini masih dipakai di susunan pengurus. Lepas dulu pengurusnya.",
-            });
-        }
-        Err(err) => return Err(err.into()),
-    }
-    tracing::info!(admin_id = admin.id, position_id = id, "jabatan dihapus");
-    Ok(StatusCode::NO_CONTENT)
-}
-
-async fn find_position(state: &AppState, id: i64) -> Result<Position, AppError> {
-    repo::find_position(&state.db, id)
-        .await?
-        .ok_or(AppError::NotFound)
-}
-
 // ---------- Admin: susunan pengurus ----------
 
 #[derive(Deserialize)]
@@ -323,6 +228,37 @@ pub struct AssignInput {
     member_id: i64,
 }
 
+const POSITION_FILLED: AppError = AppError::Conflict {
+    code: "position_filled",
+    message: "Jabatan ini sudah diisi. Lepas dulu pemegangnya, lalu tempatkan orang baru.",
+};
+
+const ALREADY_IN_UNIT: AppError = AppError::Conflict {
+    code: "already_in_unit",
+    message: "Anggota ini sudah memegang jabatan di bidang ini. Ubah jabatannya di susunan.",
+};
+
+/// Jabatan tunggal yang sudah dipegang orang lain ditolak.
+async fn ensure_room(
+    conn: &mut sqlx::PgConnection,
+    period_id: i64,
+    position: &Position,
+    member_id: i64,
+) -> Result<(), AppError> {
+    let Some(max) = position.max_holders else {
+        return Ok(());
+    };
+    let others = repo::holders(conn, period_id, position.id)
+        .await?
+        .into_iter()
+        .filter(|(id, _)| *id != member_id)
+        .count();
+    if others >= usize::try_from(max).unwrap_or(1) {
+        return Err(POSITION_FILLED);
+    }
+    Ok(())
+}
+
 pub async fn assign(
     State(state): State<AppState>,
     admin: CurrentAdmin,
@@ -330,31 +266,84 @@ pub async fn assign(
     ApiJson(input): ApiJson<AssignInput>,
 ) -> Result<(StatusCode, Json<AdminBoardItem>), AppError> {
     admin.require(&[])?;
-    if periods::find(&state.db, period_id).await?.is_none()
-        || repo::find_position(&state.db, input.position_id)
-            .await?
-            .is_none()
-        || members::find(&state.db, input.member_id).await?.is_none()
-    {
+    let position = repo::find_position(&state.db, input.position_id).await?;
+    let (Some(position), Some(_), Some(_)) = (
+        position,
+        periods::find(&state.db, period_id).await?,
+        members::find(&state.db, input.member_id).await?,
+    ) else {
         return Err(AppError::NotFound);
+    };
+
+    let mut tx = state.db.begin().await?;
+    repo::lock_unit(&mut tx, position.unit_id).await?;
+    if repo::member_position_in_unit(&mut tx, period_id, position.unit_id, input.member_id)
+        .await?
+        .is_some()
+    {
+        return Err(ALREADY_IN_UNIT);
     }
-    if !repo::insert_board(&state.db, period_id, input.position_id, input.member_id).await? {
-        return Err(AppError::Conflict {
-            code: "already_assigned",
-            message: "Anggota ini sudah memegang jabatan ini.",
-        });
-    }
+    ensure_room(&mut tx, period_id, &position, input.member_id).await?;
+    repo::insert_board(&mut tx, period_id, position.id, input.member_id).await?;
+    tx.commit().await?;
+
     tracing::info!(
         admin_id = admin.id,
         period_id,
-        position_id = input.position_id,
+        position_id = position.id,
         member_id = input.member_id,
         "pengurus ditempatkan"
     );
-    let item = repo::find_board_item(&state.db, period_id, input.position_id, input.member_id)
+    let item = repo::find_board_item(&state.db, period_id, position.id, input.member_id)
         .await?
         .ok_or(AppError::NotFound)?;
     Ok((StatusCode::CREATED, Json(item)))
+}
+
+#[derive(Deserialize)]
+pub struct ChangePositionInput {
+    position_id: i64,
+}
+
+/// Ubah jabatan seseorang di bidang yang sama.
+pub async fn change_position(
+    State(state): State<AppState>,
+    admin: CurrentAdmin,
+    ApiPath((period_id, position_id, member_id)): ApiPath<(i64, i64, i64)>,
+    ApiJson(input): ApiJson<ChangePositionInput>,
+) -> Result<Json<AdminBoardItem>, AppError> {
+    admin.require(&[])?;
+    let (Some(current), Some(next)) = (
+        repo::find_position(&state.db, position_id).await?,
+        repo::find_position(&state.db, input.position_id).await?,
+    ) else {
+        return Err(AppError::NotFound);
+    };
+    if current.unit_id != next.unit_id {
+        return Err(AppError::InvalidInput(
+            "Jabatan baru harus di bidang yang sama.",
+        ));
+    }
+    if current.id != next.id {
+        let mut tx = state.db.begin().await?;
+        repo::lock_unit(&mut tx, current.unit_id).await?;
+        ensure_room(&mut tx, period_id, &next, member_id).await?;
+        if !repo::move_board(&mut tx, period_id, current.id, member_id, next.id).await? {
+            return Err(AppError::NotFound);
+        }
+        tx.commit().await?;
+        tracing::info!(
+            admin_id = admin.id,
+            period_id,
+            position_id = next.id,
+            member_id,
+            "jabatan pengurus diubah"
+        );
+    }
+    repo::find_board_item(&state.db, period_id, next.id, member_id)
+        .await?
+        .map(Json)
+        .ok_or(AppError::NotFound)
 }
 
 pub async fn unassign(

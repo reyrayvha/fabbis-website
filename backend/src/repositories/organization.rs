@@ -1,5 +1,5 @@
 use serde::Serialize;
-use sqlx::PgPool;
+use sqlx::{PgConnection, PgPool};
 
 use crate::services::organization::CleanUnit;
 
@@ -19,6 +19,8 @@ pub struct Position {
     pub unit_id: i64,
     pub name: String,
     pub sort_order: i16,
+    /// 1 = jabatan tunggal (Kepala bidang, Sekretaris bidang, jabatan Ex-officio); `None` = tanpa batas.
+    pub max_holders: Option<i16>,
 }
 
 macro_rules! unit_select {
@@ -66,7 +68,7 @@ pub async fn update_unit(db: &PgPool, id: i64, u: &CleanUnit) -> sqlx::Result<bo
 
 macro_rules! position_select {
     () => {
-        "SELECT id, unit_id, name, sort_order FROM positions "
+        "SELECT id, unit_id, name, sort_order, max_holders FROM positions "
     };
 }
 
@@ -85,46 +87,6 @@ pub async fn find_position(db: &PgPool, id: i64) -> sqlx::Result<Option<Position
         .bind(id)
         .fetch_optional(db)
         .await
-}
-
-pub async fn insert_position(
-    db: &PgPool,
-    unit_id: i64,
-    name: &str,
-    sort_order: i16,
-) -> sqlx::Result<i64> {
-    sqlx::query_scalar(
-        "INSERT INTO positions (unit_id, name, sort_order) VALUES ($1, $2, $3) RETURNING id",
-    )
-    .bind(unit_id)
-    .bind(name)
-    .bind(sort_order)
-    .fetch_one(db)
-    .await
-}
-
-pub async fn update_position(
-    db: &PgPool,
-    id: i64,
-    name: &str,
-    sort_order: i16,
-) -> sqlx::Result<bool> {
-    let result = sqlx::query("UPDATE positions SET name = $2, sort_order = $3 WHERE id = $1")
-        .bind(id)
-        .bind(name)
-        .bind(sort_order)
-        .execute(db)
-        .await?;
-    Ok(result.rows_affected() == 1)
-}
-
-/// Gagal dengan pelanggaran foreign key bila jabatan masih dipakai di `board_assignments`.
-pub async fn delete_position(db: &PgPool, id: i64) -> sqlx::Result<bool> {
-    let result = sqlx::query("DELETE FROM positions WHERE id = $1")
-        .bind(id)
-        .execute(db)
-        .await?;
-    Ok(result.rows_affected() == 1)
 }
 
 // ---------- Susunan pengurus ----------
@@ -221,9 +183,76 @@ pub async fn find_board_item(
     .await
 }
 
+/// Kunci baris unit sampai transaksi selesai, supaya dua penempatan di unit yang sama tidak berjalan bersamaan
+/// (aturan jabatan tunggal dan satu jabatan per bidang dicek lalu ditulis tanpa diselip).
+pub async fn lock_unit(conn: &mut PgConnection, unit_id: i64) -> sqlx::Result<()> {
+    sqlx::query("SELECT id FROM units WHERE id = $1 FOR UPDATE")
+        .bind(unit_id)
+        .execute(conn)
+        .await?;
+    Ok(())
+}
+
+/// Nama pemegang jabatan pada periode itu (anggota yang dihapus ikut dihitung karena barisnya masih ada).
+pub async fn holders(
+    conn: &mut PgConnection,
+    period_id: i64,
+    position_id: i64,
+) -> sqlx::Result<Vec<(i64, String)>> {
+    sqlx::query_as(
+        "SELECT mb.id, mb.full_name FROM board_assignments b
+         JOIN members mb ON mb.id = b.member_id
+         WHERE b.period_id = $1 AND b.position_id = $2",
+    )
+    .bind(period_id)
+    .bind(position_id)
+    .fetch_all(conn)
+    .await
+}
+
+/// Jabatan yang sudah dipegang anggota itu di unit itu pada periode itu.
+pub async fn member_position_in_unit(
+    conn: &mut PgConnection,
+    period_id: i64,
+    unit_id: i64,
+    member_id: i64,
+) -> sqlx::Result<Option<i64>> {
+    sqlx::query_scalar(
+        "SELECT b.position_id FROM board_assignments b
+         JOIN positions p ON p.id = b.position_id
+         WHERE b.period_id = $1 AND p.unit_id = $2 AND b.member_id = $3",
+    )
+    .bind(period_id)
+    .bind(unit_id)
+    .bind(member_id)
+    .fetch_optional(conn)
+    .await
+}
+
+/// Pindah jabatan dalam unit yang sama. `false` bila penempatan lama tidak ada.
+pub async fn move_board(
+    conn: &mut PgConnection,
+    period_id: i64,
+    position_id: i64,
+    member_id: i64,
+    new_position_id: i64,
+) -> sqlx::Result<bool> {
+    let result = sqlx::query(
+        "UPDATE board_assignments SET position_id = $4
+         WHERE period_id = $1 AND position_id = $2 AND member_id = $3",
+    )
+    .bind(period_id)
+    .bind(position_id)
+    .bind(member_id)
+    .bind(new_position_id)
+    .execute(conn)
+    .await?;
+    Ok(result.rows_affected() == 1)
+}
+
 /// `false` bila anggota itu sudah di jabatan itu pada periode yang sama.
 pub async fn insert_board(
-    db: &PgPool,
+    conn: &mut PgConnection,
     period_id: i64,
     position_id: i64,
     member_id: i64,
@@ -235,7 +264,7 @@ pub async fn insert_board(
     .bind(period_id)
     .bind(position_id)
     .bind(member_id)
-    .execute(db)
+    .execute(conn)
     .await?;
     Ok(result.rows_affected() == 1)
 }

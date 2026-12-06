@@ -129,16 +129,11 @@ pub fn router(state: AppState) -> Router<AppState> {
         )
         .route("/units", get(organization::list_units))
         .route("/units/{id}", patch(organization::update_unit))
-        .route("/positions", post(organization::create_position))
-        .route(
-            "/positions/{id}",
-            patch(organization::update_position).delete(organization::remove_position),
-        )
         .route("/board", get(organization::board))
         .route("/board/{period_id}", post(organization::assign))
         .route(
             "/board/{period_id}/{position_id}/{member_id}",
-            delete(organization::unassign),
+            patch(organization::change_position).delete(organization::unassign),
         )
         .route("/athletes", get(athletes::list_admin))
         .route(

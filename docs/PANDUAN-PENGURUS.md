@@ -54,6 +54,14 @@ Semua role bisa mengurus **Komentar**.
 2. Pilih banyak foto sekaligus. Album baru tampil di situs setelah ada fotonya.
 3. Di tiap foto bisa diisi keterangan, **Jadikan sampul**, atau **Lepas foto**.
 
+### Pengurus bidang (KOMINFO)
+
+1. Menu **Pengurus**, pilih bidangnya.
+2. Di kotak **Tambah orang**: cari nama anggota, pilih jabatan (Kepala bidang, Sekretaris bidang, Staff ahli, atau Anggota), klik **Tambahkan**.
+3. Di daftar susunan, **Ubah jabatan** untuk memindah jabatan, **Lepas** untuk mengeluarkan dari bidang.
+
+Kepala bidang dan Sekretaris bidang hanya satu orang. Satu orang hanya satu jabatan di satu bidang, tetapi boleh ada di bidang lain.
+
 ### Jadwal latihan (KOMINFO)
 
 Menu **Jadwal**: tambah hari, jam mulai dan selesai, lokasi, dan catatan (misalnya "Tim inti"). Jadwal yang sedang libur cukup **disembunyikan**, tidak perlu dihapus.
@@ -114,7 +122,7 @@ Urutannya:
 1. **Super admin, menu Akun**: buat akun untuk pengurus baru, lalu **Nonaktifkan** akun pengurus lama yang sudah tidak menjabat.
 2. **PAO, menu Periode**: klik **Buat periode** (misalnya "2028"), isi tanggal **Buka** dan **Tutup** pendaftaran. Klik **Aktifkan** saat sudah siap dipakai.
 3. **PAO, menu Pendaftar**: selama masa pendaftaran, klik **Tandai hadir** untuk yang hadir Tour and Exhibition, lalu **Jadikan anggota**.
-4. **KOMINFO, menu Pengurus**: pilih tiap bidang, tempatkan pengurus baru di jabatannya.
+4. **KOMINFO, menu Pengurus**: pilih tiap bidang, lalu di kotak **Tambah orang** cari pengurus baru, pilih jabatannya, dan klik **Tambahkan**. Kepala bidang dan Sekretaris bidang hanya satu orang; untuk menggantinya, **Lepas** dulu orang lamanya.
 5. **Manajerial, menu Atlet**: tetapkan atlet periode baru.
 6. **PAO, menu Anggota**: ubah status pengurus lama menjadi **Demisioner**, dan **Jadikan alumni** anggota yang sudah lulus.
 7. Buka Beranda situs dan cek bagian Keluarga sudah terisi.

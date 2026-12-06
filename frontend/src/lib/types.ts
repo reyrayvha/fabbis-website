@@ -427,7 +427,8 @@ export type Organization = { period: string | null; units: Unit[] };
 export type UnitPage = { period: string | null; unit: Unit };
 
 /** GET /admin/units */
-export type AdminPosition = { id: number; unit_id: number; name: string; sort_order: number };
+/** Jabatan tetap (migrasi 0012). `max_holders` 1 = jabatan tunggal; null = tanpa batas. */
+export type AdminPosition = { id: number; unit_id: number; name: string; sort_order: number; max_holders: number | null };
 export type AdminUnit = Omit<Unit, "board"> & { id: number; positions: AdminPosition[] };
 export type UnitInput = { short_name: string; name: string; description: string; main_duty: string };
 
