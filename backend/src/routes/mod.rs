@@ -56,6 +56,7 @@ pub fn router(state: AppState) -> Router<AppState> {
         .route("/periods", get(periods::list).post(periods::create))
         .route("/periods/{id}", patch(periods::update))
         .route("/registrations", get(registrations::list_admin))
+        .route("/registrations/export", get(registrations::export))
         .route(
             "/registrations/{id}",
             patch(registrations::update).delete(registrations::remove),

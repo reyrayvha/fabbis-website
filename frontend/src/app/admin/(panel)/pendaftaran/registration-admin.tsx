@@ -80,6 +80,7 @@ function Registrations({ periods }: { periods: Period[] }) {
   const [list, setList] = useState<List>({ kind: "loading" });
   const [busy, setBusy] = useState<number | null>(null);
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
+  const [exporting, setExporting] = useState(false);
 
   const load = useCallback(
     () =>
@@ -117,6 +118,19 @@ function Registrations({ periods }: { periods: Period[] }) {
   function remove(r: AdminRegistration) {
     if (!window.confirm(`Hapus pendaftaran ${r.full_name} (${r.nim})? Data ini hilang permanen. Pakai hanya untuk isian iseng atau ganda.`)) return;
     act(r, () => adminRegistrations.remove(r.id), `Pendaftaran ${r.full_name} dihapus.`);
+  }
+
+  async function exportXlsx() {
+    setExporting(true);
+    setNotice(null);
+    try {
+      await adminRegistrations.exportXlsx(period.id, status, search);
+      setNotice({ ok: true, text: "File Excel diunduh. Isinya data pribadi: simpan baik-baik dan jangan disebar." });
+    } catch (err) {
+      setNotice({ ok: false, text: message(err, "Gagal mengunduh Excel. Coba lagi.") });
+    } finally {
+      setExporting(false);
+    }
   }
 
   const counts = list.kind === "ready" ? list.result.counts : null;
@@ -174,22 +188,33 @@ function Registrations({ periods }: { periods: Period[] }) {
         </form>
       </div>
 
-      <div role="group" aria-label="Saring status" className="mt-5 flex flex-wrap gap-2">
-        {TABS.map((t) => (
-          <button
-            key={t ?? "semua"}
-            type="button"
-            aria-pressed={status === t}
-            onClick={() => {
-              reset();
-              setStatus(t);
-            }}
-            className="min-h-11 rounded-full border-2 border-garis px-4 text-[15px] font-semibold transition-colors hover:border-arang aria-pressed:border-arang aria-pressed:bg-arang aria-pressed:text-white"
-          >
-            {t ? REGISTRATION_STATE_LABEL[t] : "Semua"}
-            {counts && <span className="ml-1.5 tabular-nums opacity-75">{t ? counts[t] : total}</span>}
-          </button>
-        ))}
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <div role="group" aria-label="Saring status" className="flex flex-wrap gap-2">
+          {TABS.map((t) => (
+            <button
+              key={t ?? "semua"}
+              type="button"
+              aria-pressed={status === t}
+              onClick={() => {
+                reset();
+                setStatus(t);
+              }}
+              className="min-h-11 rounded-full border-2 border-garis px-4 text-[15px] font-semibold transition-colors hover:border-arang aria-pressed:border-arang aria-pressed:bg-arang aria-pressed:text-white"
+            >
+              {t ? REGISTRATION_STATE_LABEL[t] : "Semua"}
+              {counts && <span className="ml-1.5 tabular-nums opacity-75">{t ? counts[t] : total}</span>}
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          onClick={exportXlsx}
+          disabled={exporting || list.kind !== "ready" || list.result.total === 0}
+          title="Sesuai periode, status, dan pencarian yang sedang dipakai"
+          className="min-h-11 rounded-lg border-2 border-arang bg-white px-4 font-semibold transition-colors hover:bg-arang hover:text-white disabled:opacity-50 disabled:hover:bg-white disabled:hover:text-arang"
+        >
+          {exporting ? "Menyiapkan…" : "Unduh Excel"}
+        </button>
       </div>
 
       <div aria-live="polite" className="mt-4">

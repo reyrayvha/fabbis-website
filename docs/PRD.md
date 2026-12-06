@@ -87,7 +87,7 @@ KOMINFO memegang Instagram dan TikTok FABBIS; website menautkan keduanya.
 
 ### Ekspor pendaftar (Rilis 2)
 
-Admin yang boleh melihat pendaftar (SA, KOMINFO, PAO) bisa mengunduh daftar pendaftar satu periode sebagai file Excel (`.xlsx`).
+Admin yang boleh melihat pendaftar (SA, KOMINFO, PAO) bisa mengunduh daftar pendaftar satu periode sebagai file Excel (`.xlsx`), sesuai saringan status dan pencarian yang sedang dipakai di panel. Selesai 2026-12-06, rincian di `docs/API.md`.
 
 ### Galeri (Rilis 2)
 
