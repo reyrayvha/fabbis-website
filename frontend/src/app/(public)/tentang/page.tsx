@@ -131,7 +131,8 @@ async function Vision() {
   if (!vision) return null;
   return (
     <section aria-labelledby="judul-visi" className="border-y-[6px] border-arang bg-arang text-white">
-      <div data-fx="reveal" className="wrap py-20">
+      {/* Tanpa data-fx: isi ini dimuat belakangan, efek scroll yang mengubah gaya sebelum hydration memicu galat. */}
+      <div className="wrap py-20">
         <h2 id="judul-visi" className="display text-[28px] text-emas">
           Visi kami
         </h2>
