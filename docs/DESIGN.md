@@ -33,6 +33,7 @@ Menggantikan Opsi B. Acuan visual: kanvas https://claude.ai/artifact/WsRNsd1VYp7
 - Tombol sudut 8 px, kartu 14–20 px.
 - Semua gerak mati bila pengguna memilih kurangi gerakan.
 - Panel admin (`/admin`): tanpa latar lapangan, header publik, footer, atau animasi. Putih dan arang dengan aksen merah, huruf dan warna sama dengan situs publik. Tidak diindeks mesin pencari.
+- Kerangka panel admin (2026-12-06): di layar lebar (1024 px ke atas) menu berada di samping kiri berwarna arang, dikelompokkan: Konten (Berita, Galeri, Prestasi, Komentar), Orang (Anggota, Atlet, Pengurus, Alumni), Pendaftaran (Pendaftar, Periode), Kegiatan (Jadwal, Fun game, Wasit), Pengaturan (Situs, Akun); kelompok tanpa menu yang boleh dibuka role itu disembunyikan. Nama, role, Password, Lihat situs, dan Keluar di bawah menu. Di ponsel dan tablet: bilah atas dengan tombol Menu yang membuka laci berisi menu yang sama. Beranda admin berisi "Perlu dicek" (jumlah asli: pendaftar baru dan siap dijadikan anggota di periode aktif, permintaan wasit menunggu, komentar 7 hari terakhir, draf berita; hanya yang boleh dibuka role itu; angka 0 tampil redup) dan pintasan, tanpa ubin penjelasan.
 
 ## Warna
 
