@@ -3,7 +3,6 @@
 import Image from "next/image";
 import { useRef } from "react";
 import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
-import { Basketball } from "./basketball";
 import { CourtLines } from "./court-lines";
 
 /** Huruf yang dicat di lantai: merah bergaris putih, seperti cat tim di lapangan. */
@@ -25,11 +24,7 @@ export function Hero() {
         tl.from(".cat-kiri", { xPercent: -40, opacity: 0, duration: 0.9 })
           .from(".cat-kanan", { xPercent: 40, opacity: 0, duration: 0.9 }, "<")
           .from(".intro-foto", { scale: 0.6, rotation: -20, opacity: 0, duration: 1, ease: "back.out(1.6)" }, "<0.15")
-          .from(".cat-samping", { opacity: 0, y: 12, duration: 0.6 }, "-=0.5")
-          // Bola bergelinding masuk dari pinggir lapangan sekali, lalu diam.
-          .from(".bola-lantai", { x: () => window.innerWidth * 0.6, opacity: 0, duration: 1.4, ease: "power2.out" }, "-=0.4")
-          .from(".bola-putar", { rotation: 540, duration: 1.4, ease: "power2.out" }, "<")
-          .from(".bola-bayang", { scaleX: 0.6, opacity: 0, duration: 1.4, ease: "power2.out" }, "<");
+          .from(".cat-samping", { opacity: 0, y: 12, duration: 0.6 }, "-=0.5");
 
         const section = root.current;
         const logo = section?.querySelector<HTMLElement>(".logo-miring");
@@ -68,19 +63,6 @@ export function Hero() {
     { scope: root },
   );
 
-  // Mainan kecil: bola memantul sekali bila diklik atau disentuh. Mati bila gerak dikurangi.
-  function bounce(e: React.MouseEvent<HTMLButtonElement>) {
-    const ball = e.currentTarget;
-    const shadow = ball.previousElementSibling;
-    if (!shadow || !window.matchMedia(MOTION_OK).matches || gsap.isTweening(ball)) return;
-    gsap
-      .timeline()
-      .to(ball, { y: -110, rotation: "+=200", duration: 0.38, ease: "power2.out" })
-      .to(shadow, { scale: 0.45, opacity: 0.35, duration: 0.38, ease: "power2.out" }, "<")
-      .to(ball, { y: 0, rotation: "+=160", duration: 0.75, ease: "bounce.out" })
-      .to(shadow, { scale: 1, opacity: 1, duration: 0.75, ease: "bounce.out" }, "<");
-  }
-
   return (
     <section ref={root} aria-labelledby="judul-hero" className="relative">
       {/* Lantai lapangan. */}
@@ -104,14 +86,6 @@ export function Hero() {
             </span>
           </span>
           <span className={`cat-kanan ${PAINT} text-[clamp(104px,30vw,130px)] sm:text-[clamp(110px,17vw,260px)]`}>BIS</span>
-        </div>
-
-        {/* Bola di lantai: hiasan yang bisa dipantulkan; tidak masuk urutan Tab karena bukan tombol penting. */}
-        <div className="bola-lantai absolute right-[9%] bottom-[19%] z-20 sm:right-[11%] sm:bottom-[17%]">
-          <span aria-hidden="true" className="bola-bayang absolute -bottom-2 left-1/2 h-4 w-[80%] -translate-x-1/2 rounded-[50%] bg-arang/35 blur-[2px]" />
-          <button type="button" tabIndex={-1} aria-hidden="true" onClick={bounce} className="bola-putar relative block size-[58px] cursor-pointer outline-none sm:size-[clamp(64px,6vw,92px)]">
-            <Basketball className="size-full drop-shadow-[3px_3px_0_rgb(21_17_18/0.35)]" />
-          </button>
         </div>
 
         {/* Tulisan di sepanjang garis samping. */}
